@@ -21,8 +21,20 @@ struct CalculatedElement {
 }
 
 fn calculate_perimeter_from_area(area_m2: f64) -> f64 {
-    // For 2:1 aspect ratio: perimeter = 6 * sqrt(area/2)
+    // For 2:1 aspect ratio rectangle: P = 6√(A/2)
+    // Single perimeter around building footprint
     6.0 * (area_m2 / 2.0).sqrt()
+}
+
+fn get_floor_wall_length(floor: &types::FloorConfig) -> f64 {
+    // Floor wall length = 2 × Perimeter (for estimation mode)
+    // Or use exact perimeter_m if set (for plans mode)
+    if let Some(exact_length) = floor.perimeter_m {
+        exact_length
+    } else {
+        // Estimation: 2 × perimeter
+        2.0 * calculate_perimeter_from_area(floor.area_m2)
+    }
 }
 
 fn format_number_with_spaces(num: f64) -> String {
@@ -149,14 +161,8 @@ fn main() {
         } else if let Some(floor_idx) = beam_element.floor_index {
             house_config.house.floors
                 .get(floor_idx)
-                .and_then(|f| f.wall_length_m)
-                .unwrap_or_else(|| {
-                    // Calculate from area
-                    house_config.house.floors
-                        .get(floor_idx)
-                        .map(|f| calculate_perimeter_from_area(f.area_m2))
-                        .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx))
-                })
+                .map(|f| get_floor_wall_length(f))
+                .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx))
         } else {
             panic!("Beam '{}' ({}) must have either length_m or floor_index specified", beam_element.tag, beam_template.code);
         };
@@ -313,36 +319,34 @@ fn main() {
         let wall_length = if let Some(length) = wall_element.wall_length_m {
             length
         } else if wall_element.wall_type == "floor_walls" {
+            // Floor walls use perimeter of their floor
             if let Some(floor_idx) = wall_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
-                    .and_then(|f| f.wall_length_m)
-                    .unwrap_or_else(|| {
-                        house_config.house.floors
-                            .get(floor_idx)
-                            .map(|f| calculate_perimeter_from_area(f.area_m2))
-                            .unwrap_or(100.0)
-                    })
+                    .map(|f| get_floor_wall_length(f))
+                    .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
             } else {
-                100.0
+                panic!("Wall '{}': floor_walls type requires floor_index", wall_element.tag);
             }
         } else if wall_element.wall_type == "garden_wall" && wall_element.wall_length_m.is_none() {
             // 30% of ground floor perimeter
-            let ground_floor = house_config.house.floors.first().unwrap();
-            calculate_perimeter_from_area(ground_floor.area_m2) * 0.3
+            let ground_floor = house_config.house.floors.first()
+                .expect("No floors configured");
+            get_floor_wall_length(ground_floor) * 0.3
         } else if wall_element.wall_type == "foundation_wall" {
+            // Foundation uses perimeter of its floor (same as floor walls - stacked)
             if let Some(floor_idx) = wall_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
-                    .map(|f| {
-                        f.wall_length_m.unwrap_or_else(|| calculate_perimeter_from_area(f.area_m2))
-                    })
-                    .unwrap_or(100.0)
+                    .map(|f| get_floor_wall_length(f))
+                    .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
             } else {
-                100.0
+                panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
             }
         } else {
-            wall_element.wall_length_m.unwrap_or(100.0)
+            wall_element.wall_length_m.unwrap_or_else(|| {
+                panic!("Wall '{}': must have wall_length_m set or have a default type", wall_element.tag);
+            })
         };
 
         // Calculate wall volume and costs
@@ -400,13 +404,8 @@ fn main() {
             } else if let Some(floor_idx) = beam_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
-                    .and_then(|f| f.wall_length_m)
-                    .unwrap_or_else(|| {
-                        house_config.house.floors
-                            .get(floor_idx)
-                            .map(|f| calculate_perimeter_from_area(f.area_m2))
-                            .unwrap_or(0.0)
-                    })
+                    .map(|f| get_floor_wall_length(f))
+                    .unwrap_or(0.0)
             } else {
                 0.0
             };

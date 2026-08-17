@@ -254,7 +254,9 @@ pub struct FloorConfig {
     pub height_m: f64,                   // ارتفاع الطابق - Floor/wall height in meters
     pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
     #[serde(default)]
-    pub wall_length_m: Option<f64>,      // طول جدران الطابق - Total wall length (optional)
+    pub perimeter_m: Option<f64>,        // المحيط الخارجي - Outer perimeter for foundation/walls
+                                         // If not set, calculated as 6√(2A) for 2:1 aspect ratio (estimation mode)
+                                         // Set to exact value when using final plans
     #[serde(default)]
     pub has_roof: bool,                  // هل يوجد سقف - Has roof/floor above
     #[serde(default)]
