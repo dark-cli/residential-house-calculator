@@ -8,7 +8,7 @@ mod results_formatter;
 use app_config::AppConfig;
 use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config};
 use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
-use prettytable::{Table, row};
+use prettytable::{Table, row, format};
 use std::path::Path;
 
 #[derive(Debug, Clone)]
@@ -338,6 +338,19 @@ fn main() {
     println!("\n");
 
     let mut table = Table::new();
+    let fmt = format::FormatBuilder::new()
+        .column_separator('│')
+        .borders('│')
+        .separators(&[format::LinePosition::Top],
+                    format::LineSeparator::new('─', '┐', '┌', '┘'))
+        .separators(&[format::LinePosition::Bottom],
+                    format::LineSeparator::new('─', '┘', '└', '┘'))
+        .separators(&[format::LinePosition::Intern],
+                    format::LineSeparator::new('─', '┤', '├', '┤'))
+        .padding(1, 1)
+        .build();
+    table.set_format(fmt);
+
     table.add_row(row!["Element", "Type", "Quantity", "Unit", "Total Cost (IQD)"]);
 
     let mut grand_total = 0.0;
