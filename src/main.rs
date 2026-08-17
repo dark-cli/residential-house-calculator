@@ -613,10 +613,10 @@ fn main() {
             println!("     Per meter: {:.6} + {:.6} + {:.6} = {:.6} tonnes/m", main_weight_per_m, stirrup_weight_per_m, shrinkage_weight_per_m, total_per_m);
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total);
             println!("### COST BREAKDOWN\n");
-            println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-            println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
-            println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
-            println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+            println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {} IQD", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+            println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {} IQD", total, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
+            println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
+            println!("     TOTAL: {} IQD", format_number_with_spaces(total_cost));
             println!("\n---\n");
         } else if beam_type == "strip_foundation" {
             let top_count = beam_template.top_bars_count.unwrap_or(0.0);
@@ -680,10 +680,10 @@ fn main() {
             println!("     Total steel weight: {:.6} × {:.2}m = {:.4} tonnes\n", main_per_m + stirrup_wpm, beam_length, total_steel);
 
             println!("### COST BREAKDOWN\n");
-            println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-            println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
-            println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
-            println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+            println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {} IQD", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+            println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {} IQD", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
+            println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
+            println!("     TOTAL: {} IQD", format_number_with_spaces(total_cost));
             println!("\n---\n");
             }
             }
@@ -730,10 +730,10 @@ fn main() {
         println!("  Steel Reinforcement Weight: {:.4} tonnes\n", steel_weight);
 
         println!("### COST BREAKDOWN\n");
-        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", steel_weight, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
-        println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
-        println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {} IQD", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {} IQD", steel_weight, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
+        println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
+        println!("     TOTAL: {} IQD", format_number_with_spaces(total_cost));
         println!("\n---\n");
             }
             ProjectElement::Stairs(stairs_element) => {
@@ -792,10 +792,10 @@ fn main() {
         println!("  Concrete Volume: {:.3}m³, Steel Reinforcement Weight: {:.4}t\n", concrete_volume, total_steel);
 
         println!("### COST BREAKDOWN\n");
-        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
-        println!("     Formwork: Fixed cost = {}", format_number_with_spaces(formwork_cost));
-        println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {} IQD", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {} IQD", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
+        println!("     Formwork: Fixed cost = {} IQD", format_number_with_spaces(formwork_cost));
+        println!("     TOTAL: {} IQD", format_number_with_spaces(total_cost));
         println!("\n---\n");
             }
             ProjectElement::Wall(wall_element) => {
@@ -866,11 +866,11 @@ fn main() {
         println!("     Total per m³:     {:.0} IQD/m³", cost_per_m3);
         println!();
         println!("### TOTAL COST\n");
-        println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(wall_volume_m3 * cost_per_m3));
+        println!("     {:.3}m³ × {:.0} IQD/m³ = {} IQD", wall_volume_m3, cost_per_m3, format_number_with_spaces(wall_volume_m3 * cost_per_m3));
         if foundation_extras_cost > 0.0 {
-            println!("     Extras (concrete cube + plaster + water isolation): {}", format_number_with_spaces(foundation_extras_cost));
+            println!("     Extras (concrete cube + plaster + water isolation): {} IQD", format_number_with_spaces(foundation_extras_cost));
         }
-        println!("     SUBTOTAL: {}", format_number_with_spaces(total_cost));
+        println!("     SUBTOTAL: {} IQD", format_number_with_spaces(total_cost));
         println!("\n---\n");
                 }
         }
@@ -884,7 +884,7 @@ fn main() {
 
     let mut grand_total = 0.0;
     for element in &calculated_elements {
-        println!("| {} | {} | {:.2} | {} | {} |",
+        println!("| {} | {} | {:.2} | {} | {} IQD |",
             element.tag,
             element.element_type,
             element.quantity,
@@ -894,6 +894,6 @@ fn main() {
         grand_total += element.total_cost_iqd;
     }
 
-    println!("|  | **GRAND TOTAL** |  |  | **{}** |", format_number_with_spaces(grand_total));
+    println!("|  | **GRAND TOTAL** |  |  | **{} IQD** |", format_number_with_spaces(grand_total));
     println!();
 }

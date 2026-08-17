@@ -25,10 +25,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 27.200m³ × 85000 IQD/m³ = 2 311 958
-     Steel:    1.6118t × (1000000 material + 150000 labor) = 1 853 596
-     Formwork: 90.67m² × 15000 IQD/m² = 1 359 975
-     TOTAL: 5 525 529
+     Concrete: 27.200m³ × 85000 IQD/m³ = 2 311 958 IQD
+     Steel:    1.6118t × (1000000 material + 150000 labor) = 1 853 596 IQD
+     Formwork: 90.67m² × 15000 IQD/m² = 1 359 975 IQD
+     TOTAL: 5 525 529 IQD
 
 ---
 
@@ -48,9 +48,9 @@ Loading configuration files...
 
 ### TOTAL COST
 
-     16.100m³ × 134032 IQD/m³ = 2 157 878
-     Extras (concrete cube + plaster + water isolation): 500 000
-     SUBTOTAL: 2 657 878
+     16.100m³ × 134032 IQD/m³ = 2 157 878 IQD
+     Extras (concrete cube + plaster + water isolation): 500 000 IQD
+     SUBTOTAL: 2 657 878 IQD
 
 ---
 
@@ -70,8 +70,8 @@ Loading configuration files...
 
 ### TOTAL COST
 
-     72.449m³ × 134032 IQD/m³ = 9 710 451
-     SUBTOTAL: 9 710 451
+     72.449m³ × 134032 IQD/m³ = 9 710 451 IQD
+     SUBTOTAL: 9 710 451 IQD
 
 ---
 
@@ -111,10 +111,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 13.416m³ × 85000 IQD/m³ = 1 140 395
-     Steel:    1.4669t × (1000000 material + 150000 labor) = 1 686 890
-     Formwork: 161.00m² × 15000 IQD/m² = 2 414 953
-     TOTAL: 5 242 238
+     Concrete: 13.416m³ × 85000 IQD/m³ = 1 140 395 IQD
+     Steel:    1.4669t × (1000000 material + 150000 labor) = 1 686 890 IQD
+     Formwork: 161.00m² × 15000 IQD/m² = 2 414 953 IQD
+     TOTAL: 5 242 238 IQD
 
 ---
 
@@ -127,10 +127,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 3.200m³ × 85000 IQD/m³ = 272 000
-     Steel:    3.7926t × (1000000 material + 150000 labor) = 4 361 481
-     Formwork: 160.60m² × 15000 IQD/m² = 2 409 000
-     TOTAL: 7 042 481
+     Concrete: 3.200m³ × 85000 IQD/m³ = 272 000 IQD
+     Steel:    3.7926t × (1000000 material + 150000 labor) = 4 361 481 IQD
+     Formwork: 160.60m² × 15000 IQD/m² = 2 409 000 IQD
+     TOTAL: 7 042 481 IQD
 
 ---
 
@@ -143,10 +143,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 1.889m³ × 85000 IQD/m³ = 160 588
-     Steel:    0.4938t × (1000000 material + 150000 labor) = 567 901
-     Formwork: Fixed cost = 200 000
-     TOTAL: 928 490
+     Concrete: 1.889m³ × 85000 IQD/m³ = 160 588 IQD
+     Steel:    0.4938t × (1000000 material + 150000 labor) = 567 901 IQD
+     Formwork: Fixed cost = 200 000 IQD
+     TOTAL: 928 490 IQD
 
 ---
 
@@ -166,8 +166,8 @@ Loading configuration files...
 
 ### TOTAL COST
 
-     72.449m³ × 130986 IQD/m³ = 9 489 750
-     SUBTOTAL: 9 489 750
+     72.449m³ × 130986 IQD/m³ = 9 489 750 IQD
+     SUBTOTAL: 9 489 750 IQD
 
 ---
 
@@ -207,10 +207,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 13.416m³ × 85000 IQD/m³ = 1 140 395
-     Steel:    1.4669t × (1000000 material + 150000 labor) = 1 686 890
-     Formwork: 161.00m² × 15000 IQD/m² = 2 414 953
-     TOTAL: 5 242 238
+     Concrete: 13.416m³ × 85000 IQD/m³ = 1 140 395 IQD
+     Steel:    1.4669t × (1000000 material + 150000 labor) = 1 686 890 IQD
+     Formwork: 161.00m² × 15000 IQD/m² = 2 414 953 IQD
+     TOTAL: 5 242 238 IQD
 
 ---
 
@@ -223,10 +223,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 3.200m³ × 85000 IQD/m³ = 272 000
-     Steel:    3.7926t × (1000000 material + 150000 labor) = 4 361 481
-     Formwork: 160.60m² × 15000 IQD/m² = 2 409 000
-     TOTAL: 7 042 481
+     Concrete: 3.200m³ × 85000 IQD/m³ = 272 000 IQD
+     Steel:    3.7926t × (1000000 material + 150000 labor) = 4 361 481 IQD
+     Formwork: 160.60m² × 15000 IQD/m² = 2 409 000 IQD
+     TOTAL: 7 042 481 IQD
 
 ---
 
@@ -246,8 +246,8 @@ Loading configuration files...
 
 ### TOTAL COST
 
-     7.500m³ × 124893 IQD/m³ = 936 700
-     SUBTOTAL: 936 700
+     7.500m³ × 124893 IQD/m³ = 936 700 IQD
+     SUBTOTAL: 936 700 IQD
 
 ---
 
@@ -267,8 +267,8 @@ Loading configuration files...
 
 ### TOTAL COST
 
-     60.000m³ × 124893 IQD/m³ = 7 493 600
-     SUBTOTAL: 7 493 600
+     60.000m³ × 124893 IQD/m³ = 7 493 600 IQD
+     SUBTOTAL: 7 493 600 IQD
 
 ---
 
@@ -276,16 +276,16 @@ Loading configuration files...
 
 | Element | Type | Quantity | Unit | Total Cost (IQD) |
 |---------|------|----------|------|-----------------|
-| foundation | Beam (strip_foundation) [3.16t steel] | 113.33 | m | 7 301 891 |
-| foundation_wall | Wall (foundation_wall) [grade_a] | 107.33 | m | 2 657 878 |
-| ground_floor | Wall (floor_walls) [grade_a] | 107.33 | m | 9 710 451 |
-| wallbeam_ground | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 |
-| ground_floor | Slab | 160.00 | m² | 3 249 889 |
-| residential | Stairs | 1.00 | Flight | 434 662 |
-| first_floor | Wall (floor_walls) [grade_b] | 107.33 | m | 9 489 750 |
-| wallbeam_first | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 |
-| first_floor | Slab | 160.00 | m² | 3 249 889 |
-| garden | Wall (garden_wall) [grade_c] | 15.00 | m | 936 700 |
-| fence | Wall (fence_wall) [grade_c] | 80.00 | m | 7 493 600 |
-|  | **GRAND TOTAL** |  |  | **54 204 202** |
+| foundation | Beam (strip_foundation) [3.16t steel] | 113.33 | m | 7 301 891 IQD |
+| foundation_wall | Wall (foundation_wall) [grade_a] | 107.33 | m | 2 657 878 IQD |
+| ground_floor | Wall (floor_walls) [grade_a] | 107.33 | m | 9 710 451 IQD |
+| wallbeam_ground | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 IQD |
+| ground_floor | Slab | 160.00 | m² | 3 249 889 IQD |
+| residential | Stairs | 1.00 | Flight | 434 662 IQD |
+| first_floor | Wall (floor_walls) [grade_b] | 107.33 | m | 9 489 750 IQD |
+| wallbeam_first | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 IQD |
+| first_floor | Slab | 160.00 | m² | 3 249 889 IQD |
+| garden | Wall (garden_wall) [grade_c] | 15.00 | m | 936 700 IQD |
+| fence | Wall (fence_wall) [grade_c] | 80.00 | m | 7 493 600 IQD |
+|  | **GRAND TOTAL** |  |  | **54 204 202 IQD** |
 
