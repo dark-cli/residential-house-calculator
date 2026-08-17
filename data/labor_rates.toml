@@ -11,9 +11,10 @@ description = "Reinforcement steel placement (cutting, tying, positioning)"
 # الخرسانة - Concrete labor
 [concrete_labor]
 # تكلفة العمالة للخرسانة - Labor cost per cubic meter
-cost_iqd_per_m3 = 50000
+# Note: Set to 0 for now - concrete labor will be added later if needed
+cost_iqd_per_m3 = 0
 # الوصف - Description
-description = "Concrete pouring, vibration, and finishing"
+description = "Concrete pouring, vibration, and finishing (not yet included)"
 
 # الحدادة - Formwork/Shuttering labor
 [formwork_labor]
