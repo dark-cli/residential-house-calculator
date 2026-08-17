@@ -4,6 +4,7 @@ mod calculator;
 mod calculations;
 mod app_config;
 mod results_formatter;
+mod markdown_formatter;
 
 use app_config::AppConfig;
 use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config};
@@ -491,7 +492,7 @@ fn main() {
     }
 
     // ===== DISPLAY DETAILED CALCULATIONS IN CONSTRUCTION ORDER =====
-    println!("\n{:=^100}", " DETAILED CALCULATIONS (Construction Order) ");
+    println!("\n# DETAILED CALCULATIONS (Construction Order)\n");
 
     for (_order, element) in &ordered_elements_for_details {
         match element {
@@ -552,19 +553,18 @@ fn main() {
                 0.0
             };
 
-            println!("\n{} - {}", beam_element.tag, beam_template.name);
-            println!("{}", "─".repeat(100));
+            println!("\n## {} - {}\n", beam_element.tag, beam_template.name);
             println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
             println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
             println!("  Length: {:.2}m\n", beam_length);
 
-            println!("  1. MAIN REINFORCEMENT (Longitudinal bars)");
+            println!("**1. MAIN REINFORCEMENT (Longitudinal bars)**\n");
             println!("     Bars: {} × {}mm diameter", beam_template.main_reinforcement.number_of_bars as i32, beam_template.main_reinforcement.bar_diameter_mm as i32);
             println!("     Formula: (D² / 162) × number_of_bars");
             println!("     Per meter: ({:.1}² / 162) × {} = {:.6} tonnes/m", beam_template.main_reinforcement.bar_diameter_mm, beam_template.main_reinforcement.number_of_bars as i32, main_weight_per_m);
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", main_weight_per_m, beam_length, main_weight_per_m * beam_length);
 
-            println!("  2. STIRRUPS (Transverse reinforcement)");
+            println!("**2. STIRRUPS (Transverse reinforcement)**\n");
             println!("     Diameter: {}mm, Spacing: {}mm", beam_template.stirrup_reinforcement.bar_diameter_mm as i32, beam_template.stirrup_reinforcement.spacing_mm as i32);
             let stirrups_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm);
             let base_perimeter = 2.0 * (beam_template.width_mm as f64 + beam_template.height_mm as f64) / 1000.0;
@@ -576,7 +576,7 @@ fn main() {
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", stirrup_weight_per_m, beam_length, stirrup_weight_per_m * beam_length);
 
             if let Some(shrinkage) = &beam_template.shrinkage_reinforcement {
-                println!("  3. SHRINKAGE REINFORCEMENT (Additional bars)");
+                println!("**3. SHRINKAGE REINFORCEMENT (Additional bars)**\n");
                 println!("     Bars: {} × {}mm diameter", shrinkage.number_of_bars as i32, shrinkage.bar_diameter_mm as i32);
                 println!("     Per meter: ({:.1}² / 162) × {} = {:.6} tonnes/m", shrinkage.bar_diameter_mm, shrinkage.number_of_bars as i32, shrinkage_weight_per_m);
                 println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", shrinkage_weight_per_m, beam_length, shrinkage_weight_per_m * beam_length);
@@ -610,10 +610,10 @@ fn main() {
 
             let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-            println!("  TOTAL STEEL WEIGHT");
+            println!("### TOTAL STEEL WEIGHT\n");
             println!("     Per meter: {:.6} + {:.6} + {:.6} = {:.6} tonnes/m", main_weight_per_m, stirrup_weight_per_m, shrinkage_weight_per_m, total_per_m);
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total);
-            println!("  COST BREAKDOWN");
+            println!("### COST BREAKDOWN\n");
             println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
             println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
@@ -653,13 +653,12 @@ fn main() {
 
             let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-            println!("\n{} - {}", beam_element.tag, beam_template.name);
-            println!("{}", "─".repeat(100));
+            println!("\n## {} - {}\n", beam_element.tag, beam_template.name);
             println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
             println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
             println!("  Length: {:.2}m\n", beam_length);
 
-            println!("  REINFORCEMENT");
+            println!("### REINFORCEMENT\n");
             println!("     Top bars:    {} × {:.0}mm diameter", top_count as i32, top_dia);
             println!("     Bottom bars: {} × {:.0}mm diameter", bottom_count as i32, bottom_dia);
             println!("     Stirrups:    {:.0}mm @ {:.0}mm spacing", beam_template.stirrup_reinforcement.bar_diameter_mm, beam_template.stirrup_reinforcement.spacing_mm);
@@ -680,7 +679,7 @@ fn main() {
             println!("     Total weight per meter:     {:.6} tonnes/m", main_per_m + stirrup_wpm);
             println!("     Total steel weight: {:.6} × {:.2}m = {:.4} tonnes\n", main_per_m + stirrup_wpm, beam_length, total_steel);
 
-            println!("  COST BREAKDOWN");
+            println!("### COST BREAKDOWN\n");
             println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
             println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
@@ -724,13 +723,12 @@ fn main() {
 
         let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-        println!("\n{} - Slab", slab_element.tag);
-        println!("{}", "─".repeat(100));
+        println!("\n## {} - Slab\n", slab_element.tag);
         println!("  Materials: Concrete ({})", slab_template.concrete_mix_type);
         println!("  Area: {:.2}m², Thickness: {}cm", slab_area, slab_template.thickness_cm as i32);
         println!("  Steel Reinforcement Weight: {:.4} tonnes\n", steel_weight);
 
-        println!("  COST BREAKDOWN");
+        println!("### COST BREAKDOWN\n");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
         println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", steel_weight, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
         println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
@@ -782,8 +780,7 @@ fn main() {
 
         let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-        println!("\n{} - Stairs", stairs_element.tag);
-        println!("{}", "─".repeat(100));
+        println!("\n## {} - Stairs\n", stairs_element.tag);
         println!("  Materials: Concrete ({})", stairs_template.concrete_mix_type);
         println!("  Steps: {}, Tread: {}cm, Riser: {}cm, Width: {}cm",
             stairs_template.number_of_steps as i32,
@@ -792,7 +789,7 @@ fn main() {
             stairs_template.flight_width_cm as i32);
         println!("  Concrete Volume: {:.3}m³, Steel Reinforcement Weight: {:.4}t\n", concrete_volume, total_steel);
 
-        println!("  COST BREAKDOWN");
+        println!("### COST BREAKDOWN\n");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
         println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
         println!("     Formwork: Fixed cost = {}", format_number_with_spaces(formwork_cost));
@@ -854,19 +851,18 @@ fn main() {
             total_cost += foundation_extras_cost;
         }
 
-        println!("\n{} - {}", wall_element.tag, wall_element.wall_type);
-        println!("{}", "─".repeat(100));
+        println!("\n## {} - {}\n", wall_element.tag, wall_element.wall_type);
         println!("  Materials: Bricks ({}), Mortar (standard)", wall_element.brick_type);
         println!("  Length: {:.2}m, Masonry Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
         println!("  Volume: Length {:.2}m × Height {:.2}m × Thickness {:.2}m = {:.3}m³\n", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);
 
-        println!("  COST BREAKDOWN (per m³)");
+        println!("### COST BREAKDOWN (per m³)\n");
         println!("     Bricks material:  {:.0} IQD/m³", brick_material_cost);
         println!("     Bricks labor:     {:.0} IQD/m³", brick_labor_cost);
         println!("     Mortar material:  {:.0} IQD/m³", mortar_cost);
         println!("     Total per m³:     {:.0} IQD/m³", cost_per_m3);
         println!();
-        println!("  TOTAL COST");
+        println!("### TOTAL COST\n");
         println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(wall_volume_m3 * cost_per_m3));
         if foundation_extras_cost > 0.0 {
             println!("     Extras (concrete cube + plaster + water isolation): {}", format_number_with_spaces(foundation_extras_cost));
