@@ -147,6 +147,9 @@ fn main() {
     // Sort by order
     ordered_elements.sort_by_key(|(order, _)| *order);
 
+    // Keep a copy for detailed calculations later
+    let ordered_elements_for_details = ordered_elements.clone();
+
     // ===== PROCESS ELEMENTS IN ORDER =====
     // Load shared configs for walls (needed by all wall processing)
     let default_mortar = mortars_config.mortars.first()
@@ -479,9 +482,12 @@ fn main() {
         }
     }
 
-    // ===== DISPLAY DETAILED BEAM CALCULATIONS =====
-    println!("\n{:=^100}", " DETAILED BEAM CALCULATIONS ");
-    for beam_element in &house_config.house.elements.beams {
+    // ===== DISPLAY DETAILED CALCULATIONS IN CONSTRUCTION ORDER =====
+    println!("\n{:=^100}", " DETAILED CALCULATIONS (Construction Order) ");
+
+    for (_order, element) in &ordered_elements_for_details {
+        match element {
+            ProjectElement::Beam(beam_element) => {
         let beam_template = beams_config.beams.iter()
             .find(|b| b.code == beam_element.template_ref)
             .unwrap();
@@ -665,12 +671,9 @@ fn main() {
             println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {}", format_number_with_spaces(total_cost));
-        }
-    }
-
-    // ===== DISPLAY DETAILED SLAB CALCULATIONS =====
-    println!("\n{:=^100}", " DETAILED SLAB CALCULATIONS ");
-    for slab_element in &house_config.house.elements.slabs {
+            }
+            }
+            ProjectElement::Slab(slab_element) => {
         let slab_template = slabs_config.slabs.iter()
             .find(|s| s.tag == slab_element.template_ref)
             .unwrap();
@@ -716,11 +719,8 @@ fn main() {
         println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", steel_weight, labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0), format_number_with_spaces(steel_cost));
         println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {}", format_number_with_spaces(total_cost));
-    }
-
-    // ===== DISPLAY DETAILED STAIRS CALCULATIONS =====
-    println!("\n{:=^100}", " DETAILED STAIRS CALCULATIONS ");
-    for stairs_element in &house_config.house.elements.stairs {
+            }
+            ProjectElement::Stairs(stairs_element) => {
         let stairs_template = stairs_config.stairs.iter()
             .find(|s| s.code == stairs_element.template_ref)
             .unwrap();
@@ -779,6 +779,71 @@ fn main() {
         println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total_steel, labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0), format_number_with_spaces(steel_cost));
         println!("     Formwork: Fixed cost = {}", format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+            }
+            ProjectElement::Wall(wall_element) => {
+        let wall_brick = bricks_config.bricks.iter()
+            .find(|b| b.tag == wall_element.brick_type)
+            .expect(&format!("Brick type '{}' not found", wall_element.brick_type));
+
+        let selected_wall = walls_config.walls.iter()
+            .find(|w| w.wall_type == config.wall_type)
+            .expect("Wall type not found in configuration");
+
+        let wall_length = if let Some(length) = wall_element.wall_length_m {
+            length
+        } else if wall_element.wall_type == "floor_walls" {
+            if let Some(floor_idx) = wall_element.floor_index {
+                house_config.house.floors
+                    .get(floor_idx)
+                    .map(|f| get_floor_wall_length(f))
+                    .expect(&format!("Floor index {} not found", floor_idx))
+            } else {
+                panic!("Wall '{}': floor_walls type requires floor_index", wall_element.tag);
+            }
+        } else if wall_element.wall_type == "garden_wall" && wall_element.wall_length_m.is_none() {
+            let ground_floor = house_config.house.floors.first().expect("No floors configured");
+            get_floor_wall_length(ground_floor) * 0.3
+        } else if wall_element.wall_type == "foundation_wall" {
+            if let Some(floor_idx) = wall_element.floor_index {
+                house_config.house.floors
+                    .get(floor_idx)
+                    .map(|f| get_floor_wall_length(f))
+                    .expect(&format!("Floor index {} not found", floor_idx))
+            } else {
+                panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
+            }
+        } else {
+            wall_element.wall_length_m.unwrap_or_else(|| {
+                panic!("Wall '{}': must have wall_length_m set or have a default type", wall_element.tag);
+            })
+        };
+
+        let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
+
+        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(wall_brick, selected_wall);
+        let brick_labor_cost = wall_brick.workers_price_iqd_per_m3;
+
+        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(wall_brick, selected_wall);
+        let mortar_cost = MortarCalculations::material_cost_iqd(default_mortar, cement, sand, mortar_volume);
+
+        let cost_per_m3 = brick_material_cost + brick_labor_cost + mortar_cost;
+        let total_cost = wall_volume_m3 * cost_per_m3;
+
+        println!("\n{} - {} ({})", wall_element.tag, wall_element.wall_type, wall_element.brick_type);
+        println!("{}", "─".repeat(100));
+        println!("  Length: {:.2}m, Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.wall_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
+        println!("  Volume: {:.2}m, {:.2}m, {:.2}m = {:.3}m³\n", wall_length, wall_element.wall_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);
+
+        println!("  COST BREAKDOWN (per m³)");
+        println!("     Bricks material:  {:.0} IQD/m³", brick_material_cost);
+        println!("     Bricks labor:     {:.0} IQD/m³", brick_labor_cost);
+        println!("     Mortar material:  {:.0} IQD/m³", mortar_cost);
+        println!("     Total per m³:     {:.0} IQD/m³", cost_per_m3);
+        println!();
+        println!("  TOTAL COST");
+        println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(total_cost));
+                }
+        }
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
