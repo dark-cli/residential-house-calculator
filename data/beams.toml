@@ -23,7 +23,7 @@ wall_length_m = 104.0
 # نوع الخرسانة - Concrete mix type
 concrete_mix_type = "C30"
 # نوع الحديد - Steel type (from materials.toml)
-steel_type = "steel"
+steel_type = "rebar_rolled"
 
 [beams.main_reinforcement]
 bar_diameter_mm = 12.0
@@ -52,7 +52,7 @@ beam_use = "strip_foundation"
 # نوع الخرسانة - Concrete mix type
 concrete_mix_type = "C30"
 # نوع الحديد - Steel type (from materials.toml)
-steel_type = "steel"
+steel_type = "rebar_rolled"
 
 # التسليح الرئيسي العلوي - Top main reinforcement
 # Note: Strip foundations have separate top and bottom bars
@@ -83,7 +83,7 @@ beam_use = "strip_foundation"
 # foundation_length_m = 104.0
 # نوع الخرسانة - Concrete mix type
 concrete_mix_type = "C30"
-steel_type = "steel"
+steel_type = "rebar_rolled"
 
 # التسليح الرئيسي العلوي - Top main reinforcement
 top_bars_count = 4.0

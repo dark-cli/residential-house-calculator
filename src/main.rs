@@ -151,12 +151,10 @@ fn main() {
     // Load shared configs for walls (needed by all wall processing)
     let default_mortar = mortars_config.mortars.first()
         .expect("No mortar types found in configuration");
-    let cement = materials_config.materials.iter()
-        .find(|m| m.material_type == "cement")
-        .expect("Cement not found in materials");
-    let sand = materials_config.materials.iter()
-        .find(|m| m.material_type == "sand")
-        .expect("Sand not found in materials");
+    let cement = materials_config.cement().first()
+        .expect("No cement types found in materials");
+    let sand = materials_config.sand().first()
+        .expect("No sand types found in materials");
     let selected_wall = walls_config.walls.iter()
         .find(|w| w.wall_type == config.wall_type)
         .expect("Wall type not found in configuration");
@@ -299,8 +297,8 @@ fn main() {
                 };
 
                 // Steel cost (material + labor)
-                let steel_material = materials_config.materials.iter()
-                    .find(|m| m.material_type == beam_template.steel_type)
+                let steel_material = materials_config.steel().iter()
+                    .find(|m| m.tag == beam_template.steel_type)
                     .expect(&format!("Steel type '{}' not found in materials", beam_template.steel_type));
 
                 let steel_material_cost = steel_material.price_iqd;
@@ -552,8 +550,8 @@ fn main() {
             let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
             let total = total_per_m * beam_length;
 
-            let steel_material = materials_config.materials.iter()
-                .find(|m| m.material_type == beam_template.steel_type)
+            let steel_material = materials_config.steel().iter()
+                .find(|m| m.tag == beam_template.steel_type)
                 .unwrap();
             let steel_material_rate = steel_material.price_iqd;
             let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
@@ -613,8 +611,8 @@ fn main() {
             let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
             let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 
-            let steel_material = materials_config.materials.iter()
-                .find(|m| m.material_type == beam_template.steel_type)
+            let steel_material = materials_config.steel().iter()
+                .find(|m| m.tag == beam_template.steel_type)
                 .unwrap();
             let steel_material_rate = steel_material.price_iqd;
             let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);

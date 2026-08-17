@@ -1,7 +1,7 @@
 // حسابات المونة - Mortar Calculations
 // Calculations for mortar: cost per m³, material quantities, pricing
 
-use crate::types::{MortarType, MaterialProduct};
+use crate::types::{MortarType, Cement, Sand};
 
 pub struct MortarCalculations;
 
@@ -17,7 +17,7 @@ impl MortarCalculations {
     /// Number of cement bags needed (rounded up)
     pub fn cement_bags_needed_qty(
         mortar: &MortarType,
-        cement: &MaterialProduct,
+        cement: &Cement,
         mortar_volume_m3: f64,
     ) -> f64 {
         // Get cement volume needed
@@ -47,7 +47,7 @@ impl MortarCalculations {
     /// Total cement cost in IQD
     pub fn cement_cost_iqd(
         mortar: &MortarType,
-        cement: &MaterialProduct,
+        cement: &Cement,
         mortar_volume_m3: f64,
     ) -> f64 {
         let bags_needed = Self::cement_bags_needed_qty(mortar, cement, mortar_volume_m3);
@@ -65,7 +65,7 @@ impl MortarCalculations {
     /// Total sand cost in IQD
     pub fn sand_cost_iqd(
         mortar: &MortarType,
-        sand: &MaterialProduct,
+        sand: &Sand,
         mortar_volume_m3: f64,
     ) -> f64 {
         // Get sand volume needed (already in m³ per m³ of mortar)
@@ -88,8 +88,8 @@ impl MortarCalculations {
     /// Total material cost in IQD for the specified mortar volume
     pub fn material_cost_iqd(
         mortar: &MortarType,
-        cement: &MaterialProduct,
-        sand: &MaterialProduct,
+        cement: &Cement,
+        sand: &Sand,
         mortar_volume_m3: f64,
     ) -> f64 {
         let cement_cost = Self::cement_cost_iqd(mortar, cement, mortar_volume_m3);
@@ -109,8 +109,8 @@ impl MortarCalculations {
     /// Cost per 1 m³ of mortar in IQD
     pub fn cost_per_m3_iqd(
         mortar: &MortarType,
-        cement: &MaterialProduct,
-        sand: &MaterialProduct,
+        cement: &Cement,
+        sand: &Sand,
     ) -> f64 {
         Self::material_cost_iqd(mortar, cement, sand, 1.0)
     }
@@ -125,7 +125,7 @@ impl MortarCalculations {
     /// Cement cost per 1 m³ of mortar in IQD
     pub fn cement_cost_per_m3_iqd(
         mortar: &MortarType,
-        cement: &MaterialProduct,
+        cement: &Cement,
     ) -> f64 {
         Self::cement_cost_iqd(mortar, cement, 1.0)
     }
@@ -140,7 +140,7 @@ impl MortarCalculations {
     /// Sand cost per 1 m³ of mortar in IQD
     pub fn sand_cost_per_m3_iqd(
         mortar: &MortarType,
-        sand: &MaterialProduct,
+        sand: &Sand,
     ) -> f64 {
         Self::sand_cost_iqd(mortar, sand, 1.0)
     }
@@ -156,7 +156,7 @@ impl MortarCalculations {
     /// Tuple of (cement_bags_qty, sand_m3)
     pub fn material_quantities(
         mortar: &MortarType,
-        cement: &MaterialProduct,
+        cement: &Cement,
         mortar_volume_m3: f64,
     ) -> (f64, f64) {
         let cement_bags = Self::cement_bags_needed_qty(mortar, cement, mortar_volume_m3);

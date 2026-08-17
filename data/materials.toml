@@ -2,60 +2,109 @@
 # Raw Materials Configuration File
 # جميع الأسعار بالدينار العراقي - All prices in Iraqi Dinars (IQD)
 
-[[materials]]
-# الاسمنت - Cement (Portland Cement)
+# ===== الاسمنت - CEMENT =====
+
+[[cement]]
+tag = "portland_50kg"
+# الاسمنت البورتلاندي - Portland Cement
 name = "الاسمنت البورتلاندي"
 description = "اسمنت بورتلاندي عادي - 50 كيلوغرام"
-material_type = "cement"
-vendor = ""
-
 # السعر بالدينار للكيس - Price in IQD per bag
-# الكيس الواحد = 50 كيلوغرام - One bag = 50 kg
-# السعر في السوق العراقي - Price in Iraqi market (as of 2026)
-price_iqd_per_bag = 5000
-
-# عدد الأكياس في الوحدة - Number of bags per unit (for reference)
-bags_per_unit = 1
+price_iqd = 5000
+# وحدة السعر - Unit of price
+unit = "bag"  # الوحدة: كيس - Unit: bag (50 kg)
 # وزن الكيس الواحد - Weight per bag in kg
 weight_per_bag_kg = 50
 # كثافة الاسمنت - Cement density (kg/m³)
 density_kg_per_m3 = 1400
 
-# وحدة السعر - Unit of price
-unit = "bag"  # الوحدة: كيس - Unit: bag (50 kg)
+# ===== الرمل - SAND =====
 
-[[materials]]
-# الرمل - Sand
+[[sand]]
+tag = "fine_sand"
+# الرمل الناعم - Fine Sand
 name = "الرمل الناعم"
 description = "رمل ناعم للبناء والمونة"
-material_type = "sand"
-vendor = ""
-
 # السعر بالدينار للمتر المكعب - Price in IQD per cubic meter
-# السعر مقابل م³ واحد من الرمل - Price for 1 m³ of sand
-# السعر في السوق العراقي - Price in Iraqi market (as of 2026)
-price_iqd_per_m3 = 25000
-
-# كثافة الرمل الرطب - Wet sand density (kg/m³) (typical for construction)
+price_iqd = 25000
+# كثافة الرمل الرطب - Wet sand density (kg/m³)
 density_kg_per_m3 = 1600
-
 # وحدة السعر - Unit of price
 unit = "m³"  # الوحدة: متر مكعب - Unit: cubic meter
 
-# ===== التسليح - Reinforcement Steel =====
+# ===== التسليح - REINFORCEMENT STEEL =====
 
-[[materials]]
-# الحديد الملفوف - Rolled Steel/Rebar (الروهان)
+[[steel]]
+tag = "rebar_rolled"
+# الحديد الملفوف - Rolled Steel/Rebar
 name = "الروهان - Rolled Steel"
 description = "حديد تسليح الرولة - جميع أقطار التسليح"
-material_type = "steel"
 vendor = "Iraqi supplier"
-
 # السعر بالدينار للطن - Price in IQD per ton
-price_iqd_per_m3 = 1000000
-
+price_iqd = 1000000
 # وحدة السعر - Unit of price
 unit = "ton"  # الوحدة: طن - Unit: ton
 
-# ملاحظة: يمكن إضافة أنواع حديد أخرى من ملف قائمة_اسعار_التسليح.pdf
-# Note: More steel types can be added from قائمة_اسعار_التسليح.pdf
+[[steel]]
+tag = "rebar_imported"
+# الحديد المستورد - Imported Rebar
+name = "الحديد المستورد - Imported Steel"
+description = "حديد تسليح مستورد - جودة أعلى"
+vendor = "Turkish supplier"
+# السعر بالدينار للطن - Price in IQD per ton
+price_iqd = 1200000
+# وحدة السعر - Unit of price
+unit = "ton"
+
+# ===== الخرسانة - CONCRETE MIXES =====
+
+[[concrete]]
+tag = "c30"
+# خلطة C30 - Concrete C30 Mix
+name = "خلطة C30"
+code = "C30"
+description = "خرسانة C30 - للاستخدام العام"
+# نسبة الاسمنت - Cement ratio
+cement_ratio_parts = 1.0
+# نسبة الرمل - Sand ratio
+sand_ratio_parts = 2.0
+# نسبة الركام - Aggregate ratio
+aggregate_ratio_parts = 4.0
+# السعر بالدينار للمتر المكعب - Price per m³ in IQD
+price_iqd_per_m3 = 85000
+# الاستخدام - Typical usage
+usage = "الاستخدام العام - General use"
+
+[[concrete]]
+tag = "c25"
+# خلطة C25 - Concrete C25 Mix
+name = "خلطة C25"
+code = "C25"
+description = "خرسانة C25 - للجدران والأساسات"
+# نسبة الاسمنت - Cement ratio
+cement_ratio_parts = 1.0
+# نسبة الرمل - Sand ratio
+sand_ratio_parts = 2.5
+# نسبة الركام - Aggregate ratio
+aggregate_ratio_parts = 5.0
+# السعر بالدينار للمتر المكعب - Price per m³ in IQD
+price_iqd_per_m3 = 75000
+# الاستخدام - Typical usage
+usage = "الجدران والأساسات - Walls and foundations"
+
+[[concrete]]
+tag = "c20"
+# خلطة C20 - Concrete C20 Mix
+name = "خلطة C20"
+code = "C20"
+description = "خرسانة C20 - للأساسات الثقيلة"
+# نسبة الاسمنت - Cement ratio
+cement_ratio_parts = 0.8
+# نسبة الرمل - Sand ratio
+sand_ratio_parts = 3.0
+# نسبة الركام - Aggregate ratio
+aggregate_ratio_parts = 6.0
+# السعر بالدينار للمتر المكعب - Price per m³ in IQD
+price_iqd_per_m3 = 70000
+# الاستخدام - Typical usage
+usage = "الأساسات الثقيلة - Heavy foundations"

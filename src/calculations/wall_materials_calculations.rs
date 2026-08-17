@@ -1,7 +1,7 @@
 // حسابات مواد الجدار - Wall Materials Calculations
 // Complete calculations for wall construction: bricks + mortar costs and quantities
 
-use crate::types::{BrickType, WallType, MortarType, MaterialProduct};
+use crate::types::{BrickType, WallType, MortarType, Cement, Sand};
 use crate::calculations::{BrickCalculations, MortarCalculations};
 
 pub struct WallMaterialsCalculations;
@@ -65,8 +65,8 @@ impl WallMaterialsCalculations {
         brick: &BrickType,
         wall: &WallType,
         mortar: &MortarType,
-        cement: &MaterialProduct,
-        sand: &MaterialProduct,
+        cement: &Cement,
+        sand: &Sand,
     ) -> f64 {
         let brick_cost = BrickCalculations::total_cost_per_m3_iqd(brick, wall);
         let mortar_volume = Self::mortar_volume_per_m3(brick, wall);
@@ -90,8 +90,8 @@ impl WallMaterialsCalculations {
         brick: &BrickType,
         wall: &WallType,
         mortar: &MortarType,
-        cement: &MaterialProduct,
-        sand: &MaterialProduct,
+        cement: &Cement,
+        sand: &Sand,
     ) -> f64 {
         let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(brick, wall);
         let mortar_volume = Self::mortar_volume_per_m3(brick, wall);
@@ -126,7 +126,7 @@ impl WallMaterialsCalculations {
         brick: &BrickType,
         wall: &WallType,
         mortar: &MortarType,
-        cement: &MaterialProduct,
+        cement: &Cement,
         wall_volume_m3: f64,
     ) -> (f64, f64, f64, f64) {
         let bricks_per_m3_qty = BrickCalculations::bricks_per_cubic_meter_qty(brick, wall);
@@ -157,8 +157,8 @@ impl WallMaterialsCalculations {
         brick: &BrickType,
         wall: &WallType,
         mortar: &MortarType,
-        cement: &MaterialProduct,
-        sand: &MaterialProduct,
+        cement: &Cement,
+        sand: &Sand,
         wall_volume_m3: f64,
     ) -> (f64, f64, f64) {
         let cost_per_m3 = Self::total_cost_per_m3_iqd(brick, wall, mortar, cement, sand);

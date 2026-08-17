@@ -158,29 +158,85 @@ pub struct ConcreteMixesConfig {
     pub concrete_mixes: Vec<ConcreteMix>,
 }
 
-// المواد الخام - Raw materials configuration
+// الاسمنت - Cement
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MaterialProduct {
+pub struct Cement {
+    pub tag: String,                            // الوسم - Tag for reference
     pub name: String,                           // الاسم - Name (in Arabic)
     pub description: String,                    // الوصف - Description
-    pub material_type: String,                  // نوع المادة - Material type (cement, sand, etc.)
-    pub vendor: String,                         // المورد - Vendor/Supplier
-    #[serde(alias = "price_iqd_per_bag", alias = "price_iqd_per_m3")]
     pub price_iqd: f64,                         // السعر بالدينار - Price in IQD
-    pub unit: String,                           // الوحدة - Unit (bag, m³, kg, etc.)
-    // Optional fields for cement
-    #[serde(default)]
-    pub bags_per_unit: Option<f64>,             // عدد الأكياس - Bags per unit (for cement)
+    pub unit: String,                           // الوحدة - Unit
     #[serde(default)]
     pub weight_per_bag_kg: Option<f64>,         // وزن الكيس - Weight per bag in kg
     #[serde(default)]
     pub density_kg_per_m3: Option<f64>,         // الكثافة - Density in kg/m³
 }
 
-// Materials configuration file structure
+// الرمل - Sand
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Sand {
+    pub tag: String,                            // الوسم - Tag for reference
+    pub name: String,                           // الاسم - Name (in Arabic)
+    pub description: String,                    // الوصف - Description
+    pub price_iqd: f64,                         // السعر بالدينار - Price in IQD
+    pub unit: String,                           // الوحدة - Unit
+    #[serde(default)]
+    pub density_kg_per_m3: Option<f64>,         // الكثافة - Density in kg/m³
+}
+
+// الحديد - Steel/Rebar
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Steel {
+    pub tag: String,                            // الوسم - Tag for reference
+    pub name: String,                           // الاسم - Name (in Arabic)
+    pub description: String,                    // الوصف - Description
+    #[serde(default)]
+    pub vendor: String,                         // المورد - Vendor/Supplier
+    pub price_iqd: f64,                         // السعر بالدينار - Price in IQD
+    pub unit: String,                           // الوحدة - Unit
+}
+
+// الخرسانة - Concrete Mix
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteMaterial {
+    pub tag: String,                            // الوسم - Tag for reference
+    pub name: String,                           // الاسم - Name (in Arabic)
+    pub code: String,                           // الرمز - Mix code (C20, C30, etc.)
+    pub description: String,                    // الوصف - Description
+    pub cement_ratio_parts: f64,                // نسبة الاسمنت - Cement ratio
+    pub sand_ratio_parts: f64,                  // نسبة الرمل - Sand ratio
+    pub aggregate_ratio_parts: f64,             // نسبة الركام - Aggregate ratio
+    pub price_iqd_per_m3: f64,                  // السعر - Price per m³ in IQD
+    #[serde(default)]
+    pub usage: String,                          // الاستخدام - Typical usage
+}
+
+// Materials configuration file structure (flat top-level arrays)
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MaterialsProductConfig {
-    pub materials: Vec<MaterialProduct>,
+    #[serde(default)]
+    cement: Vec<Cement>,                        // الاسمنت - Cement types
+    #[serde(default)]
+    sand: Vec<Sand>,                            // الرمل - Sand types
+    #[serde(default)]
+    steel: Vec<Steel>,                          // الحديد - Steel types
+    #[serde(default)]
+    concrete: Vec<ConcreteMaterial>,            // الخرسانة - Concrete mixes
+}
+
+impl MaterialsProductConfig {
+    pub fn cement(&self) -> &[Cement] {
+        &self.cement
+    }
+    pub fn sand(&self) -> &[Sand] {
+        &self.sand
+    }
+    pub fn steel(&self) -> &[Steel] {
+        &self.steel
+    }
+    pub fn concrete(&self) -> &[ConcreteMaterial] {
+        &self.concrete
+    }
 }
 
 // أسعار العمالة - Labor rates configuration
