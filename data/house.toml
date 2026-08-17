@@ -70,7 +70,8 @@ floor_index = 1  # Uses first_floor wall_length_m if length_m not set
 [[house.elements.beams]]
 tag = "foundation"
 template_ref = "SF60-40"
-length_m = 104.0  # Fully specified - no default needed
+floor_index = 0  # Uses ground floor perimeter + extras (corners + lap)
+# Calculated: Perimeter + 4m (corners) + 2m (lap) = 53.67 + 6 = 59.67m
 
 # الدرجات - Stairs
 [[house.elements.stairs]]

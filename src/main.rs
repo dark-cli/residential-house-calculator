@@ -37,6 +37,22 @@ fn get_floor_wall_length(floor: &types::FloorConfig) -> f64 {
     }
 }
 
+fn get_strip_foundation_length(floor: &types::FloorConfig) -> f64 {
+    // Strip foundation length = Perimeter + corner_bends + lap_overlap
+    // Corner bends: 4 corners × 1.0m = 4.0m
+    // Lap/anchorage: 2.0m
+    // Or use exact perimeter_m if set (for plans mode)
+    if let Some(exact_length) = floor.perimeter_m {
+        exact_length
+    } else {
+        // Estimation: perimeter + extras for corners and lap
+        let perimeter = calculate_perimeter_from_area(floor.area_m2);
+        let corner_bends = 4.0 * 1.0;  // 4 corners × 1.0m each
+        let lap_overlap = 2.0;         // Lap/anchorage overlap
+        perimeter + corner_bends + lap_overlap
+    }
+}
+
 fn format_number_with_spaces(num: f64) -> String {
     let formatted = format!("{:.0}", num);
     let mut result = String::new();
@@ -156,13 +172,21 @@ fn main() {
             .expect(&format!("Beam template '{}' not found", beam_element.template_ref));
 
         // Determine length - REQUIRED (error if missing)
+        let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
         let beam_length = if let Some(length) = beam_element.length_m {
             length
         } else if let Some(floor_idx) = beam_element.floor_index {
-            house_config.house.floors
+            let floor = house_config.house.floors
                 .get(floor_idx)
-                .map(|f| get_floor_wall_length(f))
-                .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx))
+                .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx));
+
+            if beam_type == "strip_foundation" {
+                // Strip foundation: perimeter + extras for bending and lap
+                get_strip_foundation_length(floor)
+            } else {
+                // Wall beam: 2 × perimeter
+                get_floor_wall_length(floor)
+            }
         } else {
             panic!("Beam '{}' ({}) must have either length_m or floor_index specified", beam_element.tag, beam_template.code);
         };
@@ -404,7 +428,13 @@ fn main() {
             } else if let Some(floor_idx) = beam_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
-                    .map(|f| get_floor_wall_length(f))
+                    .map(|f| {
+                        if beam_type == "strip_foundation" {
+                            get_strip_foundation_length(f)
+                        } else {
+                            get_floor_wall_length(f)
+                        }
+                    })
                     .unwrap_or(0.0)
             } else {
                 0.0
