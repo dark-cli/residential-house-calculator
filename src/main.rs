@@ -24,6 +24,22 @@ fn calculate_perimeter_from_area(area_m2: f64) -> f64 {
     6.0 * (area_m2 / 2.0).sqrt()
 }
 
+fn format_number_with_spaces(num: f64) -> String {
+    let formatted = format!("{:.0}", num);
+    let mut result = String::new();
+    let mut count = 0;
+
+    for ch in formatted.chars().rev() {
+        if count > 0 && count % 3 == 0 {
+            result.insert(0, ' ');
+        }
+        result.insert(0, ch);
+        count += 1;
+    }
+
+    result
+}
+
 fn main() {
     println!("House Calculator - Tender Document Generator\n");
 
@@ -317,19 +333,19 @@ fn main() {
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
-    println!("\n{:=^120}", " PROJECT SUMMARY ");
-    println!("{:<20} {:<20} {:<15} {:<15} {:<20}", "Element", "Type", "Quantity", "Unit", "Total Cost (IQD)");
-    println!("{}", "─".repeat(120));
+    println!("\n{:=^130}", " PROJECT SUMMARY ");
+    println!("{:<20} {:<20} {:<15} {:<15} {:<30}", "Element", "Type", "Quantity", "Unit", "Total Cost (IQD)");
+    println!("{}", "─".repeat(130));
 
     let mut grand_total = 0.0;
     for element in &calculated_elements {
-        println!("{:<20} {:<20} {:<15.2} {:<15} {:>20}",
+        println!("{:<20} {:<20} {:<15.2} {:<15} {:>30}",
             element.tag, element.element_type, element.quantity, element.unit,
-            format!("{:.0}", element.total_cost_iqd));
+            format_number_with_spaces(element.total_cost_iqd));
         grand_total += element.total_cost_iqd;
     }
 
-    println!("{}", "─".repeat(120));
-    println!("{:<20} {:<20} {:<15} {:<15} {:>20}", "", "GRAND TOTAL", "", "", format!("{:.0}", grand_total));
+    println!("{}", "─".repeat(130));
+    println!("{:<20} {:<20} {:<15} {:<15} {:>30}", "", "GRAND TOTAL", "", "", format_number_with_spaces(grand_total));
     println!();
 }
