@@ -36,7 +36,7 @@ concrete_mix_type = "C30"
 # التسليح الرئيسي - Main reinforcement (along stairs slope)
 [stairs.main_reinforcement]
 # قطر التسليح - Bar diameter in mm
-bar_diameter_mm = 12.0
+bar_diameter_mm = 16.0
 # المسافة - Spacing along slope in cm
 spacing_cm = 15.0
 # ملاحظة: عدد القضبان يحسب من عرض الرحلة
@@ -45,7 +45,7 @@ spacing_cm = 15.0
 # التسليح المستعرض - Transverse reinforcement (perpendicular to slope)
 [stairs.transverse_reinforcement]
 # قطر التسليح - Bar diameter in mm
-bar_diameter_mm = 10.0
+bar_diameter_mm = 12.0
 # المسافة - Spacing perpendicular to slope in cm
 spacing_cm = 20.0
 
@@ -67,9 +67,9 @@ slab_thickness_cm = 15.0
 concrete_mix_type = "C30"
 
 [stairs.main_reinforcement]
-bar_diameter_mm = 14.0
+bar_diameter_mm = 16.0
 spacing_cm = 15.0
 
 [stairs.transverse_reinforcement]
-bar_diameter_mm = 10.0
+bar_diameter_mm = 12.0
 spacing_cm = 20.0
