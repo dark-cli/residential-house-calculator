@@ -24,6 +24,9 @@ area_m2 = 160.0
 # ارتفاع الطابق - Floor/wall height
 height_m = 3.0
 
+# نوع الطابوق - Brick type (required)
+brick_type = "grade_a"
+
 # طول جدران الطابق - Total wall length (optional, will use formula if not set)
 # Formula for 2:1 aspect ratio: perimeter = 6 * sqrt(area/2)
 # For 160m²: perimeter ≈ 53.7m
@@ -37,6 +40,7 @@ tag = "first_floor"
 name = "الدور الأول - First Floor"
 area_m2 = 100.0
 height_m = 3.0
+brick_type = "grade_b"
 has_roof = false
 
 # ===== عناصر المنزل - HOUSE ELEMENTS =====
@@ -79,12 +83,14 @@ template_ref = "ST-RES-01"
 [[house.elements.walls]]
 tag = "ground_floor"
 wall_type = "floor_walls"
+brick_type = "grade_a"
 floor_index = 0  # Uses ground_floor area formula: perimeter = 6*sqrt(area/2) if not set
 wall_height_m = 3.0
 
 [[house.elements.walls]]
 tag = "first_floor"
 wall_type = "floor_walls"
+brick_type = "grade_b"
 floor_index = 1  # Uses first_floor area formula
 wall_height_m = 3.0
 
@@ -92,6 +98,7 @@ wall_height_m = 3.0
 [[house.elements.walls]]
 tag = "garden"
 wall_type = "garden_wall"
+brick_type = "grade_c"
 wall_length_m = 15.0  # Fully specified
 wall_height_m = 2.0
 
@@ -99,6 +106,7 @@ wall_height_m = 2.0
 [[house.elements.walls]]
 tag = "foundation_wall"
 wall_type = "foundation_wall"
+brick_type = "grade_a"
 floor_index = 0  # Defaults to ground_floor wall_length_m if wall_length_m not set
 wall_height_m = 1.5
 
@@ -106,5 +114,6 @@ wall_height_m = 1.5
 [[house.elements.walls]]
 tag = "fence"
 wall_type = "fence_wall"
+brick_type = "grade_c"
 wall_length_m = 80.0  # Fully specified
 wall_height_m = 3.0

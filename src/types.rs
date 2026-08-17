@@ -64,6 +64,7 @@ pub struct PricingLine {
 // الطابوق - Brick types configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickType {
+    pub tag: String,                        // وسم الطابوق - Brick tag/identifier
     pub name: String,                       // الاسم - Name (in Arabic)
     pub description: String,                // الوصف - Description
     pub vendor: String,                     // المورد - Vendor/Supplier
@@ -247,9 +248,11 @@ pub struct RoofWall {
 // الطابق - Floor configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FloorConfig {
+    pub tag: String,                     // وسم الطابق - Floor tag/identifier
     pub name: String,                    // اسم الطابق - Floor name (in Arabic)
     pub area_m2: f64,                    // مساحة الطابق - Floor area in square meters
     pub height_m: f64,                   // ارتفاع الطابق - Floor/wall height in meters
+    pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
     #[serde(default)]
     pub wall_length_m: Option<f64>,      // طول جدران الطابق - Total wall length (optional)
     #[serde(default)]
@@ -290,6 +293,7 @@ pub struct StairsElement {
 pub struct WallElement {
     pub tag: String,                     // وسم الجدار - Wall tag/identifier
     pub wall_type: String,               // نوع الجدار - Wall type ("floor_walls", "garden", "foundation_wall", "fence", "roof")
+    pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
     #[serde(default)]
     pub wall_length_m: Option<f64>,      // طول الجدار - Wall length (optional, may default to floor walls)
     pub wall_height_m: f64,              // ارتفاع الجدار - Wall height in meters

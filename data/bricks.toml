@@ -4,8 +4,10 @@
 # جميع الأبعاد بالسنتيمتر - All dimensions in centimeters (cm)
 
 [[bricks]]
+# وسم الطابوق - Brick tag/identifier
+tag = "grade_a"
 # الطابوق الجمهوري نوع A - Republican Brick Type A
-name = "الطابوق الجمهوري نوع A"
+name = "الطابوق الجمهوري نوع A - Grade A"
 description = "طابوق جمهوري قياسي من الدرجة الأولى"
 vendor = ""
 # السعر بالدينار - Price in Iraqi Dinars (IQD)
@@ -23,8 +25,9 @@ width_cm = 11.5
 workers_price_iqd_per_m3 = 50000
 
 [[bricks]]
+tag = "grade_b"
 # الطابوق الجمهوري نوع B - Republican Brick Type B
-name = "الطابوق الجمهوري نوع B"
+name = "الطابوق الجمهوري نوع B - Grade B"
 description = "طابوق جمهوري قياسي من الدرجة الثانية"
 vendor = ""
 price_iqd = 3000000
@@ -36,8 +39,9 @@ width_cm = 11.5
 workers_price_iqd_per_m3 = 50000
 
 [[bricks]]
+tag = "grade_c"
 # الطابوق الجمهوري نوع C - Republican Brick Type C
-name = "الطابوق الجمهوري نوع C"
+name = "الطابوق الجمهوري نوع C - Grade C"
 description = "طابوق جمهوري قياسي من الدرجة الثالثة"
 vendor = ""
 price_iqd = 2500000

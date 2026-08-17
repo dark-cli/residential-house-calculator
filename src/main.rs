@@ -255,9 +255,6 @@ fn main() {
     }
 
     // ===== PROCESS WALLS =====
-    // Get first brick type and mortar for wall calculations
-    let default_brick = bricks_config.bricks.first()
-        .expect("No brick types found in configuration");
     let default_mortar = mortars_config.mortars.first()
         .expect("No mortar types found in configuration");
     let cement = materials_config.materials.iter()
@@ -272,6 +269,10 @@ fn main() {
         .expect("Wall type not found in configuration");
 
     for wall_element in &house_config.house.elements.walls {
+        // Find brick type for this wall
+        let wall_brick = bricks_config.bricks.iter()
+            .find(|b| b.tag == wall_element.brick_type)
+            .expect(&format!("Brick type '{}' not found for wall '{}'", wall_element.brick_type, wall_element.tag));
         // Determine wall length based on type
         let wall_length = if let Some(length) = wall_element.wall_length_m {
             length
@@ -312,11 +313,11 @@ fn main() {
         let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
 
         // Calculate brick cost
-        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(default_brick, selected_wall);
-        let brick_labor_cost = default_brick.workers_price_iqd_per_m3;
+        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(wall_brick, selected_wall);
+        let brick_labor_cost = wall_brick.workers_price_iqd_per_m3;
 
         // Calculate mortar cost
-        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(default_brick, selected_wall);
+        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(wall_brick, selected_wall);
         let mortar_cost = MortarCalculations::material_cost_iqd(default_mortar, cement, sand, mortar_volume);
 
         // Total cost per m³
@@ -325,7 +326,7 @@ fn main() {
 
         calculated_elements.push(CalculatedElement {
             tag: wall_element.tag.clone(),
-            element_type: format!("Wall ({})", wall_element.wall_type),
+            element_type: format!("Wall ({}) [{}]", wall_element.wall_type, wall_element.brick_type),
             quantity: wall_length,
             unit: "m".to_string(),
             total_cost_iqd: total_cost,
