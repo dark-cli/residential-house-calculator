@@ -17,6 +17,16 @@ impl BrickCalculations {
     ///
     /// # Returns
     /// Number of bricks needed per 1 m³ of wall
+    /// حساب سمك الجدار من أبعاد الطابوق - Calculate wall thickness from brick dimensions
+    /// Single layer: 1 × brick_width_cm
+    /// Double layer: 2 × brick_width_cm + 1cm gap
+    fn calculate_wall_thickness_cm(brick: &BrickType, wall: &WallType) -> f64 {
+        match wall.wall_type {
+            crate::types::WallVariant::Single => brick.width_cm,
+            crate::types::WallVariant::Double => 2.0 * brick.width_cm + 1.0,
+        }
+    }
+
     pub fn bricks_per_cubic_meter_qty(
         brick: &BrickType,
         wall: &WallType,
@@ -28,8 +38,9 @@ impl BrickCalculations {
         // Convert mortar thickness from cm to meters
         let mortar_thickness_m = wall.mortar_thickness_cm / 100.0;  // المونة - Mortar
 
-        // Convert wall thickness from cm to meters
-        let wall_thickness_m = wall.thickness_cm / 100.0;    // السمك - Wall Thickness
+        // Calculate wall thickness from brick width
+        let wall_thickness_cm = Self::calculate_wall_thickness_cm(brick, wall);
+        let wall_thickness_m = wall_thickness_cm / 100.0;    // السمك - Wall Thickness
 
         // Apply mortar to height dimension only (mortar on upper face and sides)
         let effective_height_m = brick_height_m + mortar_thickness_m;

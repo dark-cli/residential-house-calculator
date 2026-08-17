@@ -1,23 +1,23 @@
 # ملف تكوين أنواع الجدران
 # Wall Types Configuration File
-# معايير سمك الجدران القياسية - Standard wall thickness specifications
+# الجدران تُعرّف حسب عدد طبقات الطابوق، والسمك يُحسب من أبعاد الطابوق
+# Walls defined by number of brick layers, thickness calculated from brick dimensions
 
 [[walls]]
-# الجدران الداخلية - Internal/Single Walls
-name = "الجدران الداخلية"
-description = "جدران داخلية أحادية الطبقة"
+# جدار أحادي الطبقة - Single-Layer Wall
+# السمك = ارتفاع الطابوق (7.5cm for standard brick)
+name = "جدار أحادي الطبقة"
+description = "جدار واحد من الطابوق بسمك = ارتفاع الطابوق"
 wall_type = "single"
-# السمك بالسنتيمتر - Thickness in centimeters
-thickness_cm = 12.0
-# نسبة المونة - Mortar percentage (typical for calculations)
+# سمك المونة - Mortar thickness between bricks
 mortar_thickness_cm = 1.0
 
 [[walls]]
-# الجدران الخارجية - External/Double Walls
-name = "الجدران الخارجية"
-description = "جدران خارجية ثنائية الطبقة"
+# جدار ثنائي الطبقة - Double-Layer Wall
+# السمك = (2 × ارتفاع الطابوق) + 1cm فراغ
+# Example: (2 × 7.5) + 1.0 = 16.0cm for standard brick
+name = "جدار ثنائي الطبقة"
+description = "جداران متوازيان بفراغ 1cm بينهما"
 wall_type = "double"
-# السمك بالسنتيمتر - Thickness in centimeters
-thickness_cm = 25.0
-# نسبة المونة - Mortar percentage (typical for calculations)
+# سمك المونة - Mortar thickness between bricks
 mortar_thickness_cm = 1.0

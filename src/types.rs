@@ -106,7 +106,8 @@ pub struct WallType {
     pub name: String,                  // الاسم - Name (in Arabic)
     pub description: String,           // الوصف - Description
     pub wall_type: WallVariant,        // نوع الجدار - Wall type (single/double)
-    pub thickness_cm: f64,             // السمك - Thickness in centimeters
+    #[serde(default)]
+    pub thickness_cm: Option<f64>,     // السمك - Thickness in centimeters (calculated from brick if not set)
     pub mortar_thickness_cm: f64,      // سمك المونة - Mortar thickness in centimeters
 }
 
@@ -180,6 +181,8 @@ pub struct FloorConfig {
     pub has_roof: bool,                  // هل يوجد سقف - Has roof/floor above
     #[serde(default)]
     pub roof_wall: Option<RoofWall>,     // معلومات السقف - Roof wall info (optional)
+    #[serde(default)]
+    pub outside_walls_double: bool,      // هل الجدران الخارجية ثنائية الطبقة - Are external walls double-layer
 }
 
 // الجدران الخاصة - Special/additional walls

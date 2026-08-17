@@ -28,6 +28,10 @@ height_m = 3.0
 # هل يوجد سقف - Has roof/floor above
 has_roof = true
 
+# هل الجدران الخارجية ثنائية الطبقة - Are external walls double-layer
+# Internal walls remain single-layer
+outside_walls_double = true
+
 [[floors]]
 name = "الدور الأول - First Floor"
 area_m2 = 180.0

@@ -42,7 +42,8 @@ fn main() {
         .find(|w| w.wall_type == config.wall_type)
         .expect("Wall type not found in configuration");
 
-    println!("Selected Wall Type: {} ({}cm)\n", selected_wall.name, selected_wall.thickness_cm);
+    let layer_count = if config.wall_type == crate::types::WallVariant::Single { "1 Layer" } else { "2 Layers" };
+    println!("Selected Wall Type: {} - {}\n", selected_wall.name, layer_count);
 
     // Calculate for all brick types
     let mut results = Vec::new();
@@ -69,10 +70,11 @@ fn main() {
         }
 
         // Display wall cost summary table for each brick type
+        let layer_label = if config.wall_type == crate::types::WallVariant::Single { "1 Layer" } else { "2 Layers" };
         ResultsFormatter::print_wall_cost_summary(
             &config,
             &brick.name,
-            &format!("{}cm {}", selected_wall.thickness_cm as i32, selected_wall.name),
+            &format!("{} - {}", selected_wall.name, layer_label),
             brick_material_cost,
             brick.workers_price_iqd_per_m3,
             mortar_volume,
