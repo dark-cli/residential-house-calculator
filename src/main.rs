@@ -8,6 +8,7 @@ mod results_formatter;
 use app_config::AppConfig;
 use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config};
 use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
+use prettytable::{Table, row};
 use std::path::Path;
 
 #[derive(Debug, Clone)]
@@ -334,19 +335,25 @@ fn main() {
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
-    println!("\n{:=^130}", " PROJECT SUMMARY ");
-    println!("{:<20} {:<20} {:<15} {:<15} {:<30}", "Element", "Type", "Quantity", "Unit", "Total Cost (IQD)");
-    println!("{}", "─".repeat(130));
+    println!("\n");
+
+    let mut table = Table::new();
+    table.add_row(row!["Element", "Type", "Quantity", "Unit", "Total Cost (IQD)"]);
 
     let mut grand_total = 0.0;
     for element in &calculated_elements {
-        println!("{:<20} {:<20} {:<15.2} {:<15} {:>30}",
-            element.tag, element.element_type, element.quantity, element.unit,
-            format_number_with_spaces(element.total_cost_iqd));
+        table.add_row(row![
+            element.tag,
+            element.element_type,
+            format!("{:.2}", element.quantity),
+            element.unit,
+            format_number_with_spaces(element.total_cost_iqd)
+        ]);
         grand_total += element.total_cost_iqd;
     }
 
-    println!("{}", "─".repeat(130));
-    println!("{:<20} {:<20} {:<15} {:<15} {:>30}", "", "GRAND TOTAL", "", "", format_number_with_spaces(grand_total));
+    table.add_row(row!["", "GRAND TOTAL", "", "", format_number_with_spaces(grand_total)]);
+
+    table.printstd();
     println!();
 }
