@@ -40,36 +40,36 @@ impl ResultsFormatter {
         table.set_format(*format::consts::FORMAT_BOX_CHARS);
 
         table.add_row(Row::new(vec![
-            Cell::new("البند - Item").style_spec("Fb"),
-            Cell::new("الحساب - Calculation").style_spec("Fb"),
-            Cell::new("التكلفة بالدينار - Cost (IQD)").style_spec("Fb"),
+            Cell::new("Item").style_spec("Fb"),
+            Cell::new("Calculation").style_spec("Fb"),
+            Cell::new("Cost (IQD)").style_spec("Fb"),
         ]));
 
         table.add_row(Row::new(vec![
-            Cell::new(&format!("الطابوق (مادة) - {}", brick_name)),
+            Cell::new(&format!("{} (Material)", brick_name)),
             Cell::new("bricks × price per brick"),
             Cell::new(&format_number(brick_material_cost)),
         ]));
 
         table.add_row(Row::new(vec![
-            Cell::new("الطابوق (أجور) - Bricks (labor)"),
+            Cell::new("Bricks (Labor)"),
             Cell::new("50,000 IQD/m³"),
             Cell::new(&format_number(brick_labor_cost)),
         ]));
 
         table.add_row(Row::new(vec![
-            Cell::new(&format!("المونة - Mortar ({:.3} m³)", mortar_volume)),
+            Cell::new(&format!("Mortar ({:.3} m³)", mortar_volume)),
             Cell::new("cement + sand"),
             Cell::new(&format_number(mortar_cost)),
         ]));
 
         table.add_row(Row::new(vec![
-            Cell::new("الإجمالي لـ 1 م³ - TOTAL per 1 m³").style_spec("Fb"),
-            Cell::new(&format!("{}wall", wall_type)).style_spec("Fb"),
+            Cell::new("TOTAL per 1 m³").style_spec("Fb"),
+            Cell::new(&format!("{}", wall_type)).style_spec("Fb"),
             Cell::new(&format_number(total_cost)).style_spec("Fb"),
         ]));
 
-        println!("\n=== جدول تكلفة الجدار - Wall Cost Summary ===");
+        println!("\n=== Wall Cost Summary ===");
         println!("Brick Type: {} | Wall Type: {}\n", brick_name, wall_type);
         table.printstd();
     }
@@ -102,10 +102,10 @@ impl ResultsFormatter {
         table.set_format(*format::consts::FORMAT_BOX_CHARS);
 
         table.add_row(Row::new(vec![
-            Cell::new("نوع الطابوق - Brick Type").style_spec("Fb"),
-            Cell::new("السعر الفعلي - Effective Price (IQD/brick)").style_spec("Fb"),
-            Cell::new("تكلفة المادة - Material Cost (IQD/m³)").style_spec("Fb"),
-            Cell::new("الإجمالي - Total Cost (IQD/m³)").style_spec("Fb"),
+            Cell::new("Brick Type").style_spec("Fb"),
+            Cell::new("Effective Price (IQD/brick)").style_spec("Fb"),
+            Cell::new("Material Cost (IQD/m³)").style_spec("Fb"),
+            Cell::new("Total Cost (IQD/m³)").style_spec("Fb"),
         ]));
 
         for (brick_name, effective_price, material_cost, total_cost) in bricks_data {
@@ -117,7 +117,7 @@ impl ResultsFormatter {
             ]));
         }
 
-        println!("\n=== جدول أنواع الطابوق - Brick Types Comparison ===\n");
+        println!("\n=== Brick Types Comparison ===\n");
         table.printstd();
     }
 }

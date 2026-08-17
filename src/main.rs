@@ -12,8 +12,7 @@ use results_formatter::ResultsFormatter;
 use std::path::Path;
 
 fn main() {
-    println!("House Calculator - Tender Document Generator");
-    println!("حاسبة مستندات المناقصة للبناء\n");
+    println!("House Calculator - Tender Document Generator\n");
 
     let config = AppConfig::new();
 
