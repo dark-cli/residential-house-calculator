@@ -708,11 +708,12 @@ fn main() {
         let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
 
         let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
-        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-            steel_weight * steel_labor.cost_iqd_per_tonne
-        } else {
-            0.0
-        };
+        let steel_material = materials_config.steel().iter()
+            .find(|m| m.tag == "rebar_rolled")
+            .unwrap();
+        let steel_material_rate = steel_material.price_iqd;
+        let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+        let steel_cost = steel_weight * (steel_material_rate + steel_labor_rate);
 
         let formwork_area = slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
         let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
@@ -731,7 +732,7 @@ fn main() {
 
         println!("  COST BREAKDOWN");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-        println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", steel_weight, labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0), format_number_with_spaces(steel_cost));
+        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", steel_weight, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
         println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {}", format_number_with_spaces(total_cost));
             }
@@ -770,11 +771,12 @@ fn main() {
             (stairs_template.number_of_steps / 100.0);
         let total_steel = main_steel_weight + transverse_steel_weight;
 
-        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-            total_steel * steel_labor.cost_iqd_per_tonne
-        } else {
-            0.0
-        };
+        let steel_material = materials_config.steel().iter()
+            .find(|m| m.tag == "rebar_rolled")
+            .unwrap();
+        let steel_material_rate = steel_material.price_iqd;
+        let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+        let steel_cost = total_steel * (steel_material_rate + steel_labor_rate);
 
         let formwork_cost = stairs_template.formwork_cost_iqd;
 
@@ -792,7 +794,7 @@ fn main() {
 
         println!("  COST BREAKDOWN");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-        println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total_steel, labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0), format_number_with_spaces(steel_cost));
+        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
         println!("     Formwork: Fixed cost = {}", format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {}", format_number_with_spaces(total_cost));
             }
