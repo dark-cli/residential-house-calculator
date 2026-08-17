@@ -187,7 +187,7 @@ fn main() {
                 };
 
                 // Calculate costs
-                let concrete_volume = (slab_area / 1000.0) * slab_template.thickness_cm;
+                let concrete_volume = slab_area * (slab_template.thickness_cm / 100.0);
                 let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
                     .find(|m| m.code == slab_template.concrete_mix_type)
                     .expect(&format!("Concrete mix '{}' not found", slab_template.concrete_mix_type));
@@ -701,7 +701,7 @@ fn main() {
             100.0
         };
 
-        let concrete_volume = (slab_area / 1000.0) * slab_template.thickness_cm;
+        let concrete_volume = slab_area * (slab_template.thickness_cm / 100.0);
         let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
             .find(|m| m.code == slab_template.concrete_mix_type)
             .unwrap();

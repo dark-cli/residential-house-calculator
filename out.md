@@ -128,10 +128,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 3.200m³ × 85000 IQD/m³ = 272 000 IQD
+     Concrete: 32.000m³ × 85000 IQD/m³ = 2 720 000 IQD
      Steel:    3.7926t × (1000000 material + 150000 labor) = 4 361 481 IQD
      Formwork: 160.60m² × 15000 IQD/m² = 2 409 000 IQD
-     TOTAL: 7 042 481 IQD
+     TOTAL: 9 490 481 IQD
 
 ---
 
@@ -225,10 +225,10 @@ Loading configuration files...
 
 ### COST BREAKDOWN
 
-     Concrete: 3.200m³ × 85000 IQD/m³ = 272 000 IQD
+     Concrete: 32.000m³ × 85000 IQD/m³ = 2 720 000 IQD
      Steel:    3.7926t × (1000000 material + 150000 labor) = 4 361 481 IQD
      Formwork: 160.60m² × 15000 IQD/m² = 2 409 000 IQD
-     TOTAL: 7 042 481 IQD
+     TOTAL: 9 490 481 IQD
 
 ---
 
@@ -282,12 +282,12 @@ Loading configuration files...
 | foundation_wall | Wall (foundation_wall) [grade_a] | 107.33 | m | 2 657 878 IQD |
 | ground_floor | Wall (floor_walls) [grade_a] | 107.33 | m | 9 710 451 IQD |
 | wallbeam_ground | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 IQD |
-| ground_floor | Slab | 160.00 | m² | 3 249 889 IQD |
+| ground_floor | Slab | 160.00 | m² | 5 697 889 IQD |
 | residential | Stairs | 1.00 | Flight | 434 662 IQD |
 | first_floor | Wall (floor_walls) [grade_b] | 107.33 | m | 9 489 750 IQD |
 | wallbeam_first | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 IQD |
-| first_floor | Slab | 160.00 | m² | 3 249 889 IQD |
+| first_floor | Slab | 160.00 | m² | 5 697 889 IQD |
 | garden | Wall (garden_wall) [grade_c] | 15.00 | m | 936 700 IQD |
 | fence | Wall (fence_wall) [grade_c] | 80.00 | m | 7 493 600 IQD |
-|  | **GRAND TOTAL** |  |  | **54 204 202 IQD** |
+|  | **GRAND TOTAL** |  |  | **59 100 202 IQD** |
 
