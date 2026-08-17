@@ -6,8 +6,8 @@ mod app_config;
 mod results_formatter;
 
 use app_config::AppConfig;
-use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config};
-use calculations::{SlabCalculations, BeamCalculations, StairsCalculations};
+use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config};
+use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
 use std::path::Path;
 
 #[derive(Debug, Clone)]
@@ -31,6 +31,18 @@ fn main() {
 
     // Load configuration files
     println!("Loading configuration files...\n");
+
+    let bricks_config = load_bricks_config(Path::new("data/bricks.toml"))
+        .expect("Failed to load bricks.toml");
+
+    let walls_config = load_walls_config(Path::new("data/walls.toml"))
+        .expect("Failed to load walls.toml");
+
+    let mortars_config = load_mortars_config(Path::new("data/mortars.toml"))
+        .expect("Failed to load mortars.toml");
+
+    let materials_config = load_materials_config(Path::new("data/materials.toml"))
+        .expect("Failed to load materials.toml");
 
     let slabs_config = load_slabs_config(Path::new("data/slabs.toml"))
         .expect("Failed to load slabs.toml");
@@ -227,6 +239,22 @@ fn main() {
     }
 
     // ===== PROCESS WALLS =====
+    // Get first brick type and mortar for wall calculations
+    let default_brick = bricks_config.bricks.first()
+        .expect("No brick types found in configuration");
+    let default_mortar = mortars_config.mortars.first()
+        .expect("No mortar types found in configuration");
+    let cement = materials_config.materials.iter()
+        .find(|m| m.material_type == "cement")
+        .expect("Cement not found in materials");
+    let sand = materials_config.materials.iter()
+        .find(|m| m.material_type == "sand")
+        .expect("Sand not found in materials");
+
+    let selected_wall = walls_config.walls.iter()
+        .find(|w| w.wall_type == config.wall_type)
+        .expect("Wall type not found in configuration");
+
     for wall_element in &house_config.house.elements.walls {
         // Determine wall length based on type
         let wall_length = if let Some(length) = wall_element.wall_length_m {
@@ -264,16 +292,27 @@ fn main() {
             wall_element.wall_length_m.unwrap_or(100.0)
         };
 
-        // For now, wall cost is simplified (would need brick config)
-        let wall_volume = wall_length * wall_element.wall_height_m * 0.25; // Assuming 25cm thickness
-        let estimated_cost = wall_volume * 130000.0; // Rough estimate per m³
+        // Calculate wall volume and costs
+        let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
+
+        // Calculate brick cost
+        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(default_brick, selected_wall);
+        let brick_labor_cost = default_brick.workers_price_iqd_per_m3;
+
+        // Calculate mortar cost
+        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(default_brick, selected_wall);
+        let mortar_cost = MortarCalculations::material_cost_iqd(default_mortar, cement, sand, mortar_volume);
+
+        // Total cost per m³
+        let cost_per_m3 = brick_material_cost + brick_labor_cost + mortar_cost;
+        let total_cost = wall_volume_m3 * cost_per_m3;
 
         calculated_elements.push(CalculatedElement {
             tag: wall_element.tag.clone(),
             element_type: format!("Wall ({})", wall_element.wall_type),
             quantity: wall_length,
             unit: "m".to_string(),
-            total_cost_iqd: estimated_cost,
+            total_cost_iqd: total_cost,
         });
     }
 
