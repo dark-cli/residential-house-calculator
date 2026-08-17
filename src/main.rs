@@ -472,7 +472,12 @@ fn main() {
 
                 // Total cost per m³
                 let cost_per_m3 = brick_material_cost + brick_labor_cost + mortar_cost;
-                let total_cost = wall_volume_m3 * cost_per_m3;
+                let mut total_cost = wall_volume_m3 * cost_per_m3;
+
+                // Add foundation wall extras if this is a foundation wall
+                if wall_element.tag == "foundation_wall" {
+                    total_cost += fixed_costs_config.foundation_wall_extras.total_cost_iqd;
+                }
 
                 calculated_elements.push(CalculatedElement {
                     tag: wall_element.tag.clone(),
@@ -830,7 +835,14 @@ fn main() {
         let mortar_cost = MortarCalculations::material_cost_iqd(default_mortar, cement, sand, mortar_volume);
 
         let cost_per_m3 = brick_material_cost + brick_labor_cost + mortar_cost;
-        let total_cost = wall_volume_m3 * cost_per_m3;
+        let mut total_cost = wall_volume_m3 * cost_per_m3;
+
+        // Add foundation wall extras if this is a foundation wall
+        let mut foundation_extras_cost = 0.0;
+        if wall_element.tag == "foundation_wall" {
+            foundation_extras_cost = fixed_costs_config.foundation_wall_extras.total_cost_iqd;
+            total_cost += foundation_extras_cost;
+        }
 
         println!("\n{} - {} ({})", wall_element.tag, wall_element.wall_type, wall_element.brick_type);
         println!("{}", "─".repeat(100));
@@ -844,17 +856,11 @@ fn main() {
         println!("     Total per m³:     {:.0} IQD/m³", cost_per_m3);
         println!();
         println!("  TOTAL COST");
-        println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(total_cost));
-
-        // Warning and additional cost for foundation wall
-        if wall_element.tag == "foundation_wall" {
-            let foundation_extras_cost = fixed_costs_config.foundation_wall_extras.total_cost_iqd;
-            println!("\n  ⚠️  WARNING: Foundation Wall - Additional Costs NOT INCLUDED");
-            println!("     ├─ Concrete cube (foundation base) NOT CALCULATED");
-            println!("     ├─ Plaster/finish coating NOT CALCULATED");
-            println!("     └─ Water isolation/damp proof course NOT CALCULATED");
-            println!("     → Estimated cost: {}", format_number_with_spaces(foundation_extras_cost));
+        println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(wall_volume_m3 * cost_per_m3));
+        if foundation_extras_cost > 0.0 {
+            println!("     Extras (concrete cube + plaster + water isolation): {}", format_number_with_spaces(foundation_extras_cost));
         }
+        println!("     SUBTOTAL: {}", format_number_with_spaces(total_cost));
                 }
         }
     }
