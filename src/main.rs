@@ -328,9 +328,16 @@ fn main() {
                 let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
 
                 // Formwork cost
-                let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
-                                               (beam_template.height_mm as f64 / 1000.0))) *
-                                       beam_length;
+                // Wall beam: (2 × height + width) × length (all sides exposed)
+                // Strip foundation: 2 × height × length (base on ground, only vertical sides)
+                let formwork_area_m2 = if beam_type == "strip_foundation" {
+                    // Foundation: only vertical sides (base is on ground)
+                    2.0 * (beam_template.height_mm as f64 / 1000.0) * beam_length
+                } else {
+                    // Wall beam: all sides exposed
+                    (2.0 * (beam_template.height_mm as f64 / 1000.0) +
+                     (beam_template.width_mm as f64 / 1000.0)) * beam_length
+                };
                 let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
                     formwork_area_m2 * formwork_labor.cost_iqd_per_m2
                 } else {
@@ -616,9 +623,7 @@ fn main() {
                 .unwrap();
             let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
 
-            let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
-                                           (beam_template.height_mm as f64 / 1000.0))) *
-                                   beam_length;
+            let formwork_area_m2 = 2.0 * (beam_template.height_mm as f64 / 1000.0) * beam_length;
             let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
             let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 
