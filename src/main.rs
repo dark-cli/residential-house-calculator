@@ -369,8 +369,91 @@ fn main() {
         });
     }
 
+    // ===== DISPLAY DETAILED BEAM CALCULATIONS =====
+    println!("\n{:=^100}", " DETAILED BEAM CALCULATIONS ");
+    for beam_element in &house_config.house.elements.beams {
+        let beam_template = beams_config.beams.iter()
+            .find(|b| b.code == beam_element.template_ref)
+            .unwrap();
+
+        let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
+
+        if beam_type == "wall" {
+            let main_weight_per_m = BeamCalculations::main_reinforcement_weight_tonnes(
+                beam_template.main_reinforcement.bar_diameter_mm,
+                beam_template.main_reinforcement.number_of_bars
+            );
+
+            let stirrup_weight_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
+                * BeamCalculations::single_stirrup_weight_tonnes(
+                    beam_template.stirrup_reinforcement.bar_diameter_mm,
+                    BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
+                );
+
+            let shrinkage_weight_per_m = beam_template.shrinkage_reinforcement
+                .as_ref()
+                .map(|s| BeamCalculations::shrinkage_reinforcement_weight_tonnes(s.bar_diameter_mm, s.number_of_bars))
+                .unwrap_or(0.0);
+
+            let beam_length = if let Some(length) = beam_element.length_m {
+                length
+            } else if let Some(floor_idx) = beam_element.floor_index {
+                house_config.house.floors
+                    .get(floor_idx)
+                    .and_then(|f| f.wall_length_m)
+                    .unwrap_or_else(|| {
+                        house_config.house.floors
+                            .get(floor_idx)
+                            .map(|f| calculate_perimeter_from_area(f.area_m2))
+                            .unwrap_or(0.0)
+                    })
+            } else {
+                0.0
+            };
+
+            println!("\n{} - {}", beam_element.tag, beam_template.name);
+            println!("{}", "─".repeat(100));
+            println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
+            println!("  Length: {:.2}m\n", beam_length);
+
+            println!("  1. MAIN REINFORCEMENT (Longitudinal bars)");
+            println!("     Bars: {} × {}mm diameter", beam_template.main_reinforcement.number_of_bars as i32, beam_template.main_reinforcement.bar_diameter_mm as i32);
+            println!("     Formula: (D² / 162) × number_of_bars");
+            println!("     Per meter: ({:.1}² / 162) × {} = {:.6} tonnes/m", beam_template.main_reinforcement.bar_diameter_mm, beam_template.main_reinforcement.number_of_bars as i32, main_weight_per_m);
+            println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", main_weight_per_m, beam_length, main_weight_per_m * beam_length);
+
+            println!("  2. STIRRUPS (Transverse reinforcement)");
+            println!("     Diameter: {}mm, Spacing: {}mm", beam_template.stirrup_reinforcement.bar_diameter_mm as i32, beam_template.stirrup_reinforcement.spacing_mm as i32);
+            let stirrups_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm);
+            let stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64);
+            println!("     Stirrups per meter: 1000 / {} = {:.2}", beam_template.stirrup_reinforcement.spacing_mm as i32, stirrups_per_m);
+            println!("     Perimeter: 2 × ({} + {}) = {:.2}m", beam_template.width_mm as i32, beam_template.height_mm as i32, stirrup_perim);
+            println!("     Per meter: {:.2} × {:.6} = {:.6} tonnes/m", stirrups_per_m, BeamCalculations::single_stirrup_weight_tonnes(beam_template.stirrup_reinforcement.bar_diameter_mm, stirrup_perim), stirrup_weight_per_m);
+            println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", stirrup_weight_per_m, beam_length, stirrup_weight_per_m * beam_length);
+
+            if let Some(shrinkage) = &beam_template.shrinkage_reinforcement {
+                println!("  3. SHRINKAGE REINFORCEMENT (Additional bars)");
+                println!("     Bars: {} × {}mm diameter", shrinkage.number_of_bars as i32, shrinkage.bar_diameter_mm as i32);
+                println!("     Per meter: ({:.1}² / 162) × {} = {:.6} tonnes/m", shrinkage.bar_diameter_mm, shrinkage.number_of_bars as i32, shrinkage_weight_per_m);
+                println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", shrinkage_weight_per_m, beam_length, shrinkage_weight_per_m * beam_length);
+            }
+
+            let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
+            let total = total_per_m * beam_length;
+            let labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+            let cost = total * labor_rate;
+
+            println!("  TOTAL STEEL WEIGHT");
+            println!("     Per meter: {:.6} + {:.6} + {:.6} = {:.6} tonnes/m", main_weight_per_m, stirrup_weight_per_m, shrinkage_weight_per_m, total_per_m);
+            println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total);
+            println!("  COST CALCULATION");
+            println!("     {:.4} tonnes × {:.0} IQD/tonne = {}", total, labor_rate, format_number_with_spaces(cost));
+        }
+    }
+
     // ===== DISPLAY SUMMARY TABLE =====
-    println!("\n");
+    println!("\n{:=^100}", " PROJECT SUMMARY ");
+    println!();
 
     let mut table = Table::new();
     let fmt = format::FormatBuilder::new()
