@@ -460,7 +460,7 @@ fn main() {
                 };
 
                 // Calculate wall volume and costs
-                let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
+                let wall_volume_m3 = wall_length * wall_element.masonry_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
 
                 // Calculate brick cost
                 let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(wall_brick, selected_wall);
@@ -826,7 +826,7 @@ fn main() {
             })
         };
 
-        let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
+        let wall_volume_m3 = wall_length * wall_element.masonry_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
 
         let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(wall_brick, selected_wall);
         let brick_labor_cost = wall_brick.workers_price_iqd_per_m3;
@@ -846,8 +846,8 @@ fn main() {
 
         println!("\n{} - {} ({})", wall_element.tag, wall_element.wall_type, wall_element.brick_type);
         println!("{}", "─".repeat(100));
-        println!("  Length: {:.2}m, Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.wall_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
-        println!("  Volume: {:.2}m, {:.2}m, {:.2}m = {:.3}m³\n", wall_length, wall_element.wall_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);
+        println!("  Length: {:.2}m, Masonry Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
+        println!("  Volume: Length {:.2}m × Height {:.2}m × Thickness {:.2}m = {:.3}m³\n", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);
 
         println!("  COST BREAKDOWN (per m³)");
         println!("     Bricks material:  {:.0} IQD/m³", brick_material_cost);

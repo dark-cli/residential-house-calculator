@@ -256,7 +256,7 @@ pub struct FloorConfig {
     pub tag: String,                     // وسم الطابق - Floor tag/identifier
     pub name: String,                    // اسم الطابق - Floor name (in Arabic)
     pub area_m2: f64,                    // مساحة الطابق - Floor area in square meters
-    pub height_m: f64,                   // ارتفاع الطابق - Floor/wall height in meters
+    pub masonry_height_m: f64,           // ارتفاع الجدار - Actual masonry/brick wall height in meters
     pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
     #[serde(default)]
     pub perimeter_m: Option<f64>,        // المحيط الخارجي - Outer perimeter for foundation/walls
@@ -309,7 +309,7 @@ pub struct WallElement {
     pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
     #[serde(default)]
     pub wall_length_m: Option<f64>,      // طول الجدار - Wall length (optional, may default to floor walls)
-    pub wall_height_m: f64,              // ارتفاع الجدار - Wall height in meters
+    pub masonry_height_m: f64,           // ارتفاع الجدار - Wall masonry height in meters
     #[serde(default)]
     pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for defaults (optional)
     #[serde(default)]
