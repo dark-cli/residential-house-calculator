@@ -1,0 +1,23 @@
+# ملف تكوين أنواع الجدران
+# Wall Types Configuration File
+# معايير سمك الجدران القياسية - Standard wall thickness specifications
+
+[[walls]]
+# الجدران الداخلية - Internal/Single Walls
+name = "الجدران الداخلية"
+description = "جدران داخلية أحادية الطبقة"
+wall_type = "single"
+# السمك بالسنتيمتر - Thickness in centimeters
+thickness_cm = 12.0
+# نسبة المونة - Mortar percentage (typical for calculations)
+mortar_thickness_cm = 1.0
+
+[[walls]]
+# الجدران الخارجية - External/Double Walls
+name = "الجدران الخارجية"
+description = "جدران خارجية ثنائية الطبقة"
+wall_type = "double"
+# السمك بالسنتيمتر - Thickness in centimeters
+thickness_cm = 25.0
+# نسبة المونة - Mortar percentage (typical for calculations)
+mortar_thickness_cm = 1.0

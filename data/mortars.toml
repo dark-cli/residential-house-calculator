@@ -1,0 +1,33 @@
+# ملف تكوين خلطات المونة
+# Mortar Mixes Configuration File
+# جميع الأسعار بالدينار العراقي - All prices in Iraqi Dinars (IQD)
+# جميع الأبعاد بالسنتيمتر - All dimensions in centimeters (cm)
+
+# نسب الخلط بناءً على كتاب التخمين والمواصفات الهندسية
+# Mix ratios based on the engineering textbook (التخمين)
+# Formula: V = 0.75 × (c + s) where c = cement, s = sand
+
+[[mortars]]
+# المونة الافتراضية - Default Mortar Mix
+name = "المونة الافتراضية"
+description = "خليط المونة القياسي للبناء بالطابوق"
+mix_type = "default"
+
+# نسبة الخلط - Mix Ratio (by volume)
+# الاسمنت : الرمل : الماء - Cement : Sand : Water
+cement_ratio_parts = 1.0        # جزء واحد من الاسمنت - 1 part cement
+sand_ratio_parts = 3.0          # 3 أجزاء من الرمل - 3 parts sand
+water_ratio_parts = 0.75        # 0.75 جزء من الماء (تقريبي) - ~0.75 parts water for workability
+
+# حساب الكميات لـ 1 م³ من المونة النهائية
+# Quantities per 1 m³ of final mortar volume (based on book formula)
+
+# حجم الاسمنت المطلوب - Cement volume per m³ of mortar (m³)
+# حساب: (cement_ratio / total_ratio) × m³
+cement_volume_per_m3 = 0.333    # m³ (approximately 1/3 of mortar volume)
+
+# حجم الرمل المطلوب - Sand volume per m³ of mortar (m³)
+sand_volume_per_m3 = 1.0        # m³ (approximately equal to mortar volume, as sand is main component)
+
+# حجم الماء المطلوب - Water volume per m³ of mortar (m³) (approximate)
+water_volume_per_m3 = 0.10      # m³ (approximately 10% for proper hydration and workability)
