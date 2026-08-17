@@ -41,3 +41,21 @@ density_kg_per_m3 = 1600
 
 # وحدة السعر - Unit of price
 unit = "m³"  # الوحدة: متر مكعب - Unit: cubic meter
+
+# ===== التسليح - Reinforcement Steel =====
+
+[[materials]]
+# الحديد الملفوف - Rolled Steel/Rebar (الروهان)
+name = "الروهان - Rolled Steel"
+description = "حديد تسليح الرولة - جميع أقطار التسليح"
+material_type = "steel"
+vendor = "Iraqi supplier"
+
+# السعر بالدينار للطن - Price in IQD per ton
+price_iqd_per_m3 = 1000000
+
+# وحدة السعر - Unit of price
+unit = "ton"  # الوحدة: طن - Unit: ton
+
+# ملاحظة: يمكن إضافة أنواع حديد أخرى من ملف قائمة_اسعار_التسليح.pdf
+# Note: More steel types can be added from قائمة_اسعار_التسليح.pdf

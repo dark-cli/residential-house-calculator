@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
-use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig};
+use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ConfigFile {
@@ -70,5 +70,12 @@ pub fn load_materials_config(path: &Path) -> Result<MaterialsProductConfig, Box<
 pub fn load_house_config(path: &Path) -> Result<HouseConfig, Box<dyn std::error::Error>> {
     let content = fs::read_to_string(path)?;
     let config: HouseConfig = toml::from_str(&content)?;
+    Ok(config)
+}
+
+// تحميل ملف الأرضيات - Load slabs configuration
+pub fn load_slabs_config(path: &Path) -> Result<SlabsConfig, Box<dyn std::error::Error>> {
+    let content = fs::read_to_string(path)?;
+    let config: SlabsConfig = toml::from_str(&content)?;
     Ok(config)
 }

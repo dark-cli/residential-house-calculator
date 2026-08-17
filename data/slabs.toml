@@ -1,0 +1,48 @@
+# ملف تكوين الأرضيات الخرسانية - Slab Configuration File
+# Configuration for concrete floor slabs with reinforcement steel
+# السمك بالسنتيمتر - Thickness in centimeters (cm)
+# قطر التسليح بالملليمتر - Bar diameter in millimeters (mm)
+# المسافات بالسنتيمتر - Spacing in centimeters (cm)
+
+[[slabs]]
+# اسم الرقعة - Slab name/description
+name = "الدور الأرضي - Ground Floor Slab"
+
+# وسم الرقعة - Slab tag/identifier
+tag = "GF"
+
+# سمك الرقعة - Slab thickness
+thickness_cm = 20.0
+
+# طبقات التسليح - Reinforcement layers
+# Each layer has:
+# - bar_diameter_mm: قطر التسليح
+# - short_direction_spacing_cm: المسافة في الاتجاه القصير (X)
+# - long_direction_spacing_cm: المسافة في الاتجاه الطويل (Y)
+
+[[slabs.layers]]
+# الطبقة الأولى (السفلية) - Layer 1 (Bottom)
+bar_diameter_mm = 10.0
+short_direction_spacing_cm = 15.0
+long_direction_spacing_cm = 15.0
+
+[[slabs.layers]]
+# الطبقة الثانية (العلوية) - Layer 2 (Top)
+bar_diameter_mm = 8.0
+short_direction_spacing_cm = 20.0
+long_direction_spacing_cm = 20.0
+
+[[slabs]]
+name = "الدور الأول - First Floor Slab"
+tag = "FF"
+thickness_cm = 18.0
+
+[[slabs.layers]]
+bar_diameter_mm = 10.0
+short_direction_spacing_cm = 15.0
+long_direction_spacing_cm = 15.0
+
+[[slabs.layers]]
+bar_diameter_mm = 8.0
+short_direction_spacing_cm = 20.0
+long_direction_spacing_cm = 20.0

@@ -209,3 +209,26 @@ pub struct HouseProject {
 pub struct HouseConfig {
     pub house: HouseProject,
 }
+
+// طبقة التسليح - Reinforcement layer configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RebarLayer {
+    pub bar_diameter_mm: f64,                  // قطر التسليح - Bar diameter in mm
+    pub short_direction_spacing_cm: f64,       // المسافة الاتجاه القصير - Short direction spacing (cm)
+    pub long_direction_spacing_cm: f64,        // المسافة الاتجاه الطويل - Long direction spacing (cm)
+}
+
+// الرقعة الخرسانية - Concrete slab configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SlabConfig {
+    pub name: String,                          // اسم الرقعة - Slab name (in Arabic)
+    pub tag: String,                           // وسم الرقعة - Slab identifier/tag
+    pub thickness_cm: f64,                     // السمك - Thickness in centimeters
+    pub layers: Vec<RebarLayer>,               // طبقات التسليح - Reinforcement layers
+}
+
+// Slabs configuration file structure
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SlabsConfig {
+    pub slabs: Vec<SlabConfig>,
+}
