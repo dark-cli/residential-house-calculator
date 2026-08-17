@@ -38,18 +38,18 @@ fn get_floor_wall_length(floor: &types::FloorConfig) -> f64 {
 }
 
 fn get_strip_foundation_length(floor: &types::FloorConfig) -> f64 {
-    // Strip foundation length = Perimeter + corner_bends + lap_overlap
+    // Strip foundation length = Floor wall length (2P) + extras for bending and lap
+    // Defaults to ground floor wall length unless explicitly set
     // Corner bends: 4 corners × 1.0m = 4.0m
     // Lap/anchorage: 2.0m
-    // Or use exact perimeter_m if set (for plans mode)
     if let Some(exact_length) = floor.perimeter_m {
         exact_length
     } else {
-        // Estimation: perimeter + extras for corners and lap
-        let perimeter = calculate_perimeter_from_area(floor.area_m2);
+        // Estimation: floor wall length (2P) + extras for corners and lap
+        let floor_wall_length = get_floor_wall_length(floor);
         let corner_bends = 4.0 * 1.0;  // 4 corners × 1.0m each
         let lap_overlap = 2.0;         // Lap/anchorage overlap
-        perimeter + corner_bends + lap_overlap
+        floor_wall_length + corner_bends + lap_overlap
     }
 }
 
@@ -427,6 +427,22 @@ fn main() {
             .unwrap();
 
         let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
+        let beam_length = if let Some(length) = beam_element.length_m {
+            length
+        } else if let Some(floor_idx) = beam_element.floor_index {
+            house_config.house.floors
+                .get(floor_idx)
+                .map(|f| {
+                    if beam_type == "strip_foundation" {
+                        get_strip_foundation_length(f)
+                    } else {
+                        get_floor_wall_length(f)
+                    }
+                })
+                .unwrap_or(0.0)
+        } else {
+            0.0
+        };
 
         if beam_type == "wall" {
             let main_weight_per_m = BeamCalculations::main_reinforcement_weight_tonnes(
@@ -520,7 +536,171 @@ fn main() {
             println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+        } else if beam_type == "strip_foundation" {
+            let top_count = beam_template.top_bars_count.unwrap_or(0.0);
+            let top_dia = beam_template.top_bar_diameter_mm.unwrap_or(0.0);
+            let bottom_count = beam_template.bottom_bars_count.unwrap_or(0.0);
+            let bottom_dia = beam_template.bottom_bar_diameter_mm.unwrap_or(0.0);
+
+            let (top_w, bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(
+                top_count,
+                top_dia,
+                bottom_count,
+                bottom_dia,
+            );
+            let total_steel = total_per_m * beam_length;
+
+            let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
+                                      (beam_template.height_mm as f64 / 1000.0) *
+                                      beam_length;
+            let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                .find(|m| m.code == beam_template.concrete_mix_type)
+                .unwrap();
+            let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
+
+            let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
+                                           (beam_template.height_mm as f64 / 1000.0))) *
+                                   beam_length;
+            let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
+            let formwork_cost = formwork_area_m2 * formwork_labor_rate;
+
+            let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+            let steel_cost = total_steel * steel_labor_rate;
+
+            let total_cost = concrete_cost + steel_cost + formwork_cost;
+
+            println!("\n{} - {}", beam_element.tag, beam_template.name);
+            println!("{}", "─".repeat(100));
+            println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
+            println!("  Length: {:.2}m\n", beam_length);
+
+            println!("  REINFORCEMENT");
+            println!("     Top bars:    {} × {:.0}mm diameter", top_count as i32, top_dia);
+            println!("     Bottom bars: {} × {:.0}mm diameter", bottom_count as i32, bottom_dia);
+            println!("     Top weight per meter:    {:.6} tonnes/m", top_w);
+            println!("     Bottom weight per meter: {:.6} tonnes/m", bottom_w);
+            println!("     Total weight per meter:  {:.6} tonnes/m", total_per_m);
+            println!("     Total steel weight: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total_steel);
+
+            println!("  COST BREAKDOWN");
+            println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+            println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total_steel, steel_labor_rate, format_number_with_spaces(steel_cost));
+            println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
+            println!("     TOTAL: {}", format_number_with_spaces(total_cost));
         }
+    }
+
+    // ===== DISPLAY DETAILED SLAB CALCULATIONS =====
+    println!("\n{:=^100}", " DETAILED SLAB CALCULATIONS ");
+    for slab_element in &house_config.house.elements.slabs {
+        let slab_template = slabs_config.slabs.iter()
+            .find(|s| s.tag == slab_element.template_ref)
+            .unwrap();
+
+        let slab_area = if let Some(floor_idx) = slab_element.floor_index {
+            house_config.house.floors
+                .get(floor_idx)
+                .map(|f| f.area_m2)
+                .unwrap_or(100.0)
+        } else {
+            100.0
+        };
+
+        let concrete_volume = (slab_area / 1000.0) * slab_template.thickness_cm;
+        let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+            .find(|m| m.code == slab_template.concrete_mix_type)
+            .unwrap();
+        let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
+
+        let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
+        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
+            steel_weight * steel_labor.cost_iqd_per_tonne
+        } else {
+            0.0
+        };
+
+        let formwork_area = slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
+        let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
+            formwork_area * formwork_labor.cost_iqd_per_m2
+        } else {
+            0.0
+        };
+
+        let total_cost = concrete_cost + steel_cost + formwork_cost;
+
+        println!("\n{} - Slab", slab_element.tag);
+        println!("{}", "─".repeat(100));
+        println!("  Area: {:.2}m², Thickness: {}cm, Concrete Mix: {}", slab_area, slab_template.thickness_cm as i32, slab_template.concrete_mix_type);
+        println!("  Steel Weight: {:.4} tonnes\n", steel_weight);
+
+        println!("  COST BREAKDOWN");
+        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+        println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", steel_weight, labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0), format_number_with_spaces(steel_cost));
+        println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
+        println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+    }
+
+    // ===== DISPLAY DETAILED STAIRS CALCULATIONS =====
+    println!("\n{:=^100}", " DETAILED STAIRS CALCULATIONS ");
+    for stairs_element in &house_config.house.elements.stairs {
+        let stairs_template = stairs_config.stairs.iter()
+            .find(|s| s.code == stairs_element.template_ref)
+            .unwrap();
+
+        let flight_length_m = StairsCalculations::flight_length_m(
+            stairs_template.number_of_steps,
+            stairs_template.tread_depth_cm,
+        );
+        let total_rise_m = StairsCalculations::total_rise_m(
+            stairs_template.number_of_steps,
+            stairs_template.riser_height_cm,
+        );
+        let inclined_length_m = StairsCalculations::inclined_slab_length_m(flight_length_m, total_rise_m);
+
+        let concrete_volume = StairsCalculations::concrete_volume_m3(
+            inclined_length_m,
+            stairs_template.flight_width_cm / 100.0,
+            stairs_template.slab_thickness_cm,
+            stairs_template.tread_depth_cm,
+            stairs_template.riser_height_cm,
+            stairs_template.number_of_steps,
+        );
+
+        let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+            .find(|m| m.code == stairs_template.concrete_mix_type)
+            .unwrap();
+        let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
+
+        let main_steel_weight = (stairs_template.main_reinforcement.bar_diameter_mm.powi(2) / 162.0) *
+            (stairs_template.number_of_steps / 100.0);
+        let transverse_steel_weight = (stairs_template.transverse_reinforcement.bar_diameter_mm.powi(2) / 162.0) *
+            (stairs_template.number_of_steps / 100.0);
+        let total_steel = main_steel_weight + transverse_steel_weight;
+
+        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
+            total_steel * steel_labor.cost_iqd_per_tonne
+        } else {
+            0.0
+        };
+
+        let formwork_cost = stairs_template.formwork_cost_iqd;
+
+        let total_cost = concrete_cost + steel_cost + formwork_cost;
+
+        println!("\n{} - Stairs", stairs_element.tag);
+        println!("{}", "─".repeat(100));
+        println!("  Steps: {}, Tread: {}cm, Riser: {}cm, Width: {}cm",
+            stairs_template.number_of_steps as i32,
+            stairs_template.tread_depth_cm as i32,
+            stairs_template.riser_height_cm as i32,
+            stairs_template.flight_width_cm as i32);
+        println!("  Concrete Volume: {:.3}m³, Steel Weight: {:.4}t\n", concrete_volume, total_steel);
+
+        println!("  COST BREAKDOWN");
+        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+        println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total_steel, labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0), format_number_with_spaces(steel_cost));
+        println!("     Formwork: Fixed cost = {}", format_number_with_spaces(formwork_cost));
+        println!("     TOTAL: {}", format_number_with_spaces(total_cost));
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
