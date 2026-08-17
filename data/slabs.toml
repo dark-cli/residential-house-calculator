@@ -95,6 +95,30 @@ rod_diameter_mm = 8.0
 bend_height_mm = 100
 rod_length_m = 0.6
 
+[[slabs]]
+name = "Test Slab 160m² - اختبار الرقعة"
+tag = "TEST"
+thickness_cm = 20.0
+concrete_mix_type = "C30"
+
+# Simplified config: 12mm bars @ 15cm spacing, 2 layers
+bar_diameter_mm = 12.0
+spacing_cm = 15.0
+number_of_layers = 2
+
+[slabs.concrete_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+height_mm = 100
+weight_per_chair_kg = 3.0
+
+[slabs.spacer_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+rod_diameter_mm = 8.0
+bend_height_mm = 100
+rod_length_m = 0.6
+
 # [[slabs]]
 # name = "الدور الثاني - Second Floor Slab"
 # tag = "SF"

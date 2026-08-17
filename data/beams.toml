@@ -32,6 +32,36 @@ bar_diameter_mm = 10.0
 # المسافة - Spacing along beam length in mm
 spacing_mm = 150.0
 
+[[beams]]
+name = "Beam 250×500 (Test)"
+code = "B250-500"
+description = "250mm wide × 500mm high beam section - Test beam"
+width_mm = 250.0
+height_mm = 500.0
+
+[beams.main_reinforcement]
+bar_diameter_mm = 12.0
+number_of_bars = 6
+
+[beams.stirrup_reinforcement]
+bar_diameter_mm = 10.0
+spacing_mm = 150.0
+
+[[beams]]
+name = "Wall Beam 250×500 - جدار الكمرة"
+code = "WB250-500"
+description = "Wall beam around slab perimeter - 104m total length"
+width_mm = 250.0
+height_mm = 500.0
+
+[beams.main_reinforcement]
+bar_diameter_mm = 12.0
+number_of_bars = 6
+
+[beams.stirrup_reinforcement]
+bar_diameter_mm = 10.0
+spacing_mm = 150.0
+
 # [[beams]]
 # name = "Beam 350×600"
 # code = "B350-600"
