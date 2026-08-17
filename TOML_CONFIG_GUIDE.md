@@ -269,9 +269,9 @@ wall_height_m = 2.0
 
 ## slabs.toml
 
-Concrete floor slab reinforcement specifications. Supports both detailed and simplified configurations.
+Concrete floor slab reinforcement specifications with support chairs. Supports both detailed and simplified configurations for rebar, plus chair specifications.
 
-### Detailed Configuration
+### Detailed Configuration (Reinforcement)
 ```toml
 [[slabs]]
 name = "String"                    # Slab name (in Arabic)
@@ -290,7 +290,7 @@ short_direction_spacing_cm = Number
 long_direction_spacing_cm = Number
 ```
 
-### Simplified Configuration
+### Simplified Configuration (Reinforcement)
 ```toml
 [[slabs]]
 name = "String"                    # Slab name (in Arabic)
@@ -301,7 +301,26 @@ spacing_cm = Number                # Same spacing for all layers/directions
 number_of_layers = Number (optional) # Number of layers (defaults to 2)
 ```
 
-### Example - Detailed
+### Concrete Chairs Configuration (Bottom Support)
+```toml
+[slabs.concrete_chairs]
+spacing_x_m = Number               # Spacing in X direction (meters, default: 1.2)
+spacing_y_m = Number               # Spacing in Y direction (meters, default: 1.2)
+height_mm = Number                 # Chair height in mm (default: 100)
+weight_per_chair_kg = Number       # Weight per chair in kg (default: 3.0)
+```
+
+### Spacer Chairs Configuration (Layer Separator)
+```toml
+[slabs.spacer_chairs]
+spacing_x_m = Number               # Spacing in X direction (meters, default: 1.2)
+spacing_y_m = Number               # Spacing in Y direction (meters, default: 1.2)
+rod_diameter_mm = Number           # Steel rod diameter in mm (default: 8.0)
+bend_height_mm = Number            # Bend height in mm (default: 100)
+rod_length_m = Number              # Length of bent rod per chair (default: 0.6)
+```
+
+### Example - Detailed with Chairs
 ```toml
 [[slabs]]
 name = "الدور الأرضي"
@@ -317,9 +336,22 @@ long_direction_spacing_cm = 15.0
 bar_diameter_mm = 8.0
 short_direction_spacing_cm = 20.0
 long_direction_spacing_cm = 20.0
+
+[slabs.concrete_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+height_mm = 100
+weight_per_chair_kg = 3.0
+
+[slabs.spacer_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+rod_diameter_mm = 8.0
+bend_height_mm = 100
+rod_length_m = 0.6
 ```
 
-### Example - Simplified
+### Example - Simplified with Chairs
 ```toml
 [[slabs]]
 name = "الدور الأول"
@@ -328,20 +360,50 @@ thickness_cm = 20.0
 bar_diameter_mm = 12.0
 spacing_cm = 20.0
 number_of_layers = 2
+
+[slabs.concrete_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+height_mm = 100
+weight_per_chair_kg = 3.0
+
+[slabs.spacer_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+rod_diameter_mm = 8.0
+bend_height_mm = 100
+rod_length_m = 0.6
 ```
 
 ### Steel Weight Calculation
 ```
 Bars per meter = 100 / spacing_cm
 Bar weight = D² / 162 kg/m (where D is diameter in mm)
-Total weight = bars_per_meter × weight_per_meter × slab_area
+Total bar weight = bars_per_meter × weight_per_meter × slab_area
+```
+
+### Chair Calculations
+```
+Concrete chairs = Slab Area / (spacing_x × spacing_y)
+Concrete weight = Quantity × weight_per_chair (typically 3 kg each)
+
+Spacer chairs = Slab Area / (spacing_x × spacing_y)
+Spacer weight = Quantity × (rod_length × weight_per_meter)
+
+Weight per meter for rod diameters:
+  6mm:  0.222 kg/m
+  8mm:  0.395 kg/m (standard)
+  10mm: 0.617 kg/m
+  12mm: 0.888 kg/m
 ```
 
 ### Calculation Notes
-- **Two directions**: Both short (X) and long (Y) directions calculated separately
-- **Multiple layers**: Each layer calculated independently, then summed
-- **Spacing**: Tighter spacing (smaller number) = more bars = more steel
-- **Diameter**: Larger diameter (thicker bar) = heavier per meter
+- **Reinforcement**: Two directions (short/long) calculated separately for each layer
+- **Concrete chairs**: Hold bottom reinforcement layer off formwork
+- **Spacer chairs**: Support top layer above bottom layer (same grid as concrete chairs)
+- **Spacing**: Typically 1.0-1.5m on centers (O/C), 1.2m most common
+- **Rod diameter**: 8mm most common for 20-30cm slabs
+- **Bend height**: 100mm typical for 20-30cm slabs (adjust for different thicknesses)
 
 ---
 

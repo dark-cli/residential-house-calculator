@@ -218,6 +218,41 @@ pub struct RebarLayer {
     pub long_direction_spacing_cm: f64,        // المسافة الاتجاه الطويل - Long direction spacing (cm)
 }
 
+// كراسي الحديد - Concrete chairs configuration (bottom layer support)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteChairsConfig {
+    #[serde(default)]
+    pub spacing_x_m: Option<f64>,              // المسافة الاتجاه الأفقي - Spacing in X direction (meters)
+    #[serde(default)]
+    pub spacing_y_m: Option<f64>,              // المسافة الاتجاه العمودي - Spacing in Y direction (meters)
+    #[serde(default = "default_concrete_chair_height_mm")]
+    pub height_mm: f64,                        // الارتفاع - Chair height in millimeters (typical: 100mm)
+    #[serde(default = "default_concrete_chair_weight_kg")]
+    pub weight_per_chair_kg: f64,              // الوزن - Weight per chair in kg (typical: 3kg)
+}
+
+fn default_concrete_chair_height_mm() -> f64 { 100.0 }
+fn default_concrete_chair_weight_kg() -> f64 { 3.0 }
+
+// فاصل الطبقات - Spacer chairs configuration (layer separator)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpacerChairsConfig {
+    #[serde(default)]
+    pub spacing_x_m: Option<f64>,              // المسافة الاتجاه الأفقي - Spacing in X direction (meters)
+    #[serde(default)]
+    pub spacing_y_m: Option<f64>,              // المسافة الاتجاه العمودي - Spacing in Y direction (meters)
+    #[serde(default = "default_spacer_rod_diameter_mm")]
+    pub rod_diameter_mm: f64,                  // قطر القضيب - Rod diameter in mm (typical: 8mm)
+    #[serde(default = "default_spacer_bend_height_mm")]
+    pub bend_height_mm: f64,                   // ارتفاع الطي - Bend height in mm (typical: 100mm for 20-30cm slabs)
+    #[serde(default = "default_spacer_rod_length_m")]
+    pub rod_length_m: f64,                     // طول القضيب المستخدم - Length of bent rod per chair (typical: 0.6m)
+}
+
+fn default_spacer_rod_diameter_mm() -> f64 { 8.0 }
+fn default_spacer_bend_height_mm() -> f64 { 100.0 }
+fn default_spacer_rod_length_m() -> f64 { 0.6 }
+
 // الرقعة الخرسانية - Concrete slab configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SlabConfig {
@@ -236,12 +271,56 @@ pub struct SlabConfig {
     pub spacing_cm: Option<f64>,               // المسافة - Spacing for all directions (simplified)
     #[serde(default)]
     pub number_of_layers: Option<usize>,       // عدد الطبقات - Number of layers (for simplified config, defaults to 2)
+
+    // Chair configurations (optional)
+    #[serde(default)]
+    pub concrete_chairs: Option<ConcreteChairsConfig>,  // كراسي الخرسانة - Bottom layer support chairs
+    #[serde(default)]
+    pub spacer_chairs: Option<SpacerChairsConfig>,      // فاصل الطبقات - Layer separator chairs
 }
 
 // Slabs configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SlabsConfig {
     pub slabs: Vec<SlabConfig>,
+}
+
+impl ConcreteChairsConfig {
+    /// Get chair spacing, defaults to 1.2m if not specified
+    pub fn get_spacing_x_m(&self) -> f64 {
+        self.spacing_x_m.unwrap_or(1.2)
+    }
+
+    pub fn get_spacing_y_m(&self) -> f64 {
+        self.spacing_y_m.unwrap_or(1.2)
+    }
+}
+
+impl SpacerChairsConfig {
+    /// Get spacer spacing, defaults to 1.2m if not specified
+    pub fn get_spacing_x_m(&self) -> f64 {
+        self.spacing_x_m.unwrap_or(1.2)
+    }
+
+    pub fn get_spacing_y_m(&self) -> f64 {
+        self.spacing_y_m.unwrap_or(1.2)
+    }
+
+    /// Calculate weight per spacer chair based on rod diameter and length
+    /// Formula: weight_per_meter (kg/m) × length_m
+    /// Standard rod weights: 6mm=0.222, 8mm=0.395, 10mm=0.617, 12mm=0.888 kg/m
+    pub fn calculate_weight_per_chair_kg(&self) -> f64 {
+        let weight_per_meter = match self.rod_diameter_mm as i32 {
+            6 => 0.222,
+            8 => 0.395,
+            10 => 0.617,
+            12 => 0.888,
+            16 => 1.579,
+            20 => 2.466,
+            _ => 0.395, // Default to 8mm if unknown diameter
+        };
+        weight_per_meter * self.rod_length_m
+    }
 }
 
 impl SlabConfig {

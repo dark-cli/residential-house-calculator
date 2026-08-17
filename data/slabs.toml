@@ -35,6 +35,30 @@ bar_diameter_mm = 8.0
 short_direction_spacing_cm = 20.0
 long_direction_spacing_cm = 20.0
 
+# كراسي الخرسانة - Concrete chairs (bottom layer support)
+[slabs.concrete_chairs]
+# المسافة الاتجاه الأفقي - Spacing in X direction (meters)
+spacing_x_m = 1.2
+# المسافة الاتجاه العمودي - Spacing in Y direction (meters)
+spacing_y_m = 1.2
+# ارتفاع الكرسي - Chair height in mm
+height_mm = 100
+# وزن الكرسي - Weight per chair in kg (standard: 3kg for 100mm height)
+weight_per_chair_kg = 3.0
+
+# فاصل الطبقات - Spacer chairs (layer separator)
+[slabs.spacer_chairs]
+# المسافة الاتجاه الأفقي - Spacing in X direction (meters)
+spacing_x_m = 1.2
+# المسافة الاتجاه العمودي - Spacing in Y direction (meters)
+spacing_y_m = 1.2
+# قطر القضيب - Rod diameter in mm (typical: 8mm)
+rod_diameter_mm = 8.0
+# ارتفاع الطي - Bend height in mm (typical: 100mm for 20-30cm slabs)
+bend_height_mm = 100
+# طول القضيب المستخدم - Length of bent rod per chair in meters
+rod_length_m = 0.6
+
 # ===== تكوين مبسط - SIMPLIFIED CONFIGURATION =====
 # Same bar diameter and spacing for all layers and directions
 # Note: Omit 'layers' section when using simplified config
@@ -48,6 +72,21 @@ thickness_cm = 20.0
 bar_diameter_mm = 12.0
 spacing_cm = 20.0
 number_of_layers = 2  # Optional: defaults to 2 if not specified
+
+# كراسي الخرسانة - Concrete chairs (uses same spacing as first slab)
+[slabs.concrete_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+height_mm = 100
+weight_per_chair_kg = 3.0
+
+# فاصل الطبقات - Spacer chairs
+[slabs.spacer_chairs]
+spacing_x_m = 1.2
+spacing_y_m = 1.2
+rod_diameter_mm = 8.0
+bend_height_mm = 100
+rod_length_m = 0.6
 
 # [[slabs]]
 # name = "الدور الثاني - Second Floor Slab"

@@ -64,8 +64,9 @@ impl SlabCalculations {
     /// Total steel weight in tonnes for entire slab
     pub fn total_steel_weight_tonnes(slab: &SlabConfig, slab_area_m2: f64) -> f64 {
         let mut total_weight = 0.0;
+        let layers = slab.get_layers();
 
-        for layer in &slab.layers {
+        for layer in layers.iter() {
             // Short direction steel
             let short_weight = Self::steel_weight_for_direction_tonnes(
                 layer.short_direction_spacing_cm,
@@ -93,8 +94,9 @@ impl SlabCalculations {
         slab_area_m2: f64,
     ) -> Vec<(usize, String, f64, f64, f64, f64)> {
         let mut breakdown = Vec::new();
+        let layers = slab.get_layers();
 
-        for (layer_idx, layer) in slab.layers.iter().enumerate() {
+        for (layer_idx, layer) in layers.iter().enumerate() {
             // Short direction
             let short_bars = Self::bars_per_meter(layer.short_direction_spacing_cm);
             let short_weight = Self::steel_weight_for_direction_tonnes(
