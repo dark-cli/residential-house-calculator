@@ -554,6 +554,7 @@ fn main() {
 
             println!("\n{} - {}", beam_element.tag, beam_template.name);
             println!("{}", "─".repeat(100));
+            println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
             println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
             println!("  Length: {:.2}m\n", beam_length);
 
@@ -652,6 +653,7 @@ fn main() {
 
             println!("\n{} - {}", beam_element.tag, beam_template.name);
             println!("{}", "─".repeat(100));
+            println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
             println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
             println!("  Length: {:.2}m\n", beam_length);
 
@@ -719,8 +721,9 @@ fn main() {
 
         println!("\n{} - Slab", slab_element.tag);
         println!("{}", "─".repeat(100));
-        println!("  Area: {:.2}m², Thickness: {}cm, Concrete Mix: {}", slab_area, slab_template.thickness_cm as i32, slab_template.concrete_mix_type);
-        println!("  Steel Weight: {:.4} tonnes\n", steel_weight);
+        println!("  Materials: Concrete ({})", slab_template.concrete_mix_type);
+        println!("  Area: {:.2}m², Thickness: {}cm", slab_area, slab_template.thickness_cm as i32);
+        println!("  Steel Reinforcement Weight: {:.4} tonnes\n", steel_weight);
 
         println!("  COST BREAKDOWN");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
@@ -775,12 +778,13 @@ fn main() {
 
         println!("\n{} - Stairs", stairs_element.tag);
         println!("{}", "─".repeat(100));
+        println!("  Materials: Concrete ({})", stairs_template.concrete_mix_type);
         println!("  Steps: {}, Tread: {}cm, Riser: {}cm, Width: {}cm",
             stairs_template.number_of_steps as i32,
             stairs_template.tread_depth_cm as i32,
             stairs_template.riser_height_cm as i32,
             stairs_template.flight_width_cm as i32);
-        println!("  Concrete Volume: {:.3}m³, Steel Weight: {:.4}t\n", concrete_volume, total_steel);
+        println!("  Concrete Volume: {:.3}m³, Steel Reinforcement Weight: {:.4}t\n", concrete_volume, total_steel);
 
         println!("  COST BREAKDOWN");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
@@ -844,8 +848,9 @@ fn main() {
             total_cost += foundation_extras_cost;
         }
 
-        println!("\n{} - {} ({})", wall_element.tag, wall_element.wall_type, wall_element.brick_type);
+        println!("\n{} - {}", wall_element.tag, wall_element.wall_type);
         println!("{}", "─".repeat(100));
+        println!("  Materials: Bricks ({}), Mortar (standard)", wall_element.brick_type);
         println!("  Length: {:.2}m, Masonry Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
         println!("  Volume: Length {:.2}m × Height {:.2}m × Thickness {:.2}m = {:.3}m³\n", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);
 
