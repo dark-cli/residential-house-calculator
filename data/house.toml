@@ -46,39 +46,58 @@ has_roof = false
 # ===== عناصر المنزل - HOUSE ELEMENTS =====
 
 # الرقعات الخرسانية - Concrete slabs
+# ترتيب الحساب - Calculation order (bottom to top): slab=5, first_floor_slab=9
 [[house.elements.slabs]]
 tag = "ground_floor"
 template_ref = "standard_20cm"
 floor_index = 0  # Uses ground_floor area if not overridden
+order = 5
 
 [[house.elements.slabs]]
 tag = "first_floor"
 template_ref = "standard_20cm"
 floor_index = 1  # Uses first_floor area if not overridden
+order = 9
 
 # الكمرات - Beams
+# ترتيب الحساب - Calculation order: foundation=1, wallbeam_ground=4, wallbeam_first=8
+[[house.elements.beams]]
+tag = "foundation"
+template_ref = "SF60-40"
+floor_index = 0  # Uses ground floor perimeter + extras (corners + lap)
+order = 1
+
 [[house.elements.beams]]
 tag = "wallbeam_ground"
 template_ref = "WB250-500"
 floor_index = 0  # Uses ground_floor wall_length_m if length_m not set
+order = 4
 
 [[house.elements.beams]]
 tag = "wallbeam_first"
 template_ref = "WB250-500"
 floor_index = 1  # Uses first_floor wall_length_m if length_m not set
-
-[[house.elements.beams]]
-tag = "foundation"
-template_ref = "SF60-40"
-floor_index = 0  # Uses ground floor perimeter + extras (corners + lap)
-# Calculated: Perimeter + 4m (corners) + 2m (lap) = 53.67 + 6 = 59.67m
+order = 8
 
 # الدرجات - Stairs
+# ترتيب الحساب - Calculation order: residential=6
 [[house.elements.stairs]]
 tag = "residential"
 template_ref = "ST-RES-01"
+order = 6
 
 # الجدران - Walls
+# ترتيب الحساب - Calculation order (bottom to top):
+# foundation_wall=2, ground_floor=3, first_floor=7, garden=10, fence=10
+
+# جدار الأساس - Foundation wall (lowest level)
+[[house.elements.walls]]
+tag = "foundation_wall"
+wall_type = "foundation_wall"
+brick_type = "grade_a"
+floor_index = 0  # Defaults to ground_floor wall_length_m if wall_length_m not set
+wall_height_m = 1.5
+order = 2
 
 # جدران الأرضيات - Floor perimeter walls (calculated from floor area if not set)
 [[house.elements.walls]]
@@ -87,6 +106,7 @@ wall_type = "floor_walls"
 brick_type = "grade_a"
 floor_index = 0  # Uses ground_floor area formula: perimeter = 6*sqrt(area/2) if not set
 wall_height_m = 3.0
+order = 3
 
 [[house.elements.walls]]
 tag = "first_floor"
@@ -94,27 +114,22 @@ wall_type = "floor_walls"
 brick_type = "grade_b"
 floor_index = 1  # Uses first_floor area formula
 wall_height_m = 3.0
+order = 7
 
-# جدار الحديقة - Garden wall (optional)
+# جدار الحديقة - Garden wall (optional, at ground level)
 [[house.elements.walls]]
 tag = "garden"
 wall_type = "garden_wall"
 brick_type = "grade_c"
 wall_length_m = 15.0  # Fully specified
 wall_height_m = 2.0
+order = 10
 
-# جدار الأساس - Foundation wall (optional, defaults to ground floor wall length if not set)
-[[house.elements.walls]]
-tag = "foundation_wall"
-wall_type = "foundation_wall"
-brick_type = "grade_a"
-floor_index = 0  # Defaults to ground_floor wall_length_m if wall_length_m not set
-wall_height_m = 1.5
-
-# جدار السور الخارجي - Perimeter fence wall (optional)
+# جدار السور الخارجي - Perimeter fence wall (optional, at ground level)
 [[house.elements.walls]]
 tag = "fence"
 wall_type = "fence_wall"
 brick_type = "grade_c"
 wall_length_m = 80.0  # Fully specified
 wall_height_m = 3.0
+order = 10

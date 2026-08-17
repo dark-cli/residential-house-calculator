@@ -20,6 +20,14 @@ struct CalculatedElement {
     total_cost_iqd: f64,
 }
 
+#[derive(Debug, Clone)]
+enum ProjectElement {
+    Slab(types::SlabElement),
+    Beam(types::BeamElement),
+    Stairs(types::StairsElement),
+    Wall(types::WallElement),
+}
+
 fn calculate_perimeter_from_area(area_m2: f64) -> f64 {
     // For 2:1 aspect ratio rectangle: P = 6√(A/2)
     // Single perimeter around building footprint
@@ -109,240 +117,38 @@ fn main() {
 
     let mut calculated_elements = Vec::new();
 
-    // ===== PROCESS SLABS =====
+    // ===== COLLECT ALL ELEMENTS WITH THEIR ORDER =====
+    let mut ordered_elements: Vec<(usize, ProjectElement)> = Vec::new();
+
+    // Collect slabs
     for slab_element in &house_config.house.elements.slabs {
-        // Find template
-        let slab_template = slabs_config.slabs.iter()
-            .find(|s| s.tag == slab_element.template_ref)
-            .expect(&format!("Slab template '{}' not found", slab_element.template_ref));
-
-        // Determine area
-        let slab_area = if let Some(floor_idx) = slab_element.floor_index {
-            house_config.house.floors
-                .get(floor_idx)
-                .map(|f| f.area_m2)
-                .unwrap_or_else(|| {
-                    eprintln!("⚠ Floor index {} not found for slab '{}', using 100m²", floor_idx, slab_element.tag);
-                    100.0
-                })
-        } else {
-            100.0 // Fallback
-        };
-
-        // Calculate costs
-        let concrete_volume = (slab_area / 1000.0) * slab_template.thickness_cm;
-        let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-            .find(|m| m.code == slab_template.concrete_mix_type)
-            .expect(&format!("Concrete mix '{}' not found", slab_template.concrete_mix_type));
-
-        let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
-
-        // Steel reinforcement
-        let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
-        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-            steel_weight * steel_labor.cost_iqd_per_tonne
-        } else {
-            0.0
-        };
-
-        // Formwork
-        let formwork_area = slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
-        let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
-            formwork_area * formwork_labor.cost_iqd_per_m2
-        } else {
-            0.0
-        };
-
-        let total_cost = concrete_cost + steel_cost + formwork_cost;
-
-        calculated_elements.push(CalculatedElement {
-            tag: slab_element.tag.clone(),
-            element_type: "Slab".to_string(),
-            quantity: slab_area,
-            unit: "m²".to_string(),
-            total_cost_iqd: total_cost,
-        });
+        let order = slab_element.order.unwrap_or(999);
+        ordered_elements.push((order, ProjectElement::Slab(slab_element.clone())));
     }
 
-    // ===== PROCESS BEAMS =====
+    // Collect beams
     for beam_element in &house_config.house.elements.beams {
-        // Find template
-        let beam_template = beams_config.beams.iter()
-            .find(|b| b.code == beam_element.template_ref)
-            .expect(&format!("Beam template '{}' not found", beam_element.template_ref));
-
-        // Determine length - REQUIRED (error if missing)
-        let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
-        let beam_length = if let Some(length) = beam_element.length_m {
-            length
-        } else if let Some(floor_idx) = beam_element.floor_index {
-            let floor = house_config.house.floors
-                .get(floor_idx)
-                .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx));
-
-            if beam_type == "strip_foundation" {
-                // Strip foundation: perimeter + extras for bending and lap
-                get_strip_foundation_length(floor)
-            } else {
-                // Wall beam: 2 × perimeter
-                get_floor_wall_length(floor)
-            }
-        } else {
-            panic!("Beam '{}' ({}) must have either length_m or floor_index specified", beam_element.tag, beam_template.code);
-        };
-
-        // Calculate based on beam type
-        let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
-        let (total_steel_tonnes, cost_breakdown) = if beam_type == "wall" {
-            // WALL BEAM CALCULATION
-            // Formula: (Main bars weight + Stirrups weight + Shrinkage weight) × Length
-
-            let main_weight_per_m = BeamCalculations::main_reinforcement_weight_tonnes(
-                beam_template.main_reinforcement.bar_diameter_mm,
-                beam_template.main_reinforcement.number_of_bars
-            );
-
-            let stirrup_weight_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
-                * BeamCalculations::single_stirrup_weight_tonnes(
-                    beam_template.stirrup_reinforcement.bar_diameter_mm,
-                    BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
-                );
-
-            let shrinkage_weight_per_m = beam_template.shrinkage_reinforcement
-                .as_ref()
-                .map(|s| BeamCalculations::shrinkage_reinforcement_weight_tonnes(s.bar_diameter_mm, s.number_of_bars))
-                .unwrap_or(0.0);
-
-            let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
-            let total = total_per_m * beam_length;
-
-            let breakdown = format!(
-                "Main: {:.4}t/m × {}m = {:.4}t | Stirrups: {:.4}t/m | Shrinkage: {:.4}t/m | Total: {:.4}t",
-                main_weight_per_m, beam_length, main_weight_per_m * beam_length, stirrup_weight_per_m, shrinkage_weight_per_m, total
-            );
-
-            (total, breakdown)
-        } else {
-            // STRIP FOUNDATION CALCULATION
-            // Formula: (Top bars weight + Bottom bars weight + Stirrups weight) × Length
-
-            let top_count = beam_template.top_bars_count
-                .expect(&format!("Beam '{}': top_bars_count required for strip foundation", beam_element.tag));
-            let top_dia = beam_template.top_bar_diameter_mm
-                .expect(&format!("Beam '{}': top_bar_diameter_mm required for strip foundation", beam_element.tag));
-            let bottom_count = beam_template.bottom_bars_count
-                .expect(&format!("Beam '{}': bottom_bars_count required for strip foundation", beam_element.tag));
-            let bottom_dia = beam_template.bottom_bar_diameter_mm
-                .expect(&format!("Beam '{}': bottom_bar_diameter_mm required for strip foundation", beam_element.tag));
-
-            let (_top_w, _bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
-            let total = total_per_m * beam_length;
-
-            let breakdown = format!(
-                "Top: {}×{}mm, Bottom: {}×{}mm | Per meter: {:.4}t | Total ({}m): {:.4}t",
-                top_count as i32, top_dia as i32, bottom_count as i32, bottom_dia as i32, total_per_m, beam_length, total
-            );
-
-            (total, breakdown)
-        };
-
-        // Steel cost
-        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-            total_steel_tonnes * steel_labor.cost_iqd_per_tonne
-        } else {
-            0.0
-        };
-
-        // Concrete cost
-        let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
-                                  (beam_template.height_mm as f64 / 1000.0) *
-                                  beam_length;
-        let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-            .find(|m| m.code == beam_template.concrete_mix_type)
-            .expect(&format!("Concrete mix '{}' not found", beam_template.concrete_mix_type));
-        let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
-
-        // Formwork cost
-        let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
-                                       (beam_template.height_mm as f64 / 1000.0))) *
-                               beam_length;
-        let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
-            formwork_area_m2 * formwork_labor.cost_iqd_per_m2
-        } else {
-            0.0
-        };
-
-        let total_cost = concrete_cost + steel_cost + formwork_cost;
-
-        calculated_elements.push(CalculatedElement {
-            tag: beam_element.tag.clone(),
-            element_type: format!("Beam ({}) [{}]", beam_type, format!("{:.2}t steel", total_steel_tonnes)),
-            quantity: beam_length,
-            unit: "m".to_string(),
-            total_cost_iqd: total_cost,
-        });
+        let order = beam_element.order.unwrap_or(999);
+        ordered_elements.push((order, ProjectElement::Beam(beam_element.clone())));
     }
 
-    // ===== PROCESS STAIRS =====
+    // Collect stairs
     for stairs_element in &house_config.house.elements.stairs {
-        // Find template
-        let stairs_template = stairs_config.stairs.iter()
-            .find(|s| s.code == stairs_element.template_ref)
-            .expect(&format!("Stairs template '{}' not found", stairs_element.template_ref));
-
-        // Calculate concrete volume
-        let flight_length_m = StairsCalculations::flight_length_m(
-            stairs_template.number_of_steps,
-            stairs_template.tread_depth_cm,
-        );
-        let total_rise_m = StairsCalculations::total_rise_m(
-            stairs_template.number_of_steps,
-            stairs_template.riser_height_cm,
-        );
-        let inclined_length_m = StairsCalculations::inclined_slab_length_m(flight_length_m, total_rise_m);
-
-        let concrete_volume = StairsCalculations::concrete_volume_m3(
-            inclined_length_m,
-            stairs_template.flight_width_cm / 100.0,
-            stairs_template.slab_thickness_cm,
-            stairs_template.tread_depth_cm,
-            stairs_template.riser_height_cm,
-            stairs_template.number_of_steps,
-        );
-
-        let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-            .find(|m| m.code == stairs_template.concrete_mix_type)
-            .expect(&format!("Concrete mix '{}' not found", stairs_template.concrete_mix_type));
-
-        let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
-
-        // Steel reinforcement
-        let main_steel_weight = (stairs_template.main_reinforcement.bar_diameter_mm.powi(2) / 162.0) *
-            (stairs_template.number_of_steps / 100.0);
-        let transverse_steel_weight = (stairs_template.transverse_reinforcement.bar_diameter_mm.powi(2) / 162.0) *
-            (stairs_template.number_of_steps / 100.0);
-        let total_steel = main_steel_weight + transverse_steel_weight;
-
-        let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-            total_steel * steel_labor.cost_iqd_per_tonne
-        } else {
-            0.0
-        };
-
-        let formwork_cost = stairs_template.formwork_cost_iqd;
-
-        let total_cost = concrete_cost + steel_cost + formwork_cost;
-
-        calculated_elements.push(CalculatedElement {
-            tag: stairs_element.tag.clone(),
-            element_type: "Stairs".to_string(),
-            quantity: 1.0,
-            unit: "Flight".to_string(),
-            total_cost_iqd: total_cost,
-        });
+        let order = stairs_element.order.unwrap_or(999);
+        ordered_elements.push((order, ProjectElement::Stairs(stairs_element.clone())));
     }
 
-    // ===== PROCESS WALLS =====
+    // Collect walls
+    for wall_element in &house_config.house.elements.walls {
+        let order = wall_element.order.unwrap_or(999);
+        ordered_elements.push((order, ProjectElement::Wall(wall_element.clone())));
+    }
+
+    // Sort by order
+    ordered_elements.sort_by_key(|(order, _)| *order);
+
+    // ===== PROCESS ELEMENTS IN ORDER =====
+    // Load shared configs for walls (needed by all wall processing)
     let default_mortar = mortars_config.mortars.first()
         .expect("No mortar types found in configuration");
     let cement = materials_config.materials.iter()
@@ -351,72 +157,306 @@ fn main() {
     let sand = materials_config.materials.iter()
         .find(|m| m.material_type == "sand")
         .expect("Sand not found in materials");
-
     let selected_wall = walls_config.walls.iter()
         .find(|w| w.wall_type == config.wall_type)
         .expect("Wall type not found in configuration");
 
-    for wall_element in &house_config.house.elements.walls {
-        // Find brick type for this wall
-        let wall_brick = bricks_config.bricks.iter()
-            .find(|b| b.tag == wall_element.brick_type)
-            .expect(&format!("Brick type '{}' not found for wall '{}'", wall_element.brick_type, wall_element.tag));
-        // Determine wall length based on type
-        let wall_length = if let Some(length) = wall_element.wall_length_m {
-            length
-        } else if wall_element.wall_type == "floor_walls" {
-            // Floor walls use perimeter of their floor
-            if let Some(floor_idx) = wall_element.floor_index {
-                house_config.house.floors
-                    .get(floor_idx)
-                    .map(|f| get_floor_wall_length(f))
-                    .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
-            } else {
-                panic!("Wall '{}': floor_walls type requires floor_index", wall_element.tag);
+    for (_order, element) in ordered_elements {
+        match element {
+            ProjectElement::Slab(slab_element) => {
+                // Find template
+                let slab_template = slabs_config.slabs.iter()
+                    .find(|s| s.tag == slab_element.template_ref)
+                    .expect(&format!("Slab template '{}' not found", slab_element.template_ref));
+
+                // Determine area
+                let slab_area = if let Some(floor_idx) = slab_element.floor_index {
+                    house_config.house.floors
+                        .get(floor_idx)
+                        .map(|f| f.area_m2)
+                        .unwrap_or_else(|| {
+                            eprintln!("⚠ Floor index {} not found for slab '{}', using 100m²", floor_idx, slab_element.tag);
+                            100.0
+                        })
+                } else {
+                    100.0 // Fallback
+                };
+
+                // Calculate costs
+                let concrete_volume = (slab_area / 1000.0) * slab_template.thickness_cm;
+                let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                    .find(|m| m.code == slab_template.concrete_mix_type)
+                    .expect(&format!("Concrete mix '{}' not found", slab_template.concrete_mix_type));
+
+                let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
+
+                // Steel reinforcement
+                let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
+                let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
+                    steel_weight * steel_labor.cost_iqd_per_tonne
+                } else {
+                    0.0
+                };
+
+                // Formwork
+                let formwork_area = slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
+                let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
+                    formwork_area * formwork_labor.cost_iqd_per_m2
+                } else {
+                    0.0
+                };
+
+                let total_cost = concrete_cost + steel_cost + formwork_cost;
+
+                calculated_elements.push(CalculatedElement {
+                    tag: slab_element.tag.clone(),
+                    element_type: "Slab".to_string(),
+                    quantity: slab_area,
+                    unit: "m²".to_string(),
+                    total_cost_iqd: total_cost,
+                });
             }
-        } else if wall_element.wall_type == "garden_wall" && wall_element.wall_length_m.is_none() {
-            // 30% of ground floor perimeter
-            let ground_floor = house_config.house.floors.first()
-                .expect("No floors configured");
-            get_floor_wall_length(ground_floor) * 0.3
-        } else if wall_element.wall_type == "foundation_wall" {
-            // Foundation uses perimeter of its floor (same as floor walls - stacked)
-            if let Some(floor_idx) = wall_element.floor_index {
-                house_config.house.floors
-                    .get(floor_idx)
-                    .map(|f| get_floor_wall_length(f))
-                    .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
-            } else {
-                panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
+
+            ProjectElement::Beam(beam_element) => {
+                // Find template
+                let beam_template = beams_config.beams.iter()
+                    .find(|b| b.code == beam_element.template_ref)
+                    .expect(&format!("Beam template '{}' not found", beam_element.template_ref));
+
+                // Determine length - REQUIRED (error if missing)
+                let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
+                let beam_length = if let Some(length) = beam_element.length_m {
+                    length
+                } else if let Some(floor_idx) = beam_element.floor_index {
+                    let floor = house_config.house.floors
+                        .get(floor_idx)
+                        .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx));
+
+                    if beam_type == "strip_foundation" {
+                        // Strip foundation: perimeter + extras for bending and lap
+                        get_strip_foundation_length(floor)
+                    } else {
+                        // Wall beam: 2 × perimeter
+                        get_floor_wall_length(floor)
+                    }
+                } else {
+                    panic!("Beam '{}' ({}) must have either length_m or floor_index specified", beam_element.tag, beam_template.code);
+                };
+
+                // Calculate based on beam type
+                let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
+                let (total_steel_tonnes, _cost_breakdown) = if beam_type == "wall" {
+                    // WALL BEAM CALCULATION
+                    // Formula: (Main bars weight + Stirrups weight + Shrinkage weight) × Length
+
+                    let main_weight_per_m = BeamCalculations::main_reinforcement_weight_tonnes(
+                        beam_template.main_reinforcement.bar_diameter_mm,
+                        beam_template.main_reinforcement.number_of_bars
+                    );
+
+                    let stirrup_weight_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
+                        * BeamCalculations::single_stirrup_weight_tonnes(
+                            beam_template.stirrup_reinforcement.bar_diameter_mm,
+                            BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
+                        );
+
+                    let shrinkage_weight_per_m = beam_template.shrinkage_reinforcement
+                        .as_ref()
+                        .map(|s| BeamCalculations::shrinkage_reinforcement_weight_tonnes(s.bar_diameter_mm, s.number_of_bars))
+                        .unwrap_or(0.0);
+
+                    let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
+                    let total = total_per_m * beam_length;
+
+                    let breakdown = format!(
+                        "Main: {:.4}t/m × {}m = {:.4}t | Stirrups: {:.4}t/m | Shrinkage: {:.4}t/m | Total: {:.4}t",
+                        main_weight_per_m, beam_length, main_weight_per_m * beam_length, stirrup_weight_per_m, shrinkage_weight_per_m, total
+                    );
+
+                    (total, breakdown)
+                } else {
+                    // STRIP FOUNDATION CALCULATION
+                    // Formula: (Top bars weight + Bottom bars weight + Stirrups weight) × Length
+
+                    let top_count = beam_template.top_bars_count
+                        .expect(&format!("Beam '{}': top_bars_count required for strip foundation", beam_element.tag));
+                    let top_dia = beam_template.top_bar_diameter_mm
+                        .expect(&format!("Beam '{}': top_bar_diameter_mm required for strip foundation", beam_element.tag));
+                    let bottom_count = beam_template.bottom_bars_count
+                        .expect(&format!("Beam '{}': bottom_bars_count required for strip foundation", beam_element.tag));
+                    let bottom_dia = beam_template.bottom_bar_diameter_mm
+                        .expect(&format!("Beam '{}': bottom_bar_diameter_mm required for strip foundation", beam_element.tag));
+
+                    let (_top_w, _bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
+                    let total = total_per_m * beam_length;
+
+                    let breakdown = format!(
+                        "Top: {}×{}mm, Bottom: {}×{}mm | Per meter: {:.4}t | Total ({}m): {:.4}t",
+                        top_count as i32, top_dia as i32, bottom_count as i32, bottom_dia as i32, total_per_m, beam_length, total
+                    );
+
+                    (total, breakdown)
+                };
+
+                // Steel cost
+                let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
+                    total_steel_tonnes * steel_labor.cost_iqd_per_tonne
+                } else {
+                    0.0
+                };
+
+                // Concrete cost
+                let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
+                                          (beam_template.height_mm as f64 / 1000.0) *
+                                          beam_length;
+                let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                    .find(|m| m.code == beam_template.concrete_mix_type)
+                    .expect(&format!("Concrete mix '{}' not found", beam_template.concrete_mix_type));
+                let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
+
+                // Formwork cost
+                let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
+                                               (beam_template.height_mm as f64 / 1000.0))) *
+                                       beam_length;
+                let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
+                    formwork_area_m2 * formwork_labor.cost_iqd_per_m2
+                } else {
+                    0.0
+                };
+
+                let total_cost = concrete_cost + steel_cost + formwork_cost;
+
+                calculated_elements.push(CalculatedElement {
+                    tag: beam_element.tag.clone(),
+                    element_type: format!("Beam ({}) [{}]", beam_type, format!("{:.2}t steel", total_steel_tonnes)),
+                    quantity: beam_length,
+                    unit: "m".to_string(),
+                    total_cost_iqd: total_cost,
+                });
             }
-        } else {
-            wall_element.wall_length_m.unwrap_or_else(|| {
-                panic!("Wall '{}': must have wall_length_m set or have a default type", wall_element.tag);
-            })
-        };
 
-        // Calculate wall volume and costs
-        let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
+            ProjectElement::Stairs(stairs_element) => {
+                // Find template
+                let stairs_template = stairs_config.stairs.iter()
+                    .find(|s| s.code == stairs_element.template_ref)
+                    .expect(&format!("Stairs template '{}' not found", stairs_element.template_ref));
 
-        // Calculate brick cost
-        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(wall_brick, selected_wall);
-        let brick_labor_cost = wall_brick.workers_price_iqd_per_m3;
+                // Calculate concrete volume
+                let flight_length_m = StairsCalculations::flight_length_m(
+                    stairs_template.number_of_steps,
+                    stairs_template.tread_depth_cm,
+                );
+                let total_rise_m = StairsCalculations::total_rise_m(
+                    stairs_template.number_of_steps,
+                    stairs_template.riser_height_cm,
+                );
+                let inclined_length_m = StairsCalculations::inclined_slab_length_m(flight_length_m, total_rise_m);
 
-        // Calculate mortar cost
-        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(wall_brick, selected_wall);
-        let mortar_cost = MortarCalculations::material_cost_iqd(default_mortar, cement, sand, mortar_volume);
+                let concrete_volume = StairsCalculations::concrete_volume_m3(
+                    inclined_length_m,
+                    stairs_template.flight_width_cm / 100.0,
+                    stairs_template.slab_thickness_cm,
+                    stairs_template.tread_depth_cm,
+                    stairs_template.riser_height_cm,
+                    stairs_template.number_of_steps,
+                );
 
-        // Total cost per m³
-        let cost_per_m3 = brick_material_cost + brick_labor_cost + mortar_cost;
-        let total_cost = wall_volume_m3 * cost_per_m3;
+                let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                    .find(|m| m.code == stairs_template.concrete_mix_type)
+                    .expect(&format!("Concrete mix '{}' not found", stairs_template.concrete_mix_type));
 
-        calculated_elements.push(CalculatedElement {
-            tag: wall_element.tag.clone(),
-            element_type: format!("Wall ({}) [{}]", wall_element.wall_type, wall_element.brick_type),
-            quantity: wall_length,
-            unit: "m".to_string(),
-            total_cost_iqd: total_cost,
-        });
+                let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
+
+                // Steel reinforcement
+                let main_steel_weight = (stairs_template.main_reinforcement.bar_diameter_mm.powi(2) / 162.0) *
+                    (stairs_template.number_of_steps / 100.0);
+                let transverse_steel_weight = (stairs_template.transverse_reinforcement.bar_diameter_mm.powi(2) / 162.0) *
+                    (stairs_template.number_of_steps / 100.0);
+                let total_steel = main_steel_weight + transverse_steel_weight;
+
+                let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
+                    total_steel * steel_labor.cost_iqd_per_tonne
+                } else {
+                    0.0
+                };
+
+                let formwork_cost = stairs_template.formwork_cost_iqd;
+
+                let total_cost = concrete_cost + steel_cost + formwork_cost;
+
+                calculated_elements.push(CalculatedElement {
+                    tag: stairs_element.tag.clone(),
+                    element_type: "Stairs".to_string(),
+                    quantity: 1.0,
+                    unit: "Flight".to_string(),
+                    total_cost_iqd: total_cost,
+                });
+            }
+
+            ProjectElement::Wall(wall_element) => {
+                // Find brick type for this wall
+                let wall_brick = bricks_config.bricks.iter()
+                    .find(|b| b.tag == wall_element.brick_type)
+                    .expect(&format!("Brick type '{}' not found for wall '{}'", wall_element.brick_type, wall_element.tag));
+
+                // Determine wall length based on type
+                let wall_length = if let Some(length) = wall_element.wall_length_m {
+                    length
+                } else if wall_element.wall_type == "floor_walls" {
+                    // Floor walls use perimeter of their floor
+                    if let Some(floor_idx) = wall_element.floor_index {
+                        house_config.house.floors
+                            .get(floor_idx)
+                            .map(|f| get_floor_wall_length(f))
+                            .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
+                    } else {
+                        panic!("Wall '{}': floor_walls type requires floor_index", wall_element.tag);
+                    }
+                } else if wall_element.wall_type == "garden_wall" && wall_element.wall_length_m.is_none() {
+                    // 30% of ground floor perimeter
+                    let ground_floor = house_config.house.floors.first()
+                        .expect("No floors configured");
+                    get_floor_wall_length(ground_floor) * 0.3
+                } else if wall_element.wall_type == "foundation_wall" {
+                    // Foundation uses perimeter of its floor (same as floor walls - stacked)
+                    if let Some(floor_idx) = wall_element.floor_index {
+                        house_config.house.floors
+                            .get(floor_idx)
+                            .map(|f| get_floor_wall_length(f))
+                            .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
+                    } else {
+                        panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
+                    }
+                } else {
+                    wall_element.wall_length_m.unwrap_or_else(|| {
+                        panic!("Wall '{}': must have wall_length_m set or have a default type", wall_element.tag);
+                    })
+                };
+
+                // Calculate wall volume and costs
+                let wall_volume_m3 = wall_length * wall_element.wall_height_m * (selected_wall.thickness_cm.unwrap_or(25.0) / 100.0);
+
+                // Calculate brick cost
+                let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(wall_brick, selected_wall);
+                let brick_labor_cost = wall_brick.workers_price_iqd_per_m3;
+
+                // Calculate mortar cost
+                let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(wall_brick, selected_wall);
+                let mortar_cost = MortarCalculations::material_cost_iqd(default_mortar, cement, sand, mortar_volume);
+
+                // Total cost per m³
+                let cost_per_m3 = brick_material_cost + brick_labor_cost + mortar_cost;
+                let total_cost = wall_volume_m3 * cost_per_m3;
+
+                calculated_elements.push(CalculatedElement {
+                    tag: wall_element.tag.clone(),
+                    element_type: format!("Wall ({}) [{}]", wall_element.wall_type, wall_element.brick_type),
+                    quantity: wall_length,
+                    unit: "m".to_string(),
+                    total_cost_iqd: total_cost,
+                });
+            }
+        }
     }
 
     // ===== DISPLAY DETAILED BEAM CALCULATIONS =====
