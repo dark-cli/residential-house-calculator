@@ -6,28 +6,29 @@ use crate::types::{SlabConfig, RebarLayer};
 pub struct SlabCalculations;
 
 impl SlabCalculations {
-    /// حساب عدد الحديد في متر مربع واحد - Calculate number of bars in 1 m²
-    /// Formula: Number of bars = 1000 / spacing_cm
+    /// حساب عدد الحديد في متر واحد - Calculate number of bars per meter
+    /// Formula: Number of bars = 100 / spacing_cm (or 1000mm / spacing_mm)
     ///
     /// # Arguments
     /// * `spacing_cm` - Spacing between bars in centimeters
     ///
     /// # Returns
-    /// Number of bars per 1 m² (per linear meter in one direction)
+    /// Number of bars per 1 meter
     pub fn bars_per_meter(spacing_cm: f64) -> f64 {
-        1000.0 / spacing_cm
+        100.0 / spacing_cm
     }
 
     /// حساب وزن الحديد لكل متر - Calculate bar weight per meter
-    /// Formula: Weight = D² / 0.168 (tonnes per meter, where D is diameter in mm)
+    /// Formula: Weight (kg/m) = D² / 162, where D is diameter in mm
     ///
     /// # Arguments
     /// * `bar_diameter_mm` - Bar diameter in millimeters
     ///
     /// # Returns
-    /// Weight in tonnes per meter
+    /// Weight in kg per meter (converted to tonnes)
     pub fn bar_weight_per_meter_tonnes(bar_diameter_mm: f64) -> f64 {
-        (bar_diameter_mm * bar_diameter_mm) / 0.168
+        let weight_kg_per_m = (bar_diameter_mm * bar_diameter_mm) / 162.0;
+        weight_kg_per_m / 1000.0  // Convert kg to tonnes
     }
 
     /// حساب الوزن الكلي للحديد في اتجاه واحد - Calculate total weight for one direction
