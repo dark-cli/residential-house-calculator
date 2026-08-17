@@ -1,5 +1,6 @@
 // إعدادات التطبيق - Application Configuration
 use clap::Parser;
+use crate::types::WallVariant;
 
 #[derive(Parser, Debug)]
 #[command(name = "House Calculator")]
@@ -16,6 +17,18 @@ pub struct AppConfig {
     /// طباعة جميع خطوات الحسابات - Print all calculation steps
     #[arg(short = 'd', long)]
     pub debug: bool,
+
+    /// نوع الجدار - Wall type (single for 12cm, double for 25cm)
+    #[arg(long, value_parser = parse_wall_variant, default_value = "single")]
+    pub wall_type: WallVariant,
+}
+
+fn parse_wall_variant(s: &str) -> Result<WallVariant, String> {
+    match s {
+        "single" => Ok(WallVariant::Single),
+        "double" => Ok(WallVariant::Double),
+        _ => Err(format!("Invalid wall type '{}'. Use 'single' or 'double'.", s)),
+    }
 }
 
 impl AppConfig {

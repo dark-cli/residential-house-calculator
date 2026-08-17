@@ -1,0 +1,65 @@
+# ملف بيانات المنزل - House Data File
+# Configuration for house project structure and layout
+# جميع الأبعاد بالمتر - All dimensions in meters (m)
+# جميع المساحات بالمتر المربع - All areas in square meters (m²)
+
+[house]
+# المساحة الإجمالية للقطعة - Total ground area/plot size
+total_ground_area_m2 = 500.0
+
+# وصف المشروع - Project description
+description = "مشروع سكني - Residential Project"
+
+# سجل الأرضيات - Floors
+[[floors]]
+# اسم الطابق - Floor name
+name = "الدور الأرضي - Ground Floor"
+
+# مساحة الطابق - Floor area
+area_m2 = 250.0
+
+# السمك - Floor/wall height
+height_m = 3.0
+
+# طول جدران الطابق - Total wall length (optional, will be calculated if not set)
+# Formula if missing: perimeter = 2 * sqrt(area * 2) * 3 (assuming 1:2 aspect ratio)
+# wall_length_m = 60.0
+
+# هل يوجد سقف - Has roof/floor above
+has_roof = true
+
+[[floors]]
+name = "الدور الأول - First Floor"
+area_m2 = 180.0
+height_m = 3.0
+has_roof = true
+
+# إذا أردنا تعيين طول جدران السقف بشكل يدوي
+# To manually set roof wall dimensions, uncomment below:
+# [floors.roof_wall]
+# wall_length_m = 50.0
+# wall_height_m = 0.5
+
+[[floors]]
+name = "الدور الثاني - Second Floor"
+area_m2 = 120.0
+height_m = 3.0
+# لا يوجد سقف للدور الأخير - Top floor, no roof
+has_roof = false
+
+# الجدران الخاصة - Special/Additional Walls
+[[special_walls]]
+name = "جدار الحديقة - Garden Wall"
+wall_length_m = 40.0
+wall_height_m = 2.0
+
+[[special_walls]]
+name = "جدار الأساس - Foundation Wall"
+# إذا ترك فارغا - will use ground floor perimeter
+# wall_length_m = 60.0
+wall_height_m = 1.5
+
+[[special_walls]]
+name = "جدار السور الخارجي - Perimeter Fence Wall"
+wall_length_m = 80.0
+wall_height_m = 2.0

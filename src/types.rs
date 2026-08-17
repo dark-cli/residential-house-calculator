@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MaterialType {
@@ -90,6 +91,15 @@ pub enum WallVariant {
     Double,
 }
 
+impl fmt::Display for WallVariant {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            WallVariant::Single => write!(f, "single"),
+            WallVariant::Double => write!(f, "double"),
+        }
+    }
+}
+
 // الجدران - Wall types configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WallType {
@@ -149,4 +159,50 @@ pub struct MaterialProduct {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MaterialsProductConfig {
     pub materials: Vec<MaterialProduct>,
+}
+
+// السقف - Roof/ceiling wall configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RoofWall {
+    pub wall_length_m: Option<f64>,      // طول جدار السقف - Roof wall length in meters
+    pub wall_height_m: Option<f64>,      // ارتفاع جدار السقف - Roof wall height in meters
+}
+
+// الطابق - Floor configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FloorConfig {
+    pub name: String,                    // اسم الطابق - Floor name (in Arabic)
+    pub area_m2: f64,                    // مساحة الطابق - Floor area in square meters
+    pub height_m: f64,                   // ارتفاع الطابق - Floor/wall height in meters
+    #[serde(default)]
+    pub wall_length_m: Option<f64>,      // طول جدران الطابق - Total wall length (optional)
+    #[serde(default)]
+    pub has_roof: bool,                  // هل يوجد سقف - Has roof/floor above
+    #[serde(default)]
+    pub roof_wall: Option<RoofWall>,     // معلومات السقف - Roof wall info (optional)
+}
+
+// الجدران الخاصة - Special/additional walls
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpecialWall {
+    pub name: String,                    // اسم الجدار - Wall name (in Arabic)
+    pub wall_length_m: Option<f64>,      // طول الجدار - Wall length in meters
+    pub wall_height_m: f64,              // ارتفاع الجدار - Wall height in meters
+}
+
+// بيانات المنزل - House configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HouseProject {
+    pub total_ground_area_m2: f64,       // المساحة الإجمالية - Total ground area
+    #[serde(default)]
+    pub description: String,              // الوصف - Project description
+    pub floors: Vec<FloorConfig>,         // الطوابق - Floors
+    #[serde(default)]
+    pub special_walls: Vec<SpecialWall>,  // الجدران الخاصة - Special walls
+}
+
+// House configuration file structure
+#[derive(Debug, Serialize, Deserialize)]
+pub struct HouseConfig {
+    pub house: HouseProject,
 }

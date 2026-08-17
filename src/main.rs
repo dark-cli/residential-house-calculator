@@ -36,7 +36,13 @@ fn main() {
     let mortar = &mortars_config.mortars[0];
     let cement = materials_config.materials.iter().find(|m| m.material_type == "cement").expect("Cement not found");
     let sand = materials_config.materials.iter().find(|m| m.material_type == "sand").expect("Sand not found");
-    let wall_single = &walls_config.walls[0]; // 12cm single wall
+
+    // Select wall type based on CLI argument
+    let selected_wall = walls_config.walls.iter()
+        .find(|w| w.wall_type == config.wall_type)
+        .expect("Wall type not found in configuration");
+
+    println!("Selected Wall Type: {} ({}cm)\n", selected_wall.name, selected_wall.thickness_cm);
 
     // Calculate for all brick types
     let mut results = Vec::new();
@@ -48,10 +54,10 @@ fn main() {
 
         // Calculate brick metrics
         let effective_brick_price = BrickCalculations::effective_brick_price_iqd(brick);
-        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(brick, wall_single);
-        let brick_total_cost = BrickCalculations::total_cost_per_m3_iqd(brick, wall_single);
+        let brick_material_cost = BrickCalculations::material_cost_per_m3_iqd(brick, selected_wall);
+        let brick_total_cost = BrickCalculations::total_cost_per_m3_iqd(brick, selected_wall);
 
-        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(brick, wall_single);
+        let mortar_volume = WallMaterialsCalculations::mortar_volume_per_m3(brick, selected_wall);
         let mortar_cost = MortarCalculations::material_cost_iqd(mortar, cement, sand, mortar_volume);
         let total_cost = brick_total_cost + mortar_cost;
 
@@ -66,7 +72,7 @@ fn main() {
         ResultsFormatter::print_wall_cost_summary(
             &config,
             &brick.name,
-            "12cm Single Wall",
+            &format!("{}cm {}", selected_wall.thickness_cm as i32, selected_wall.name),
             brick_material_cost,
             brick.workers_price_iqd_per_m3,
             mortar_volume,
