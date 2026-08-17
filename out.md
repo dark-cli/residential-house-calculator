@@ -6,7 +6,7 @@ Loading configuration files...
 # DETAILED CALCULATIONS (Construction Order)
 
 
-## foundation - Strip Foundation 600×400
+# foundation - Strip Foundation 600×400
 
   Materials: Concrete (C30), Steel (rebar_rolled)
   Dimensions: 600mm × 400mm (Width × Height)
@@ -33,7 +33,7 @@ Loading configuration files...
 ---
 
 
-## foundation_wall - foundation_wall
+# foundation_wall - foundation_wall
 
   Materials: Bricks (grade_a), Mortar (standard)
   Length: 107.33m, Masonry Height: 0.60m, Thickness: 25cm
@@ -55,7 +55,7 @@ Loading configuration files...
 ---
 
 
-## ground_floor - floor_walls
+# ground_floor - floor_walls
 
   Materials: Bricks (grade_a), Mortar (standard)
   Length: 107.33m, Masonry Height: 2.70m, Thickness: 25cm
@@ -76,7 +76,7 @@ Loading configuration files...
 ---
 
 
-## wallbeam_ground - Wall Beam 250×500
+# wallbeam_ground - Wall Beam 250×500
 
   Materials: Concrete (C30), Steel (rebar_rolled)
   Dimensions: 250mm × 500mm (Width × Height)
@@ -119,7 +119,7 @@ Loading configuration files...
 ---
 
 
-## ground_floor - Slab
+# ground_floor - Slab
 
   Materials: Concrete (C30)
   Area: 160.00m², Thickness: 20cm
@@ -135,7 +135,7 @@ Loading configuration files...
 ---
 
 
-## residential - Stairs
+# residential - Stairs
 
   Materials: Concrete (C30)
   Steps: 20, Tread: 30cm, Riser: 17cm, Width: 100cm
@@ -151,7 +151,7 @@ Loading configuration files...
 ---
 
 
-## first_floor - floor_walls
+# first_floor - floor_walls
 
   Materials: Bricks (grade_b), Mortar (standard)
   Length: 107.33m, Masonry Height: 2.70m, Thickness: 25cm
@@ -172,7 +172,7 @@ Loading configuration files...
 ---
 
 
-## wallbeam_first - Wall Beam 250×500
+# wallbeam_first - Wall Beam 250×500
 
   Materials: Concrete (C30), Steel (rebar_rolled)
   Dimensions: 250mm × 500mm (Width × Height)
@@ -215,7 +215,7 @@ Loading configuration files...
 ---
 
 
-## first_floor - Slab
+# first_floor - Slab
 
   Materials: Concrete (C30)
   Area: 160.00m², Thickness: 20cm
@@ -231,7 +231,7 @@ Loading configuration files...
 ---
 
 
-## garden - garden_wall
+# garden - garden_wall
 
   Materials: Bricks (grade_c), Mortar (standard)
   Length: 15.00m, Masonry Height: 2.00m, Thickness: 25cm
@@ -252,7 +252,7 @@ Loading configuration files...
 ---
 
 
-## fence - fence_wall
+# fence - fence_wall
 
   Materials: Bricks (grade_c), Mortar (standard)
   Length: 80.00m, Masonry Height: 3.00m, Thickness: 25cm

@@ -552,7 +552,7 @@ fn main() {
                 0.0
             };
 
-            println!("\n## {} - {}\n", beam_element.tag, beam_template.name);
+            println!("\n# {} - {}\n", beam_element.tag, beam_template.name);
             println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
             println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
             println!("  Length: {:.2}m\n", beam_length);
@@ -653,7 +653,7 @@ fn main() {
 
             let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-            println!("\n## {} - {}\n", beam_element.tag, beam_template.name);
+            println!("\n# {} - {}\n", beam_element.tag, beam_template.name);
             println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
             println!("  Dimensions: {}mm × {}mm (Width × Height)", beam_template.width_mm as i32, beam_template.height_mm as i32);
             println!("  Length: {:.2}m\n", beam_length);
@@ -724,7 +724,7 @@ fn main() {
 
         let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-        println!("\n## {} - Slab\n", slab_element.tag);
+        println!("\n# {} - Slab\n", slab_element.tag);
         println!("  Materials: Concrete ({})", slab_template.concrete_mix_type);
         println!("  Area: {:.2}m², Thickness: {}cm", slab_area, slab_template.thickness_cm as i32);
         println!("  Steel Reinforcement Weight: {:.4} tonnes\n", steel_weight);
@@ -782,7 +782,7 @@ fn main() {
 
         let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-        println!("\n## {} - Stairs\n", stairs_element.tag);
+        println!("\n# {} - Stairs\n", stairs_element.tag);
         println!("  Materials: Concrete ({})", stairs_template.concrete_mix_type);
         println!("  Steps: {}, Tread: {}cm, Riser: {}cm, Width: {}cm",
             stairs_template.number_of_steps as i32,
@@ -854,7 +854,7 @@ fn main() {
             total_cost += foundation_extras_cost;
         }
 
-        println!("\n## {} - {}\n", wall_element.tag, wall_element.wall_type);
+        println!("\n# {} - {}\n", wall_element.tag, wall_element.wall_type);
         println!("  Materials: Bricks ({}), Mortar (standard)", wall_element.brick_type);
         println!("  Length: {:.2}m, Masonry Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
         println!("  Volume: Length {:.2}m × Height {:.2}m × Thickness {:.2}m = {:.3}m³\n", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);
