@@ -22,6 +22,8 @@ wall_thickness_cm = 25.0
 wall_length_m = 104.0
 # نوع الخرسانة - Concrete mix type
 concrete_mix_type = "C30"
+# نوع الحديد - Steel type (from materials.toml)
+steel_type = "steel"
 
 [beams.main_reinforcement]
 bar_diameter_mm = 12.0
@@ -42,13 +44,15 @@ number_of_bars = 2
 name = "Strip Foundation 60×40 - أساس شريط"
 code = "SF60-40"
 description = "Strip foundation beam 60mm wide × 40mm high - formwork on sides only"
-width_mm = 60.0
-height_mm = 40.0
+width_mm = 600.0
+height_mm = 400.0
 beam_use = "strip_foundation"
 # طول الأساس - Foundation length (optional, defaults to ground floor wall length from house.toml)
 # foundation_length_m = 104.0
 # نوع الخرسانة - Concrete mix type
 concrete_mix_type = "C30"
+# نوع الحديد - Steel type (from materials.toml)
+steel_type = "steel"
 
 # التسليح الرئيسي العلوي - Top main reinforcement
 # Note: Strip foundations have separate top and bottom bars
@@ -72,13 +76,14 @@ spacing_mm = 150.0
 name = "Strip Foundation 80×40 - أساس شريط"
 code = "SF80-40"
 description = "Strip foundation beam 80mm wide × 40mm high - formwork on sides only"
-width_mm = 80.0
-height_mm = 40.0
+width_mm = 800.0
+height_mm = 400.0
 beam_use = "strip_foundation"
 # طول الأساس - Foundation length (optional, defaults to ground floor wall length from house.toml)
 # foundation_length_m = 104.0
 # نوع الخرسانة - Concrete mix type
 concrete_mix_type = "C30"
+steel_type = "steel"
 
 # التسليح الرئيسي العلوي - Top main reinforcement
 top_bars_count = 4.0

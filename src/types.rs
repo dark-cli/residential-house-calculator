@@ -498,6 +498,9 @@ pub struct BeamConfig {
     // Concrete mix (optional)
     #[serde(default = "default_beam_concrete_mix_type")]
     pub concrete_mix_type: String,         // نوع الخلطة - Concrete mix type/code (default: C30)
+
+    // Steel material type (REQUIRED)
+    pub steel_type: String,                // نوع الحديد - Steel material type from materials.toml (required)
 }
 
 fn default_beam_concrete_mix_type() -> String { "C30".to_string() }

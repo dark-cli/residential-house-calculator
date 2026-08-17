@@ -298,12 +298,16 @@ fn main() {
                     (total, breakdown)
                 };
 
-                // Steel cost
-                let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-                    total_steel_tonnes * steel_labor.cost_iqd_per_tonne
-                } else {
-                    0.0
-                };
+                // Steel cost (material + labor)
+                let steel_material = materials_config.materials.iter()
+                    .find(|m| m.material_type == beam_template.steel_type)
+                    .expect(&format!("Steel type '{}' not found in materials", beam_template.steel_type));
+
+                let steel_material_cost = steel_material.price_iqd;
+                let steel_labor_cost = labor_rates_config.steel_labor.as_ref()
+                    .map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+                let steel_total_per_tonne = steel_material_cost + steel_labor_cost;
+                let steel_cost = total_steel_tonnes * steel_total_per_tonne;
 
                 // Concrete cost
                 let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
@@ -547,8 +551,13 @@ fn main() {
 
             let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
             let total = total_per_m * beam_length;
+
+            let steel_material = materials_config.materials.iter()
+                .find(|m| m.material_type == beam_template.steel_type)
+                .unwrap();
+            let steel_material_rate = steel_material.price_iqd;
             let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
-            let steel_cost = total * steel_labor_rate;
+            let steel_cost = total * (steel_material_rate + steel_labor_rate);
 
             // Concrete cost
             let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
@@ -573,7 +582,7 @@ fn main() {
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total);
             println!("  COST BREAKDOWN");
             println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-            println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total, steel_labor_rate, format_number_with_spaces(steel_cost));
+            println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {}", format_number_with_spaces(total_cost));
         } else if beam_type == "strip_foundation" {
@@ -604,8 +613,12 @@ fn main() {
             let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
             let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 
+            let steel_material = materials_config.materials.iter()
+                .find(|m| m.material_type == beam_template.steel_type)
+                .unwrap();
+            let steel_material_rate = steel_material.price_iqd;
             let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
-            let steel_cost = total_steel * steel_labor_rate;
+            let steel_cost = total_steel * (steel_material_rate + steel_labor_rate);
 
             let total_cost = concrete_cost + steel_cost + formwork_cost;
 
@@ -624,7 +637,7 @@ fn main() {
 
             println!("  COST BREAKDOWN");
             println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
-            println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total_steel, steel_labor_rate, format_number_with_spaces(steel_cost));
+            println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {}", format_number_with_spaces(total_cost));
         }
