@@ -1,7 +1,7 @@
 // منسق النتائج - Results Formatter
 // Formats and displays calculation results as tables and detailed steps
 
-use prettytable::{Table, Row, Cell};
+use prettytable::{Table, Row, Cell, format};
 use crate::app_config::AppConfig;
 
 fn format_number(value: f64) -> String {
@@ -37,6 +37,7 @@ impl ResultsFormatter {
         }
 
         let mut table = Table::new();
+        table.set_format(*format::consts::FORMAT_BOX_CHARS);
 
         table.add_row(Row::new(vec![
             Cell::new("البند - Item").style_spec("Fb"),
@@ -98,6 +99,7 @@ impl ResultsFormatter {
         }
 
         let mut table = Table::new();
+        table.set_format(*format::consts::FORMAT_BOX_CHARS);
 
         table.add_row(Row::new(vec![
             Cell::new("نوع الطابوق - Brick Type").style_spec("Fb"),
