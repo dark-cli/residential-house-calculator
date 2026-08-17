@@ -285,12 +285,23 @@ fn main() {
                     let bottom_dia = beam_template.bottom_bar_diameter_mm
                         .expect(&format!("Beam '{}': bottom_bar_diameter_mm required for strip foundation", beam_element.tag));
 
-                    let (_top_w, _bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
+                    let (_top_w, _bottom_w, main_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
+
+                    // Add stirrups (secondary reinforcement)
+                    let stirrup_weight_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
+                        * BeamCalculations::single_stirrup_weight_tonnes(
+                            beam_template.stirrup_reinforcement.bar_diameter_mm,
+                            BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
+                        );
+
+                    let total_per_m = main_per_m + stirrup_weight_per_m;
                     let total = total_per_m * beam_length;
 
                     let breakdown = format!(
-                        "Top: {}×{}mm, Bottom: {}×{}mm | Per meter: {:.4}t | Total ({}m): {:.4}t",
-                        top_count as i32, top_dia as i32, bottom_count as i32, bottom_dia as i32, total_per_m, beam_length, total
+                        "Top: {}×{}mm, Bottom: {}×{}mm, Stirrups: {}mm@{}mm | Per meter: {:.4}t | Total ({}m): {:.4}t",
+                        top_count as i32, top_dia as i32, bottom_count as i32, bottom_dia as i32,
+                        beam_template.stirrup_reinforcement.bar_diameter_mm as i32, beam_template.stirrup_reinforcement.spacing_mm as i32,
+                        total_per_m, beam_length, total
                     );
 
                     (total, breakdown)
@@ -628,10 +639,21 @@ fn main() {
             println!("  REINFORCEMENT");
             println!("     Top bars:    {} × {:.0}mm diameter", top_count as i32, top_dia);
             println!("     Bottom bars: {} × {:.0}mm diameter", bottom_count as i32, bottom_dia);
-            println!("     Top weight per meter:    {:.6} tonnes/m", top_w);
-            println!("     Bottom weight per meter: {:.6} tonnes/m", bottom_w);
-            println!("     Total weight per meter:  {:.6} tonnes/m", total_per_m);
-            println!("     Total steel weight: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total_steel);
+            println!("     Stirrups:    {:.0}mm @ {:.0}mm spacing", beam_template.stirrup_reinforcement.bar_diameter_mm, beam_template.stirrup_reinforcement.spacing_mm);
+
+            let (top_w, bottom_w, _) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
+            let stirrup_wpm = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
+                * BeamCalculations::single_stirrup_weight_tonnes(
+                    beam_template.stirrup_reinforcement.bar_diameter_mm,
+                    BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
+                );
+            let main_per_m = top_w + bottom_w;
+
+            println!("     Top weight per meter:       {:.6} tonnes/m", top_w);
+            println!("     Bottom weight per meter:    {:.6} tonnes/m", bottom_w);
+            println!("     Stirrups weight per meter:  {:.6} tonnes/m", stirrup_wpm);
+            println!("     Total weight per meter:     {:.6} tonnes/m", main_per_m + stirrup_wpm);
+            println!("     Total steel weight: {:.6} × {:.2}m = {:.4} tonnes\n", main_per_m + stirrup_wpm, beam_length, total_steel);
 
             println!("  COST BREAKDOWN");
             println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
