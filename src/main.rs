@@ -6,8 +6,8 @@ mod app_config;
 mod results_formatter;
 
 use app_config::AppConfig;
-use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config};
-use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations, FormworkCalculations};
+use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config};
+use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations, FormworkCalculations, BeamCalculations};
 use results_formatter::ResultsFormatter;
 use std::path::Path;
 
@@ -39,6 +39,9 @@ fn main() {
 
     let labor_rates_config = load_labor_rates_config(Path::new("data/labor_rates.toml"))
         .expect("Failed to load labor_rates.toml");
+
+    let beams_config = load_beams_config(Path::new("data/beams.toml"))
+        .expect("Failed to load beams.toml");
 
     // Get the first (default) items
     let mortar = &mortars_config.mortars[0];
@@ -182,6 +185,45 @@ fn main() {
                         steel_weight,
                         steel_labor_cost as i64);
                 }
+            }
+        }
+    }
+
+    // ===== BEAM CALCULATIONS =====
+    if !beams_config.beams.is_empty() {
+        println!("\n\n{:=^80}", " REINFORCED CONCRETE BEAM CALCULATIONS ");
+
+        for beam in &beams_config.beams {
+            println!("\n{:─^80}", format!(" {} ({}) ", beam.name, beam.code));
+
+            // Beam section info
+            println!("  Section: {}mm × {}mm (Width × Height)", beam.width_mm as i32, beam.height_mm as i32);
+
+            // Get reinforcement breakdown per meter
+            let (main_weight, stirrup_weight, stirrups_count, total_weight) = BeamCalculations::reinforcement_breakdown_per_meter(beam);
+
+            println!("\n  Reinforcement per 1 meter:");
+            println!("    Main Bars: {} bars of {}mm diameter = {:.4} tonnes",
+                beam.main_reinforcement.number_of_bars as i32,
+                beam.main_reinforcement.bar_diameter_mm as i32,
+                main_weight);
+
+            println!("\n    Stirrups: {}mm diameter @ {}mm spacing",
+                beam.stirrup_reinforcement.bar_diameter_mm as i32,
+                beam.stirrup_reinforcement.spacing_mm as i32);
+            println!("      Perimeter: {:.2}m", BeamCalculations::stirrup_perimeter_m(beam.width_mm, beam.height_mm));
+            println!("      Stirrups per meter: {:.1} pieces", stirrups_count);
+            println!("      Total stirrup weight: {:.4} tonnes", stirrup_weight);
+
+            println!("\n    Total Steel per 1m: {:.4} tonnes", total_weight);
+
+            // Steel labor cost
+            if let Some(steel_labor) = &labor_rates_config.steel_labor {
+                let steel_labor_cost = total_weight * steel_labor.cost_iqd_per_tonne;
+                println!("    Steel Labor (per meter): {} IQD/tonne × {:.4} tonnes = {} IQD",
+                    steel_labor.cost_iqd_per_tonne as i32,
+                    total_weight,
+                    steel_labor_cost as i64);
             }
         }
     }

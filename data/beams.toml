@@ -1,0 +1,48 @@
+# تكوين الكمرات - Beam Configuration File
+# Beam sections with reinforcement details
+# السمك بالملليمتر - Dimensions in millimeters (mm)
+# قطر التسليح بالملليمتر - Bar diameter in millimeters (mm)
+# المسافات بالملليمتر - Spacing in millimeters (mm)
+
+# ===== تكوين الكمرات - BEAM CONFIGURATIONS =====
+
+[[beams]]
+# اسم الكمرة - Beam name/description
+name = "Beam 300×500"
+# رمز الكمرة - Beam section code
+code = "B300-500"
+# الوصف - Description
+description = "300mm wide × 500mm high beam section"
+
+# ابعاد القسم - Section dimensions (in mm)
+width_mm = 300.0                    # عرض الكمرة - Width
+height_mm = 500.0                   # ارتفاع الكمرة - Height
+
+# التسليح الرئيسي - Main reinforcement (bottom bars)
+[beams.main_reinforcement]
+# قطر التسليح - Bar diameter in mm
+bar_diameter_mm = 16.0
+# عدد القضبان - Number of bars
+number_of_bars = 3
+
+# تسليح الاساور - Stirrup reinforcement
+[beams.stirrup_reinforcement]
+# قطر القضيب - Stirrup bar diameter in mm (typical: 8 or 10)
+bar_diameter_mm = 10.0
+# المسافة - Spacing along beam length in mm
+spacing_mm = 150.0
+
+# [[beams]]
+# name = "Beam 350×600"
+# code = "B350-600"
+# description = "350mm wide × 600mm high beam section"
+# width_mm = 350.0
+# height_mm = 600.0
+#
+# [beams.main_reinforcement]
+# bar_diameter_mm = 20.0
+# number_of_bars = 4
+#
+# [beams.stirrup_reinforcement]
+# bar_diameter_mm = 10.0
+# spacing_mm = 150.0

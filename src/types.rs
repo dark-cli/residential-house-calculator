@@ -366,6 +366,39 @@ pub struct SlabsConfig {
     pub slabs: Vec<SlabConfig>,
 }
 
+// التسليح الرئيسي - Main reinforcement for beams
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MainReinforcement {
+    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
+    pub number_of_bars: f64,               // عدد القضبان - Number of bars
+}
+
+// تسليح الاساور - Stirrup reinforcement for beams
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StirrupReinforcement {
+    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
+    pub spacing_mm: f64,                   // المسافة - Spacing along beam in mm
+}
+
+// الكمرة - Beam configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BeamConfig {
+    pub name: String,                      // اسم الكمرة - Beam name (in Arabic)
+    pub code: String,                      // رمز الكمرة - Beam code (e.g., B300-500)
+    #[serde(default)]
+    pub description: String,               // الوصف - Description
+    pub width_mm: f64,                     // العرض - Width in mm
+    pub height_mm: f64,                    // الارتفاع - Height in mm
+    pub main_reinforcement: MainReinforcement,  // التسليح الرئيسي - Main bars
+    pub stirrup_reinforcement: StirrupReinforcement, // الاساور - Stirrups
+}
+
+// Beams configuration file structure
+#[derive(Debug, Serialize, Deserialize)]
+pub struct BeamsConfig {
+    pub beams: Vec<BeamConfig>,
+}
+
 impl ConcreteChairsConfig {
     /// Get chair spacing, defaults to 1.2m if not specified
     pub fn get_spacing_x_m(&self) -> f64 {
