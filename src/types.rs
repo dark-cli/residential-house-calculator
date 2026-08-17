@@ -486,7 +486,13 @@ pub struct BeamConfig {
     pub bottom_bar_diameter_mm: Option<f64>, // قطر القضبان السفلية - Bottom bar diameter in mm
     #[serde(default)]
     pub foundation_length_m: Option<f64>,  // طول الأساس - Foundation length in meters (defaults to wall_length_m)
+
+    // Concrete mix (optional)
+    #[serde(default = "default_beam_concrete_mix_type")]
+    pub concrete_mix_type: String,         // نوع الخلطة - Concrete mix type/code (default: C30)
 }
+
+fn default_beam_concrete_mix_type() -> String { "C30".to_string() }
 
 // Beams configuration file structure
 #[derive(Debug, Serialize, Deserialize)]

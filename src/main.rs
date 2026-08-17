@@ -246,18 +246,40 @@ fn main() {
             (total, breakdown)
         };
 
+        // Steel cost
         let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
             total_steel_tonnes * steel_labor.cost_iqd_per_tonne
         } else {
             0.0
         };
 
+        // Concrete cost
+        let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
+                                  (beam_template.height_mm as f64 / 1000.0) *
+                                  beam_length;
+        let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+            .find(|m| m.code == beam_template.concrete_mix_type)
+            .expect(&format!("Concrete mix '{}' not found", beam_template.concrete_mix_type));
+        let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
+
+        // Formwork cost
+        let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
+                                       (beam_template.height_mm as f64 / 1000.0))) *
+                               beam_length;
+        let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
+            formwork_area_m2 * formwork_labor.cost_iqd_per_m2
+        } else {
+            0.0
+        };
+
+        let total_cost = concrete_cost + steel_cost + formwork_cost;
+
         calculated_elements.push(CalculatedElement {
             tag: beam_element.tag.clone(),
             element_type: format!("Beam ({}) [{}]", beam_type, format!("{:.2}t steel", total_steel_tonnes)),
             quantity: beam_length,
             unit: "m".to_string(),
-            total_cost_iqd: steel_cost,
+            total_cost_iqd: total_cost,
         });
     }
 
@@ -469,14 +491,35 @@ fn main() {
 
             let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
             let total = total_per_m * beam_length;
-            let labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
-            let cost = total * labor_rate;
+            let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+            let steel_cost = total * steel_labor_rate;
+
+            // Concrete cost
+            let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0) *
+                                      (beam_template.height_mm as f64 / 1000.0) *
+                                      beam_length;
+            let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                .find(|m| m.code == beam_template.concrete_mix_type)
+                .unwrap();
+            let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
+
+            // Formwork cost
+            let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
+                                           (beam_template.height_mm as f64 / 1000.0))) *
+                                   beam_length;
+            let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
+            let formwork_cost = formwork_area_m2 * formwork_labor_rate;
+
+            let total_cost = concrete_cost + steel_cost + formwork_cost;
 
             println!("  TOTAL STEEL WEIGHT");
             println!("     Per meter: {:.6} + {:.6} + {:.6} = {:.6} tonnes/m", main_weight_per_m, stirrup_weight_per_m, shrinkage_weight_per_m, total_per_m);
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", total_per_m, beam_length, total);
-            println!("  COST CALCULATION");
-            println!("     {:.4} tonnes × {:.0} IQD/tonne = {}", total, labor_rate, format_number_with_spaces(cost));
+            println!("  COST BREAKDOWN");
+            println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {}", concrete_volume_m3, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
+            println!("     Steel:    {:.4}t × {:.0} IQD/t = {}", total, steel_labor_rate, format_number_with_spaces(steel_cost));
+            println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
+            println!("     TOTAL: {}", format_number_with_spaces(total_cost));
         }
     }
 

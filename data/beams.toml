@@ -20,6 +20,8 @@ total_depth_mm = 900.0
 wall_thickness_cm = 25.0
 # طول الجدار - Wall length in meters
 wall_length_m = 104.0
+# نوع الخرسانة - Concrete mix type
+concrete_mix_type = "C30"
 
 [beams.main_reinforcement]
 bar_diameter_mm = 12.0
@@ -45,6 +47,8 @@ height_mm = 40.0
 beam_use = "strip_foundation"
 # طول الأساس - Foundation length (optional, defaults to ground floor wall length from house.toml)
 # foundation_length_m = 104.0
+# نوع الخرسانة - Concrete mix type
+concrete_mix_type = "C30"
 
 # التسليح الرئيسي العلوي - Top main reinforcement
 # Note: Strip foundations have separate top and bottom bars
@@ -73,6 +77,8 @@ height_mm = 40.0
 beam_use = "strip_foundation"
 # طول الأساس - Foundation length (optional, defaults to ground floor wall length from house.toml)
 # foundation_length_m = 104.0
+# نوع الخرسانة - Concrete mix type
+concrete_mix_type = "C30"
 
 # التسليح الرئيسي العلوي - Top main reinforcement
 top_bars_count = 4.0
