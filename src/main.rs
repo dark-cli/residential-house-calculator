@@ -9,7 +9,6 @@ mod markdown_formatter;
 use app_config::AppConfig;
 use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config};
 use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
-use prettytable::{Table, row, format};
 use std::path::Path;
 
 #[derive(Debug, Clone)]
@@ -618,6 +617,7 @@ fn main() {
             println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+            println!("\n---\n");
         } else if beam_type == "strip_foundation" {
             let top_count = beam_template.top_bars_count.unwrap_or(0.0);
             let top_dia = beam_template.top_bar_diameter_mm.unwrap_or(0.0);
@@ -684,6 +684,7 @@ fn main() {
             println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+            println!("\n---\n");
             }
             }
             ProjectElement::Slab(slab_element) => {
@@ -733,6 +734,7 @@ fn main() {
         println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", steel_weight, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
         println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {}", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+        println!("\n---\n");
             }
             ProjectElement::Stairs(stairs_element) => {
         let stairs_template = stairs_config.stairs.iter()
@@ -794,6 +796,7 @@ fn main() {
         println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {}", total_steel, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
         println!("     Formwork: Fixed cost = {}", format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {}", format_number_with_spaces(total_cost));
+        println!("\n---\n");
             }
             ProjectElement::Wall(wall_element) => {
         let wall_brick = bricks_config.bricks.iter()
@@ -868,44 +871,29 @@ fn main() {
             println!("     Extras (concrete cube + plaster + water isolation): {}", format_number_with_spaces(foundation_extras_cost));
         }
         println!("     SUBTOTAL: {}", format_number_with_spaces(total_cost));
+        println!("\n---\n");
                 }
         }
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
-    println!("\n{:=^100}", " PROJECT SUMMARY ");
-    println!();
+    println!("# PROJECT SUMMARY\n");
 
-    let mut table = Table::new();
-    let fmt = format::FormatBuilder::new()
-        .column_separator('│')
-        .borders('│')
-        .separators(&[format::LinePosition::Top],
-                    format::LineSeparator::new('─', '┐', '┌', '┘'))
-        .separators(&[format::LinePosition::Bottom],
-                    format::LineSeparator::new('─', '┘', '└', '┘'))
-        .separators(&[format::LinePosition::Intern],
-                    format::LineSeparator::new('─', '┤', '├', '┤'))
-        .padding(1, 1)
-        .build();
-    table.set_format(fmt);
-
-    table.add_row(row!["Element", "Type", "Quantity", "Unit", "Total Cost (IQD)"]);
+    println!("| Element | Type | Quantity | Unit | Total Cost (IQD) |");
+    println!("|---------|------|----------|------|-----------------|");
 
     let mut grand_total = 0.0;
     for element in &calculated_elements {
-        table.add_row(row![
+        println!("| {} | {} | {:.2} | {} | {} |",
             element.tag,
             element.element_type,
-            format!("{:.2}", element.quantity),
+            element.quantity,
             element.unit,
             format_number_with_spaces(element.total_cost_iqd)
-        ]);
+        );
         grand_total += element.total_cost_iqd;
     }
 
-    table.add_row(row!["", "GRAND TOTAL", "", "", format_number_with_spaces(grand_total)]);
-
-    table.printstd();
+    println!("|  | **GRAND TOTAL** |  |  | **{}** |", format_number_with_spaces(grand_total));
     println!();
 }

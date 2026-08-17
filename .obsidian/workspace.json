@@ -1,0 +1,201 @@
+{
+  "main": {
+    "id": "e58c2937cc83770f",
+    "type": "split",
+    "children": [
+      {
+        "id": "e1f904ccf61ec52d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "4b4771d06a3b460e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "out.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "out"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "a805d6a8bfdf2154",
+    "type": "split",
+    "children": [
+      {
+        "id": "90515f192dfa461b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "dcf5a4f358822e3a",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "644eb51acee2fff8",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "45d113451423b14e",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "right": {
+    "id": "2b16b68b2039b893",
+    "type": "split",
+    "children": [
+      {
+        "id": "ee54a24acc74a6a4",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5326115ec920fcdf",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "out.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for out"
+            }
+          },
+          {
+            "id": "82ac9853482bb53e",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "out.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from out"
+            }
+          },
+          {
+            "id": "9499011e94a38d3c",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "be4e90e7eaa0b2d2",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "e6d59969b731d148",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "out.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of out"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "4b4771d06a3b460e",
+  "lastOpenFiles": [
+    "target/debug/deps/house_calculator-e73d9bff18bb844d",
+    "target/debug/deps/house_calculator-e73d9bff18bb844d.tmp04ce7eb",
+    "target/debug/deps/rustcDupNhy/symbols.o",
+    "target/debug/deps/rustcDupNhy/raw-dylibs",
+    "target/debug/deps/rustcDupNhy",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfq922j9s-0aac4pl-adksxu2sz8u6eyvv2h98ymf3b/work-products.bin",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfq922j9s-0aac4pl-adksxu2sz8u6eyvv2h98ymf3b/query-cache.bin",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfq922j9s-0aac4pl-adksxu2sz8u6eyvv2h98ymf3b/esjs8d34107d07ix3tug7yo8q.o",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfq922j9s-0aac4pl-adksxu2sz8u6eyvv2h98ymf3b/enzocqjagkyp9mpwnjon6sh1k.o",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfq922j9s-0aac4pl-adksxu2sz8u6eyvv2h98ymf3b/e7kz5wgaoh02zj02hkcw9nhy7.o",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfq922j9s-0aac4pl-adksxu2sz8u6eyvv2h98ymf3b/e5eos07us5wf4mgcny4b7xdjr.o"
+  ]
+}
