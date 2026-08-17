@@ -105,7 +105,7 @@ tag = "ground_floor"
 wall_type = "floor_walls"
 brick_type = "grade_a"
 floor_index = 0  # Uses ground_floor area formula: perimeter = 6*sqrt(area/2) if not set
-masonry_height_m = 3.0
+masonry_height_m = 2.7
 order = 3
 
 [[house.elements.walls]]
@@ -113,7 +113,7 @@ tag = "first_floor"
 wall_type = "floor_walls"
 brick_type = "grade_b"
 floor_index = 1  # Uses first_floor area formula
-masonry_height_m = 3.0
+masonry_height_m = 2.7
 order = 7
 
 # جدار الحديقة - Garden wall (optional, at ground level)
