@@ -143,7 +143,7 @@ fn main() {
             .find(|b| b.code == beam_element.template_ref)
             .expect(&format!("Beam template '{}' not found", beam_element.template_ref));
 
-        // Determine length
+        // Determine length - REQUIRED (error if missing)
         let beam_length = if let Some(length) = beam_element.length_m {
             length
         } else if let Some(floor_idx) = beam_element.floor_index {
@@ -155,44 +155,79 @@ fn main() {
                     house_config.house.floors
                         .get(floor_idx)
                         .map(|f| calculate_perimeter_from_area(f.area_m2))
-                        .unwrap_or(100.0)
+                        .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx))
                 })
         } else {
-            100.0 // Fallback
+            panic!("Beam '{}' ({}) must have either length_m or floor_index specified", beam_element.tag, beam_template.code);
         };
 
-        // Calculate costs
-        let (top_weight, bottom_weight, foundation_weight) =
-            if let (Some(top_count), Some(top_dia), Some(bottom_count), Some(bottom_dia)) =
-                (beam_template.top_bars_count, beam_template.top_bar_diameter_mm,
-                 beam_template.bottom_bars_count, beam_template.bottom_bar_diameter_mm) {
-                BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia)
-            } else {
-                (0.0, 0.0, 0.0)
-            };
+        // Calculate based on beam type
+        let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
+        let (total_steel_tonnes, cost_breakdown) = if beam_type == "wall" {
+            // WALL BEAM CALCULATION
+            // Formula: (Main bars weight + Stirrups weight + Shrinkage weight) × Length
 
-        let total_foundation_steel = foundation_weight * beam_length;
+            let main_weight_per_m = BeamCalculations::main_reinforcement_weight_tonnes(
+                beam_template.main_reinforcement.bar_diameter_mm,
+                beam_template.main_reinforcement.number_of_bars
+            );
 
-        let shrinkage_weight = beam_template.shrinkage_reinforcement
-            .as_ref()
-            .map(|s| BeamCalculations::shrinkage_reinforcement_weight_tonnes(s.bar_diameter_mm, s.number_of_bars) * beam_length)
-            .unwrap_or(0.0);
+            let stirrup_weight_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
+                * BeamCalculations::single_stirrup_weight_tonnes(
+                    beam_template.stirrup_reinforcement.bar_diameter_mm,
+                    BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
+                );
 
-        let total_steel = total_foundation_steel + shrinkage_weight;
+            let shrinkage_weight_per_m = beam_template.shrinkage_reinforcement
+                .as_ref()
+                .map(|s| BeamCalculations::shrinkage_reinforcement_weight_tonnes(s.bar_diameter_mm, s.number_of_bars))
+                .unwrap_or(0.0);
+
+            let total_per_m = main_weight_per_m + stirrup_weight_per_m + shrinkage_weight_per_m;
+            let total = total_per_m * beam_length;
+
+            let breakdown = format!(
+                "Main: {:.4}t/m × {}m = {:.4}t | Stirrups: {:.4}t/m | Shrinkage: {:.4}t/m | Total: {:.4}t",
+                main_weight_per_m, beam_length, main_weight_per_m * beam_length, stirrup_weight_per_m, shrinkage_weight_per_m, total
+            );
+
+            (total, breakdown)
+        } else {
+            // STRIP FOUNDATION CALCULATION
+            // Formula: (Top bars weight + Bottom bars weight + Stirrups weight) × Length
+
+            let top_count = beam_template.top_bars_count
+                .expect(&format!("Beam '{}': top_bars_count required for strip foundation", beam_element.tag));
+            let top_dia = beam_template.top_bar_diameter_mm
+                .expect(&format!("Beam '{}': top_bar_diameter_mm required for strip foundation", beam_element.tag));
+            let bottom_count = beam_template.bottom_bars_count
+                .expect(&format!("Beam '{}': bottom_bars_count required for strip foundation", beam_element.tag));
+            let bottom_dia = beam_template.bottom_bar_diameter_mm
+                .expect(&format!("Beam '{}': bottom_bar_diameter_mm required for strip foundation", beam_element.tag));
+
+            let (_top_w, _bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
+            let total = total_per_m * beam_length;
+
+            let breakdown = format!(
+                "Top: {}×{}mm, Bottom: {}×{}mm | Per meter: {:.4}t | Total ({}m): {:.4}t",
+                top_count as i32, top_dia as i32, bottom_count as i32, bottom_dia as i32, total_per_m, beam_length, total
+            );
+
+            (total, breakdown)
+        };
+
         let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-            total_steel * steel_labor.cost_iqd_per_tonne
+            total_steel_tonnes * steel_labor.cost_iqd_per_tonne
         } else {
             0.0
         };
 
-        let total_cost = steel_cost; // Simplified - add formwork if needed
-
         calculated_elements.push(CalculatedElement {
             tag: beam_element.tag.clone(),
-            element_type: "Beam".to_string(),
+            element_type: format!("Beam ({}) [{}]", beam_type, format!("{:.2}t steel", total_steel_tonnes)),
             quantity: beam_length,
             unit: "m".to_string(),
-            total_cost_iqd: total_cost,
+            total_cost_iqd: steel_cost,
         });
     }
 
