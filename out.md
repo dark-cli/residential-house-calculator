@@ -123,6 +123,7 @@ Loading configuration files...
 
   Materials: Concrete (C30)
   Area: 160.00m², Thickness: 20cm
+  Reinforcement: 12mm bars @ 15cm spacing (2 layers)
   Steel Reinforcement Weight: 3.7926 tonnes
 
 ### COST BREAKDOWN
@@ -219,6 +220,7 @@ Loading configuration files...
 
   Materials: Concrete (C30)
   Area: 160.00m², Thickness: 20cm
+  Reinforcement: 12mm bars @ 15cm spacing (2 layers)
   Steel Reinforcement Weight: 3.7926 tonnes
 
 ### COST BREAKDOWN

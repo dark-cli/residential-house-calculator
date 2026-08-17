@@ -727,6 +727,15 @@ fn main() {
         println!("\n# {} - Slab\n", slab_element.tag);
         println!("  Materials: Concrete ({})", slab_template.concrete_mix_type);
         println!("  Area: {:.2}m², Thickness: {}cm", slab_area, slab_template.thickness_cm as i32);
+        if let Some(bar_diameter) = slab_template.bar_diameter_mm {
+            if let Some(spacing) = slab_template.spacing_cm {
+                let layers = slab_template.number_of_layers.unwrap_or(2);
+                println!("  Reinforcement: {}mm bars @ {}cm spacing ({} layers)",
+                    bar_diameter as i32,
+                    spacing as i32,
+                    layers);
+            }
+        }
         println!("  Steel Reinforcement Weight: {:.4} tonnes\n", steel_weight);
 
         println!("### COST BREAKDOWN\n");
