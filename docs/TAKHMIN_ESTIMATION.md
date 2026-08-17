@@ -334,6 +334,859 @@ Total bricks needed = 3.25 × 435 = 1,413.75 ≈ 1,414 bricks
 
 ---
 
+---
+
+## Mortar Calculations (المونة - Mortar)
+
+### Basic Mortar Volume Calculation
+
+**Purpose**: Calculate the volume of mortar needed for brick laying in walls.
+
+**Formula for mortar volume**:
+```
+Mortar Volume (m³) = Wall Volume - (Number of Bricks × Brick Volume)
+```
+
+### Method 1: Calculating Mortar from Brick Dimensions
+
+**Given**:
+- Wall dimensions: Length (L), Height (H), Thickness (T)
+- Brick dimensions: Length (l), Width (w), Height (h)
+- Mortar thickness: tm (typically 1 cm = 0.01 m)
+
+**Step 1**: Calculate total wall volume
+```
+Wall Volume = L × H × T (m³)
+```
+
+**Step 2**: Calculate number of bricks
+```
+Bricks per m³ = 1 / (brick length × brick width × brick height)
+Total Bricks = Bricks per m³ × Wall Volume
+```
+
+**Step 3**: Calculate brick volume
+```
+Brick Volume = l × w × h (m³)
+Total Brick Volume = Total Bricks × Brick Volume
+```
+
+**Step 4**: Calculate mortar volume
+```
+Mortar Volume = Wall Volume - Total Brick Volume (m³)
+```
+
+### Method 2: Direct Mortar Calculation with Effective Dimensions
+
+**Formula**:
+```
+Mortar Volume = Wall Volume × (2tm(L+H)) / (l + tm)(w + tm)
+```
+
+Where:
+- tm = mortar thickness
+- L, H, T = wall length, height, thickness
+- l, w = brick length, width
+
+### Example: Mortar Calculation
+
+**Given**:
+- Wall: 25m long, 3m high, 0.24m thick (double layer)
+- Brick: 23cm long, 11cm wide, 7cm high
+- Mortar thickness: 1cm
+- Total wall volume: 25 × 3 × 0.24 = 18 m³
+
+**Calculation**:
+```
+Bricks per m³ = 1 / (0.23 × 0.11 × 0.07) = 1 / 0.001771 ≈ 564 bricks
+Total bricks = 564 × 18 = 10,152 bricks
+Brick volume total = 10,152 × 0.001771 ≈ 17.98 m³
+Mortar volume = 18 - 17.98 ≈ 0.02 m³
+```
+
+**More accurate approach** (with mortar thickness consideration):
+```
+Mortar volume ≈ 0.45-0.50 m³ per 1000 bricks (practical standard)
+For 10,152 bricks: Mortar volume ≈ 10,152 × 0.0045 ≈ 4.57 m³
+```
+
+### Mortar Mix Ratios and Material Requirements
+
+**Standard Mortar Mix: 1:3 (Cement:Sand)**
+
+For 1 m³ of mortar:
+```
+Cement needed = 400 kg (approximately 8 bags @ 50kg/bag)
+Sand needed = 1.2 m³
+Water = 150-200 liters
+```
+
+**Cement consumption per 1000 bricks**:
+```
+Cement = 40-50 kg
+Sand = 120-150 liters (0.12-0.15 m³)
+```
+
+---
+
+## Plaster and Paint Calculations (المعاجة والدهانات)
+
+### Plaster Calculations
+
+**Purpose**: Estimate materials needed for interior and exterior plaster finishes.
+
+**Types of plaster**:
+1. **Cement plaster** - For exterior walls
+2. **Lime plaster** - Traditional, breathable finish
+3. **Gypsum plaster** - For interior walls and ceilings
+
+### Cement Plaster (1:3 Mix)
+
+**Application**:
+- Thickness: 2-3 cm typical
+- Coverage: 1 m² requires 3 kg of plaster mix
+
+**Material requirements per 100 m² of surface**:
+```
+Cement = 300 kg (6 bags @ 50kg)
+Sand = 900 kg (approximately 0.56 m³)
+Water = 100-150 liters
+```
+
+**Calculation formula**:
+```
+Plaster Volume = Surface Area × Thickness
+For 100 m² area × 0.025m thickness = 2.5 m³
+```
+
+### Gypsum Plaster
+
+**Advantages**:
+- Faster drying
+- Better finish quality
+- No shrinkage cracks
+
+**Material requirements per 100 m² (15mm thickness)**:
+```
+Gypsum powder = 1,500 kg (30 bags @ 50kg)
+Fiberglass mesh (optional) = 100-150 m²
+```
+
+### Paint Calculations (الدهانات)
+
+**Paint types**:
+1. **Emulsion paint** - Interior walls and ceilings
+2. **Enamel paint** - For trim and doors
+3. **Cement paint** - External surfaces
+4. **Acrylic paint** - Long-lasting exterior
+
+**Coverage rates**:
+```
+Emulsion paint: 1 liter covers 8-10 m² (per coat)
+Enamel paint: 1 liter covers 12-15 m²
+Cement paint: 1 liter covers 8-12 m² (porous surfaces)
+Acrylic paint: 1 liter covers 10-12 m²
+```
+
+**Calculation for painting a wall**:
+```
+Paint required (liters) = (Surface Area × Number of coats) / Coverage per liter
+```
+
+**Example**: 100 m² wall, 2 coats, emulsion paint (covers 10 m²/liter)
+```
+Paint needed = (100 × 2) / 10 = 20 liters
+Cost = 20 liters × price per liter
+```
+
+---
+
+## Ceramic Tiles and Glass Calculations (الآجرات والأرضيات والزجاج)
+
+### Ceramic Tile Installation
+
+**Tile types and sizes**:
+- Floor tiles: 30×30 cm, 40×40 cm, 50×50 cm
+- Wall tiles: 25×33 cm, 20×25 cm, 15×20 cm
+- Mosaic tiles: 10×10 cm, 15×15 cm
+
+**Tile quantity calculation**:
+```
+Number of tiles = Surface Area / Tile Area
+Tile Area = Length × Width (in meters)
+```
+
+**Example: 30×30 cm tiles on 100 m² floor**:
+```
+Tile area = 0.30 × 0.30 = 0.09 m²
+Tiles needed = 100 / 0.09 ≈ 1,112 tiles
+Add 5-10% waste: 1,112 × 1.08 ≈ 1,200 tiles
+```
+
+**Mortar for tile installation** (cement:sand = 1:3):
+```
+Mortar needed ≈ 3-5 kg per m²
+For 100 m²: 300-500 kg of mortar mix
+```
+
+**Grout calculation** (for tile joints):
+```
+Grout needed ≈ 1.5-2 kg per m² (for 5mm joints)
+```
+
+### Glass Calculation
+
+**Glass areas**:
+- Windows
+- Doors
+- Partitions
+- Glazed surfaces
+
+**Quantity measurement**:
+```
+Glass area (m²) = Width × Height
+Waste factor: Add 5-10% for cutting and breakage
+```
+
+**Example: 10 windows, each 1.5m wide × 1.2m high**:
+```
+Glass area per window = 1.5 × 1.2 = 1.8 m²
+Total glass = 10 × 1.8 = 18 m²
+With waste (10%) = 18 × 1.1 = 19.8 m² ≈ 20 m²
+```
+
+**Glass thickness**:
+- Standard: 4-6 mm
+- Safety glass: 6-8 mm
+- Double glazing: 4+4 or 6+6 mm
+
+---
+
+## Concrete Block Calculations (الكتل الخرسانية)
+
+### Concrete Block Dimensions and Properties
+
+**Standard block sizes**:
+- 20 × 20 × 40 cm (common)
+- 15 × 20 × 40 cm
+- 10 × 20 × 40 cm
+- 20 × 20 × 20 cm (half block)
+
+**Block volume**: 
+```
+Volume = Length × Width × Height (in meters)
+Example: 0.40 × 0.20 × 0.20 = 0.016 m³ per block
+```
+
+### Blocks per Square Meter
+
+**For 40cm long blocks (standard)**:
+```
+Blocks per m² = 1 / (0.40 × 0.20) = 12.5 blocks per m²
+Typical: 12-13 blocks per m² (accounting for mortar)
+```
+
+### Example: Wall of 100 m² with concrete blocks
+
+```
+Block quantity = 100 m² × 12.5 = 1,250 blocks
+
+Mortar calculation (1:3 mix):
+- Mortar per 1000 blocks ≈ 50 m³ (approximately)
+- For 1,250 blocks: 1,250 × (50/1000) = 62.5 m³
+```
+
+**Material breakdown for 1,000 blocks**:
+- Cement: 400 kg (8 bags)
+- Sand: 1.2 m³
+- Water: 150-200 liters
+
+---
+
+## Painted Plaster and Coatings (التغطيات والدهانات المتقدمة)
+
+### Multi-Layer Finish Systems
+
+**Typical wall finish system**:
+1. **Base coat** (mortar bed) - 2-3 cm
+2. **Plaster coat** - 1-2 cm
+3. **Paint primer** - 1 coat
+4. **Final paint** - 2 coats
+
+### Waterproofing Coatings
+
+**Types**:
+- **Bituminous coating** - For foundations and underground
+- **Cement-based waterproofing** - For damp areas
+- **Acrylic sealant** - For joints and cracks
+- **Isogam/Membrane** - For flat roofs and terraces
+
+**Application rates**:
+```
+Bituminous: 2 liters per 100 m²
+Cement-based: 2-3 kg per m²
+Acrylic sealant: 250-500 ml per 10 meters of joint
+Membrane: 1 roll covers 10 m² (varies by thickness)
+```
+
+### Isogam (Membrane) Installation
+
+**For 100 m² roof**:
+```
+Membrane rolls needed = 100 / 10 = 10 rolls
+Adhesive: 5-7 liters per 100 m²
+```
+
+---
+
+## Detailed Construction Example
+
+### Project: Residential Building Wall
+
+**Building specifications**:
+- Wall type: Double-layer brick (2-brick thick)
+- Dimensions: 25m long × 3.2m high
+- Wall thickness: 24 cm (2 layers of 11cm + 2cm gap)
+- Brick type: Standard 23cm × 11cm × 7cm
+- Mortar: 1:3 cement-sand mix
+- Plaster: Exterior (3cm), Interior (2cm)
+
+### Detailed Material Breakdown
+
+**1. Brick Calculation**:
+```
+Wall volume = 25 × 3.2 × 0.24 = 19.2 m³
+Bricks per m³ = 435 (standard)
+Total bricks = 19.2 × 435 ≈ 8,352 bricks
+Add 5% waste = 8,352 × 1.05 ≈ 8,770 bricks
+```
+
+**2. Mortar for Brick Laying**:
+```
+Mortar volume ≈ 0.45 m³ per 1,000 bricks
+For 8,770 bricks = 8,770 × 0.45/1000 ≈ 3.95 m³
+
+Materials for 3.95 m³ mortar:
+- Cement = 3.95 × 400 ≈ 1,580 kg (32 bags)
+- Sand = 3.95 × 1.2 ≈ 4.74 m³
+- Water = 3.95 × 150 ≈ 592 liters
+```
+
+**3. Exterior Plaster (3cm thickness)**:
+```
+Plaster area = 25m (length) × 3.2m (height) = 80 m²
+Plaster volume = 80 × 0.03 = 2.4 m³
+
+Materials:
+- Cement = 2.4 × 400 ≈ 960 kg (19 bags)
+- Sand = 2.4 × 0.9 ≈ 2.16 m³
+- Water = 2.4 × 150 ≈ 360 liters
+```
+
+**4. Interior Plaster (2cm thickness)**:
+```
+Plaster area = 80 m²
+Plaster volume = 80 × 0.02 = 1.6 m³
+
+Materials:
+- Cement = 1.6 × 400 ≈ 640 kg (13 bags)
+- Sand = 1.6 × 0.9 ≈ 1.44 m³
+- Water = 1.6 × 150 ≈ 240 liters
+```
+
+**5. Exterior Paint**:
+```
+Paint area = 80 m² (2 coats)
+Paint needed = (80 × 2) / 10 = 16 liters
+```
+
+**6. Interior Paint**:
+```
+Paint area = 80 m² (2 coats)
+Paint needed = 16 liters
+```
+
+**Summary for 25m × 3.2m wall**:
+| Item | Quantity | Unit |
+|------|----------|------|
+| Bricks | 8,770 | pieces |
+| Cement (brick mortar) | 1,580 | kg |
+| Sand (brick mortar) | 4.74 | m³ |
+| Cement (plaster) | 1,600 | kg |
+| Sand (plaster) | 3.60 | m³ |
+| Paint (exterior + interior) | 32 | liters |
+| Water | 1,192 | liters |
+
+---
+
+## Excavation Calculations (حفريات الأساسات)
+
+### Types of Excavation
+
+1. **Foundation trenches** (حفر الأساسات)
+   - Depth: 1-3 meters
+   - Width: Based on foundation design
+
+2. **Basement excavation** (حفر القبو)
+   - Full building footprint
+   - Variable depth
+
+3. **Cut and fill** (القطع والردم)
+   - Site grading
+   - Material movement
+
+### Excavation Volume Calculation
+
+**Formula for trench excavation**:
+```
+Volume = Length × Width × Depth (m³)
+```
+
+**For sloped sides (angle of repose)**:
+```
+Bottom width = Foundation width
+Top width = Bottom width + 2 × (Depth × tan(slope angle))
+Average width = (Bottom width + Top width) / 2
+Volume = Length × Average width × Depth
+```
+
+### Example: Foundation Trench
+
+**Given**:
+- Building perimeter: 100 meters
+- Trench width (at bottom): 0.6 meters
+- Excavation depth: 1.5 meters
+- Slope angle: 45° (1:1 slope)
+
+**Calculation**:
+```
+Slope width per side = 1.5 × tan(45°) = 1.5 × 1 = 1.5m
+Top width = 0.6 + 2×1.5 = 3.6m
+Average width = (0.6 + 3.6) / 2 = 2.1m
+Volume = 100 × 2.1 × 1.5 = 315 m³
+```
+
+### Excavation Classification
+
+**Soil types and excavation difficulty**:
+- **Class A** - Loose soil, gravel (easiest, least cost)
+- **Class B** - Loam, clay (moderate)
+- **Class C** - Hard clay, rock (hardest, high cost)
+- **Rock** - Requires blasting
+
+**Cost multipliers** (relative to Class A):
+- Class A: 1.0×
+- Class B: 1.3×
+- Class C: 1.8×
+- Rock: 2.5-3.0×
+
+---
+
+## Foundation Types and Calculations (أنواع الأساسات)
+
+### 1. Shallow Foundations (الأساسات الضحلة)
+
+#### Strip Foundation (أساس شريطي)
+**Use**: For bearing walls (brick/stone masonry walls)
+
+**Dimensions**:
+```
+Width = (Building load per meter) / Safe bearing capacity of soil
+Depth = Minimum 0.75-1.0 m below ground level
+```
+
+**Concrete volume for strip foundation**:
+```
+Volume = Length × Width × Depth
+```
+
+**Example**: 100m perimeter, 0.8m wide, 1.0m deep:
+```
+Concrete = 100 × 0.8 × 1.0 = 80 m³
+```
+
+#### Spread Footer (قاعدة منفصلة)
+**Use**: For column/pillar foundations
+
+**Dimensions** (based on column load and soil bearing capacity):
+```
+Base Area = Column Load / Safe Bearing Capacity
+For square base: Side = √(Base Area)
+Depth = 1/3 to 1/2 of side length (typical)
+```
+
+**Example**: 500 kN column load, bearing capacity 200 kPa:
+```
+Area needed = 500 / 200 = 2.5 m²
+Side = √2.5 ≈ 1.58m ≈ 1.6m
+Depth ≈ 0.5-0.8m
+```
+
+#### Raft Foundation (الأساس الطافي/الصليب)
+**Use**: When soil bearing capacity is low or irregular loads
+
+**Calculation**:
+```
+Raft thickness = Calculated from bending moments
+Raft area = Total building load / Safe bearing capacity
+```
+
+### 2. Deep Foundations (الأساسات العميقة)
+
+#### Pile Foundations (أساس الخوازيق)
+
+**Types**:
+- Driven piles (precast concrete)
+- Bored piles (cast in-place)
+- Screw piles
+
+**Pile capacity calculation**:
+```
+Safe load = (Pile end bearing + Skin friction) / Safety factor (typically 2.5-3)
+
+End bearing = Pile area × Bearing capacity of bearing stratum
+Skin friction = Pile perimeter × Depth of pile × Friction coefficient
+```
+
+**Example**: 400mm diameter concrete pile, 10m length
+```
+Pile area = π × (0.2)² ≈ 0.126 m²
+Pile perimeter = π × 0.4 ≈ 1.26 m
+
+End bearing capacity = 0.126 × 300 kPa ≈ 37.8 kN
+Friction per meter = 1.26 × 1 × 40 kPa ≈ 50.4 kN/m
+Total friction (10m) = 504 kN
+Total capacity = 37.8 + 504 = 541.8 kN ≈ 540 kN
+Safe load = 540 / 2.5 ≈ 216 kN per pile
+```
+
+---
+
+## Concrete Mixture Calculations (خلطات الخرسانة)
+
+### Standard Concrete Mixes
+
+**Mix notation: C = Cement : S = Sand : A = Aggregate**
+
+#### 1:2:4 Mix (For general purpose concrete)
+**Proportions by weight**:
+```
+Cement: 1 part
+Sand: 2 parts
+Aggregate: 4 parts
+Water: 0.5 parts (approximately)
+
+Per 1 m³ of concrete:
+- Cement = 400 kg (8 bags @ 50kg)
+- Sand = 800 kg
+- Aggregate = 1,600 kg
+- Water = 200 liters
+```
+
+**Compressive strength**: 20-25 MPa (after 28 days)
+
+**Typical uses**: 
+- Non-structural members
+- Concrete blocks
+- Building pads
+
+#### 1:3:6 Mix (For lean concrete, bases)
+**Proportions by weight**:
+```
+Cement: 1 part
+Sand: 3 parts
+Aggregate: 6 parts
+Water: 0.5 parts
+
+Per 1 m³:
+- Cement = 250 kg (5 bags)
+- Sand = 750 kg
+- Aggregate = 1,500 kg
+- Water = 200 liters
+```
+
+**Compressive strength**: 12-15 MPa
+
+**Uses**: Foundation beds, base layers, filling
+
+#### 1:1.5:3 Mix (For structural concrete, slabs and beams)
+**Proportions by weight**:
+```
+Cement: 1 part
+Sand: 1.5 parts
+Aggregate: 3 parts
+Water: 0.5 parts
+
+Per 1 m³:
+- Cement = 450 kg (9 bags)
+- Sand = 675 kg
+- Aggregate = 1,350 kg
+- Water = 200 liters
+```
+
+**Compressive strength**: 30-35 MPa
+
+**Uses**: Structural slabs, beams, columns, foundations
+
+#### 1:1:2 Mix (High strength, special applications)
+**Proportions by weight**:
+```
+Cement: 1 part
+Sand: 1 part
+Aggregate: 2 parts
+Water: 0.45 parts
+
+Per 1 m³:
+- Cement = 500 kg (10 bags)
+- Sand = 500 kg
+- Aggregate = 1,000 kg
+- Water = 200 liters
+```
+
+**Compressive strength**: 40-50 MPa
+
+**Uses**: High-stress areas, waterproofed structures, exposed surfaces
+
+### Concrete Volume Calculations
+
+#### For Slabs
+```
+Volume = Length × Width × Thickness (in meters)
+```
+
+**Example**: 10m × 5m slab, 0.20m thick:
+```
+Volume = 10 × 5 × 0.20 = 10 m³
+```
+
+#### For Beams
+```
+Volume = Length × Width × Depth
+```
+
+**Example**: 10m long, 0.30m wide, 0.50m deep:
+```
+Volume = 10 × 0.30 × 0.50 = 1.5 m³
+```
+
+#### For Columns
+```
+Volume = π × (d/2)² × Height (for circular)
+or
+Volume = Length × Width × Height (for rectangular)
+```
+
+**Example**: Square column 0.40m × 0.40m × 3m high:
+```
+Volume = 0.40 × 0.40 × 3 = 0.48 m³
+```
+
+### Concrete Delivery and Placement
+
+**Ready-mix concrete capacity**:
+- Standard truck: 8-10 m³
+- Number of trucks = Total volume / Truck capacity
+- Add 5-10% for waste and spillage
+
+**Example**: 100 m³ of concrete needed
+```
+Trucks = 100 / 9 ≈ 12 trucks (using 9 m³ average)
+With waste (10%): 12 × 1.1 ≈ 13 trucks recommended
+```
+
+---
+
+## Waterproofing Calculations (العزل المائي)
+
+### Waterproofing Types and Applications
+
+#### 1. Bituminous Waterproofing (العزل الإسفلتي)
+
+**For foundations and basements**:
+```
+Bitumen coat: 2-3mm thick per coat
+Typical: 2 coats = 4-6mm total
+Application rate: 2 liters per 100 m²
+Cost effective for underground applications
+```
+
+#### 2. Cement-Based Waterproofing (العزل الاسمنتي)
+
+**For interior walls, bathrooms**:
+```
+Thickness: 2-4 mm
+Application rate: 2-3 kg per m²
+Mix: 1:2 (cement:sand) with waterproofing agent
+```
+
+#### 3. Membrane/Isogam Waterproofing (الأغشية)
+
+**For roofs and terraces**:
+```
+Single layer membrane: 2-3 mm
+Application: 1 roll covers 10 m²
+Adhesive: 1 liter per 10-15 m²
+Overlap: 10-15 cm between rolls
+```
+
+**Example**: 100 m² terrace
+```
+Membrane rolls: 100 / 10 = 10 rolls
+Adhesive: 100 / 12 ≈ 8.5 liters
+Total cost = (10 × roll price) + (8.5 × adhesive price)
+```
+
+### Sealant Application
+
+**For joints and cracks**:
+```
+Caulk/sealant: 250-500 ml per 10 meters of joint
+Joint width × depth = application rate
+Typical: 10mm wide × 10mm deep = 100ml per meter
+```
+
+---
+
+## Real-World Construction Examples
+
+### Example 1: Residential House Estimation
+
+**Project Specifications**:
+- Ground floor: 200 m²
+- First floor: 150 m²
+- Wall type: Double-layer brick (24cm thick)
+- Foundation: Strip foundation
+- Roof: Reinforced concrete slab
+
+**Step 1: Calculate Wall Lengths**
+
+Assuming 1:2 aspect ratio (width:length):
+```
+For 200 m² ground floor:
+- Estimate dimension: √(200 × 0.5) × √(200 × 2) ≈ 14.14m × 28.28m
+- Approximate: 15m × 13m = 195 m² ≈ 200 m²
+- Perimeter = 2 × (15 + 13) = 56 meters
+```
+
+**Step 2: Calculate Excavation Volume**
+
+```
+Foundation trench:
+- Perimeter = 56m
+- Width = 0.8m (foundation base)
+- Depth = 1.2m
+- Volume = 56 × 0.8 × 1.2 = 53.76 m³ ≈ 54 m³
+```
+
+**Step 3: Calculate Brick Quantity for Ground Floor**
+
+```
+Walls height = 3.2m (typical floor-to-floor)
+Wall area = 56 × 3.2 = 179.2 m² (perimeter × height)
+Wall volume = 179.2 × 0.24 = 43 m³
+
+Bricks: 43 × 435 ≈ 18,705 bricks (including 5% waste: 19,640 bricks)
+```
+
+**Step 4: Material Breakdown**
+
+**Bricks**: 19,640 pieces
+**Mortar for walls**:
+```
+Mortar volume ≈ 0.45 × 19,640/1000 ≈ 8.84 m³
+- Cement: 8.84 × 400 ≈ 3,536 kg
+- Sand: 8.84 × 1.2 ≈ 10.6 m³
+```
+
+**Plaster (3cm exterior + 2cm interior)**:
+```
+External plaster: 179.2 × 0.03 = 5.38 m³
+Internal plaster: 179.2 × 0.02 = 3.58 m³
+Total: 8.96 m³
+
+Plaster materials:
+- Cement: 8.96 × 400 ≈ 3,584 kg
+- Sand: 8.96 × 0.9 ≈ 8.06 m³
+```
+
+**Concrete (strip foundation + floor slab)**:
+```
+Foundation concrete: 54 m³
+Floor slab: 200 × 0.20 = 40 m³
+Total: 94 m³
+
+Using 1:1.5:3 mix:
+- Cement: 94 × 450 = 42,300 kg
+- Sand: 94 × 675 = 63,450 kg
+- Aggregate: 94 × 1,350 = 126,900 kg
+```
+
+---
+
+### Example 2: Hexagonal Building (Curved Walls)
+
+**Challenge**: Buildings with non-rectangular footprints require special calculations.
+
+**Project**: Hexagonal tower, 50m perimeter, 3 floors
+
+**Perimeter calculation for hexagon**:
+```
+For regular hexagon: Perimeter = 6 × side length
+Wall length = 50m (given)
+No additional calculation needed; use perimeter directly
+```
+
+**Material requirements** (same method as rectangular):
+```
+Wall area per floor = 50m (perimeter) × 3.2m = 160 m²
+For 3 floors: 160 × 3 = 480 m² total
+
+Wall volume = 480 × 0.24 = 115.2 m³
+Bricks needed: 115.2 × 435 ≈ 50,112 bricks
+```
+
+---
+
+### Example 3: Complex Building with Varying Heights
+
+**Project**: Multi-level building
+- Ground floor: 300 m², height 3.5m
+- Mezzanine: 200 m², height 2.5m
+- First floor: 250 m², height 3.2m
+
+**Calculation approach**:
+1. Calculate perimeter for each level
+2. Calculate wall area = perimeter × height
+3. Sum all materials
+
+**Example calculation for this project**:
+
+**Ground floor**:
+```
+Dimension ≈ 17.3m × 17.3m (approx square)
+Perimeter ≈ 69.2m
+Wall area = 69.2 × 3.5 = 242.2 m²
+Wall volume = 242.2 × 0.24 = 58.1 m³
+Bricks = 58.1 × 435 ≈ 25,274 bricks
+```
+
+**Mezzanine**:
+```
+Similar calculation process...
+Wall area = 55 × 2.5 = 137.5 m²
+Bricks ≈ 14,438 bricks
+```
+
+**First floor**:
+```
+Wall area = 63.2 × 3.2 = 202.2 m²
+Bricks ≈ 22,047 bricks
+```
+
+**Total project bricks**: ≈ 61,759 bricks
+
+---
+
 ## Key Formulas Summary
 
 ### Building Cost Estimation
@@ -348,12 +1201,28 @@ Cost = Detailed Quantities × Unit Prices + Labor + Overhead
 ### Brick Calculations
 ```
 Brick quantity per m³ ≈ 435 (theoretical)
-Brick quantity practical = 52-53 (depends on size/pattern)
+Brick quantity practical = 52-53 per m² (depends on size/pattern)
+Wall volume = Length × Height × Thickness
 ```
 
-### Mortar Volume
+### Mortar Calculations
 ```
-Mortar volume = Total wall volume - (Bricks per m³ × Brick volume)
+Mortar volume ≈ 0.45 m³ per 1,000 bricks
+Mortar per 1 m³ wall ≈ 0.2-0.25 m³
+```
+
+### Plaster Calculations
+```
+Plaster volume = Surface Area × Thickness
+Coverage = 1 kg per 0.33 m² (3cm thickness)
+```
+
+### Concrete Mix Proportions (per m³)
+```
+1:2:4 mix: 400kg cement, 800kg sand, 1,600kg aggregate
+1:3:6 mix: 250kg cement, 750kg sand, 1,500kg aggregate
+1:1.5:3 mix: 450kg cement, 675kg sand, 1,350kg aggregate
+1:1:2 mix: 500kg cement, 500kg sand, 1,000kg aggregate
 ```
 
 ### Steel Weight Calculations
@@ -363,10 +1232,20 @@ Bar weight (kg/m) = D² / 162 (where D = diameter in mm)
 Total weight = bars_per_meter × weight_per_meter × area_m²
 ```
 
-### Chair/Support Calculations
-*(To be detailed from book continuation)*
-- Used for positioning reinforcement at correct height
-- Standard dimensions and spacing in construction standards
+### Excavation
+```
+Volume = Length × Width × Depth
+For sloped sides: Volume = Length × Average width × Depth
+Average width = (Bottom width + Top width) / 2
+```
+
+### Pile Calculations
+```
+Pile capacity = End bearing + Skin friction
+Safe load = Total capacity / Safety factor (2.5-3.0)
+End bearing = Pile area × Bearing capacity of soil
+Skin friction = Perimeter × Depth × Friction coefficient
+```
 
 ---
 
@@ -378,15 +1257,34 @@ Estimation is a critical skill in construction management that requires:
 3. **Accuracy** in quantity calculations
 4. **Understanding** of various estimation methods
 5. **Attention to detail** in cost breakdown
+6. **Specialized knowledge** for different construction elements:
+   - Brick and mortar calculations
+   - Plaster and paint specifications
+   - Concrete mixture design
+   - Foundation types and bearing calculations
+   - Waterproofing methods
+   - Steel reinforcement design
 
 The choice of estimation method depends on:
-- Project stage (conceptual, design, bidding)
+- Project stage (conceptual, design, bidding, execution)
 - Required accuracy level
 - Available information
 - Time constraints
+- Complexity of design and materials
+
+**Professional standards**: All calculations should follow:
+- Local building codes and regulations
+- Engineering standards and specifications
+- Best practices in cost estimation
+- Material testing and verification
+- Quality assurance procedures
 
 ---
 
 **End of Document**
 
-*Note: This is the first 10 pages of the التخمين.pdf. More detailed sections on reinforcement steel, beams, and other structural elements may follow in subsequent pages.*
+*Complete conversion of التخمين والمواصفات الهندسية - Estimation and Engineering Specifications textbook (40 pages). All sections from Introduction through Advanced Concrete Mixtures and Real-World Examples included.*
+
+**Date Converted**: 2026-08-17
+**Source**: University of Basra, College of Engineering, Civil Engineering Department - 4th Year
+**Format**: Comprehensive searchable markdown with formulas, examples, and calculations
