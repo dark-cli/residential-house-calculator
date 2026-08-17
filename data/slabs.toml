@@ -17,6 +17,10 @@ tag = "GF"
 # سمك الرقعة - Slab thickness
 thickness_cm = 20.0
 
+# نوع الخلطة الخرسانية - Concrete mix type (C20, C30, etc.)
+# Default: C30 if not specified
+concrete_mix_type = "C30"
+
 # طبقات التسليح - Reinforcement layers
 # Each layer has:
 # - bar_diameter_mm: قطر التسليح
@@ -67,6 +71,9 @@ rod_length_m = 0.6
 name = "الدور الأول - First Floor Slab"
 tag = "FF"
 thickness_cm = 20.0
+
+# نوع الخلطة الخرسانية - Concrete mix type
+concrete_mix_type = "C30"
 
 # Simple config: same specs for all layers and directions
 bar_diameter_mm = 12.0

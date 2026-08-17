@@ -137,6 +137,26 @@ pub struct MortarsConfig {
     pub mortars: Vec<MortarType>,
 }
 
+// خلطة الخرسانة - Concrete mix configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteMix {
+    pub name: String,                           // الاسم - Name (in Arabic)
+    pub code: String,                           // الرمز - Mix code (C20, C30, etc.)
+    pub description: String,                    // الوصف - Description
+    pub cement_ratio_parts: f64,                // نسبة الاسمنت - Cement ratio
+    pub sand_ratio_parts: f64,                  // نسبة الرمل - Sand ratio
+    pub aggregate_ratio_parts: f64,             // نسبة الركام - Aggregate ratio
+    pub price_iqd_per_m3: f64,                  // السعر - Price per m³ in IQD
+    #[serde(default)]
+    pub usage: String,                          // الاستخدام - Typical usage
+}
+
+// Concrete mixes configuration file structure
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ConcreteMixesConfig {
+    pub concrete_mixes: Vec<ConcreteMix>,
+}
+
 // المواد الخام - Raw materials configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MaterialProduct {
@@ -160,6 +180,61 @@ pub struct MaterialProduct {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MaterialsProductConfig {
     pub materials: Vec<MaterialProduct>,
+}
+
+// أسعار العمالة - Labor rates configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LaborRates {
+    #[serde(default)]
+    pub steel_labor: Option<SteelLaborRate>,      // عمالة الحديد - Steel labor rate
+    #[serde(default)]
+    pub concrete_labor: Option<ConcreteLaborRate>, // عمالة الخرسانة - Concrete labor rate
+    #[serde(default)]
+    pub formwork_labor: Option<FormworkLaborRate>, // عمالة الحدادة - Formwork labor rate
+    #[serde(default)]
+    pub brick_labor: Option<BrickLaborRate>,       // عمالة الطابوق - Brick labor rate
+    #[serde(default)]
+    pub mortar_labor: Option<MortarLaborRate>,     // عمالة المونة - Mortar labor rate
+}
+
+// Labor rate for steel reinforcement
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SteelLaborRate {
+    pub cost_iqd_per_tonne: f64,                // التكلفة - Cost per tonne
+    #[serde(default)]
+    pub description: String,                    // الوصف - Description
+}
+
+// Labor rate for concrete
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteLaborRate {
+    pub cost_iqd_per_m3: f64,                   // التكلفة - Cost per cubic meter
+    #[serde(default)]
+    pub description: String,                    // الوصف - Description
+}
+
+// Labor rate for formwork/shuttering
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FormworkLaborRate {
+    pub cost_iqd_per_m2: f64,                   // التكلفة - Cost per square meter
+    #[serde(default)]
+    pub description: String,                    // الوصف - Description
+}
+
+// Labor rate for brick laying
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BrickLaborRate {
+    pub cost_iqd_per_m3: f64,                   // التكلفة - Cost per cubic meter
+    #[serde(default)]
+    pub description: String,                    // الوصف - Description
+}
+
+// Labor rate for mortar
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MortarLaborRate {
+    pub cost_iqd_per_m3: f64,                   // التكلفة - Cost per cubic meter
+    #[serde(default)]
+    pub description: String,                    // الوصف - Description
 }
 
 // السقف - Roof/ceiling wall configuration
@@ -277,7 +352,13 @@ pub struct SlabConfig {
     pub concrete_chairs: Option<ConcreteChairsConfig>,  // كراسي الخرسانة - Bottom layer support chairs
     #[serde(default)]
     pub spacer_chairs: Option<SpacerChairsConfig>,      // فاصل الطبقات - Layer separator chairs
+
+    // Concrete mix (optional)
+    #[serde(default = "default_concrete_mix_type")]
+    pub concrete_mix_type: String,             // نوع الخلطة - Concrete mix type/code (default: C30)
 }
+
+fn default_concrete_mix_type() -> String { "C30".to_string() }
 
 // Slabs configuration file structure
 #[derive(Debug, Serialize, Deserialize)]

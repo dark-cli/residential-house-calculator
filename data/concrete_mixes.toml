@@ -1,0 +1,46 @@
+# خلطات الخرسانة - Concrete Mix Configurations
+# Mix types with component ratios and pricing
+
+[[concrete_mixes]]
+# اسم الخلطة - Mix name/designation
+name = "C20 Concrete"
+# الرمز - Mix designation code
+code = "C20"
+# الوصف - Description
+description = "20 MPa (مقاومة 20 ميجاباسكال) - General purpose concrete"
+
+# نسبة الاسمنت - Cement ratio (parts)
+cement_ratio_parts = 1.0
+# نسبة الرمل - Sand ratio (parts)
+sand_ratio_parts = 1.5
+# نسبة الركام - Aggregate ratio (parts)
+aggregate_ratio_parts = 3.0
+
+# السعر - Price per cubic meter in IQD
+price_iqd_per_m3 = 65000
+
+# الاستخدام - Typical usage
+usage = "General slabs, non-structural elements"
+
+[[concrete_mixes]]
+name = "C30 Concrete"
+code = "C30"
+description = "30 MPa (مقاومة 30 ميجاباسكال) - Standard structural concrete"
+
+cement_ratio_parts = 1.0
+sand_ratio_parts = 1.5
+aggregate_ratio_parts = 2.0
+
+price_iqd_per_m3 = 85000
+
+usage = "Standard floors, structural slabs, beams"
+
+# [[concrete_mixes]]
+# name = "C40 Concrete"
+# code = "C40"
+# description = "40 MPa - High strength concrete"
+# cement_ratio_parts = 1.0
+# sand_ratio_parts = 1.0
+# aggregate_ratio_parts = 2.0
+# price_iqd_per_m3 = 105000
+# usage = "Heavy loads, columns, special structures"

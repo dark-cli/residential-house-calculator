@@ -1,0 +1,38 @@
+# أسعار العمالة - Labor Rates Configuration
+# Labor costs for various construction activities
+
+# الحديد - Steel/Reinforcement labor
+[steel_labor]
+# تكلفة العمالة للحديد - Labor cost per tonne of reinforcement steel
+cost_iqd_per_tonne = 150000
+# الوصف - Description
+description = "Reinforcement steel placement (cutting, tying, positioning)"
+
+# الخرسانة - Concrete labor
+[concrete_labor]
+# تكلفة العمالة للخرسانة - Labor cost per cubic meter
+cost_iqd_per_m3 = 50000
+# الوصف - Description
+description = "Concrete pouring, vibration, and finishing"
+
+# الحدادة - Formwork/Shuttering labor
+[formwork_labor]
+# تكلفة العمالة للحدادة - Labor cost per square meter
+cost_iqd_per_m2 = 15000
+# الوصف - Description
+description = "Formwork setup and removal"
+
+# الطابوق - Brick laying labor (reference from bricks.toml per brick type)
+[brick_labor]
+# تكلفة العمالة للطابوق - Labor cost per cubic meter
+# Note: Individual brick types have their own labor costs in bricks.toml
+cost_iqd_per_m3 = 50000
+# الوصف - Description
+description = "Brick laying (default, overridden by specific brick types)"
+
+# المونة - Mortar labor
+[mortar_labor]
+# تكلفة العمالة للمونة - Labor cost per cubic meter
+cost_iqd_per_m3 = 30000
+# الوصف - Description
+description = "Mortar mixing and application"

@@ -6,8 +6,8 @@ mod app_config;
 mod results_formatter;
 
 use app_config::AppConfig;
-use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config};
-use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations};
+use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config};
+use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations, FormworkCalculations};
 use results_formatter::ResultsFormatter;
 use std::path::Path;
 
@@ -33,6 +33,12 @@ fn main() {
 
     let slabs_config = load_slabs_config(Path::new("data/slabs.toml"))
         .expect("Failed to load slabs.toml");
+
+    let concrete_mixes_config = load_concrete_mixes_config(Path::new("data/concrete_mixes.toml"))
+        .expect("Failed to load concrete_mixes.toml");
+
+    let labor_rates_config = load_labor_rates_config(Path::new("data/labor_rates.toml"))
+        .expect("Failed to load labor_rates.toml");
 
     // Get the first (default) items
     let mortar = &mortars_config.mortars[0];
@@ -102,6 +108,13 @@ fn main() {
             // Slab basic info
             println!("  Thickness: {}cm", slab.thickness_cm);
 
+            // Find and display concrete mix info
+            let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                .find(|m| m.code == slab.concrete_mix_type)
+                .unwrap_or(&concrete_mixes_config.concrete_mixes[0]);
+            println!("  Concrete Mix: {} - {}", concrete_mix.code, concrete_mix.name);
+            println!("  Concrete Price: {} IQD/m³", concrete_mix.price_iqd_per_m3);
+
             // Get layers and calculate reinforcement steel
             let layers = slab.get_layers();
             if !layers.is_empty() {
@@ -139,6 +152,36 @@ fn main() {
                 }
 
                 println!("\n    Total Support System: {:.0} kg ({:.2} kg/m²)", total_weight, weight_per_m2);
+            }
+
+            // Formwork calculations (example: 100m² slab, 3m height)
+            let slab_area = 100.0; // Example area for testing
+            let formwork_height_m = 3.0; // Example floor-to-floor height
+            let formwork_area = FormworkCalculations::formwork_area_m2(slab_area, slab.thickness_cm, formwork_height_m);
+
+            println!("\n  Formwork/Shuttering (for {}m² slab, {}m height):", slab_area, formwork_height_m);
+            println!("    Formwork Area: {:.2} m²", formwork_area);
+
+            if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
+                let formwork_labor_cost = FormworkCalculations::formwork_labor_cost_iqd(formwork_area, formwork_labor.cost_iqd_per_m2);
+                println!("    Labor Cost: {} IQD/m² × {:.2} m² = {} IQD",
+                    formwork_labor.cost_iqd_per_m2 as i32,
+                    formwork_area,
+                    formwork_labor_cost as i64);
+            }
+
+            // Steel labor costs
+            if let Some(steel_labor) = &labor_rates_config.steel_labor {
+                if !layers.is_empty() {
+                    let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab, slab_area);
+                    let steel_labor_cost = steel_weight * steel_labor.cost_iqd_per_tonne;
+                    println!("\n  Steel Labor (Reinforcement Placement):");
+                    println!("    Steel Weight: {:.2} tonnes", steel_weight);
+                    println!("    Labor Cost: {} IQD/tonne × {:.2} tonnes = {} IQD",
+                        steel_labor.cost_iqd_per_tonne as i32,
+                        steel_weight,
+                        steel_labor_cost as i64);
+                }
             }
         }
     }

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
-use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig};
+use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ConfigFile {
@@ -77,5 +77,19 @@ pub fn load_house_config(path: &Path) -> Result<HouseConfig, Box<dyn std::error:
 pub fn load_slabs_config(path: &Path) -> Result<SlabsConfig, Box<dyn std::error::Error>> {
     let content = fs::read_to_string(path)?;
     let config: SlabsConfig = toml::from_str(&content)?;
+    Ok(config)
+}
+
+// تحميل ملف خلطات الخرسانة - Load concrete mixes configuration
+pub fn load_concrete_mixes_config(path: &Path) -> Result<ConcreteMixesConfig, Box<dyn std::error::Error>> {
+    let content = fs::read_to_string(path)?;
+    let config: ConcreteMixesConfig = toml::from_str(&content)?;
+    Ok(config)
+}
+
+// تحميل ملف أسعار العمالة - Load labor rates configuration
+pub fn load_labor_rates_config(path: &Path) -> Result<LaborRates, Box<dyn std::error::Error>> {
+    let content = fs::read_to_string(path)?;
+    let config: LaborRates = toml::from_str(&content)?;
     Ok(config)
 }
