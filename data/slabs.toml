@@ -4,162 +4,36 @@
 # قطر التسليح بالملليمتر - Bar diameter in millimeters (mm)
 # المسافات بالسنتيمتر - Spacing in centimeters (cm)
 
-# ===== تكوين مفصل - DETAILED CONFIGURATION =====
-# Each layer can have different bar diameters and spacings
+# ===== قوالب الأرضيات - SLAB TEMPLATES =====
+# Reusable slab templates referenced by house elements
 
 [[slabs]]
-# اسم الرقعة - Slab name/description
-name = "الدور الأرضي - Ground Floor Slab"
-
-# وسم الرقعة - Slab tag/identifier
-tag = "GF"
-
-# فهرس الطابق - Floor index (0=ground floor, 1=first floor, etc.)
-floor_index = 0
-
-# سمك الرقعة - Slab thickness
-thickness_cm = 20.0
-
-# نوع الخلطة الخرسانية - Concrete mix type (C20, C30, etc.)
-# Default: C30 if not specified
-concrete_mix_type = "C30"
-
-# طبقات التسليح - Reinforcement layers
-# Each layer has:
-# - bar_diameter_mm: قطر التسليح
-# - short_direction_spacing_cm: المسافة في الاتجاه القصير (X)
-# - long_direction_spacing_cm: المسافة في الاتجاه الطويل (Y)
-
-[[slabs.layers]]
-# الطبقة الأولى (السفلية) - Layer 1 (Bottom)
-bar_diameter_mm = 10.0
-short_direction_spacing_cm = 15.0
-long_direction_spacing_cm = 15.0
-
-[[slabs.layers]]
-# الطبقة الثانية (العلوية) - Layer 2 (Top)
-bar_diameter_mm = 8.0
-short_direction_spacing_cm = 20.0
-long_direction_spacing_cm = 20.0
-
-# كراسي الخرسانة - Concrete chairs (bottom layer support)
-[slabs.concrete_chairs]
-# المسافة الاتجاه الأفقي - Spacing in X direction (meters)
-spacing_x_m = 1.2
-# المسافة الاتجاه العمودي - Spacing in Y direction (meters)
-spacing_y_m = 1.2
-# ارتفاع الكرسي - Chair height in mm
-height_mm = 100
-# وزن الكرسي - Weight per chair in kg (standard: 3kg for 100mm height)
-weight_per_chair_kg = 3.0
-
-# فاصل الطبقات - Spacer chairs (layer separator)
-[slabs.spacer_chairs]
-# المسافة الاتجاه الأفقي - Spacing in X direction (meters)
-spacing_x_m = 1.2
-# المسافة الاتجاه العمودي - Spacing in Y direction (meters)
-spacing_y_m = 1.2
-# قطر القضيب - Rod diameter in mm (typical: 8mm)
-rod_diameter_mm = 8.0
-# ارتفاع الطي - Bend height in mm (typical: 100mm for 20-30cm slabs)
-bend_height_mm = 100
-# طول القضيب المستخدم - Length of bent rod per chair in meters
-rod_length_m = 0.6
-
-# ===== تكوين مبسط - SIMPLIFIED CONFIGURATION =====
-# Same bar diameter and spacing for all layers and directions
-# Note: Omit 'layers' section when using simplified config
-
-[[slabs]]
-name = "الدور الأول - First Floor Slab"
-tag = "FF"
-
-# فهرس الطابق - Floor index (1=first floor)
-floor_index = 1
-
-thickness_cm = 20.0
-
-# نوع الخلطة الخرسانية - Concrete mix type
-concrete_mix_type = "C30"
-
-# Simple config: same specs for all layers and directions
-bar_diameter_mm = 12.0
-spacing_cm = 20.0
-number_of_layers = 2  # Optional: defaults to 2 if not specified
-
-# كراسي الخرسانة - Concrete chairs (uses same spacing as first slab)
-[slabs.concrete_chairs]
-spacing_x_m = 1.2
-spacing_y_m = 1.2
-height_mm = 100
-weight_per_chair_kg = 3.0
-
-# فاصل الطبقات - Spacer chairs
-[slabs.spacer_chairs]
-spacing_x_m = 1.2
-spacing_y_m = 1.2
-rod_diameter_mm = 8.0
-bend_height_mm = 100
-rod_length_m = 0.6
-
-[[slabs]]
-name = "Test Slab 160m² - اختبار الرقعة"
-tag = "TEST"
-
-# فهرس الطابق - Floor index (0=ground floor)
-floor_index = 0
-
+# وسم القالب - Template tag/identifier
+tag = "standard_20cm"
+name = "Standard 20cm Slab"
 thickness_cm = 20.0
 concrete_mix_type = "C30"
 
-# Simplified config: 12mm bars @ 15cm spacing, 2 layers
+# تكوين مبسط - Simplified configuration
 bar_diameter_mm = 12.0
 spacing_cm = 15.0
 number_of_layers = 2
 
-[slabs.concrete_chairs]
-spacing_x_m = 1.2
-spacing_y_m = 1.2
-height_mm = 100
-weight_per_chair_kg = 3.0
-
-[slabs.spacer_chairs]
-spacing_x_m = 1.2
-spacing_y_m = 1.2
-rod_diameter_mm = 8.0
-bend_height_mm = 100
-rod_length_m = 0.6
-
-# ===== نوع الرقعة: الأساس الطوفي - RAFT FOUNDATION SLAB =====
-# Raft slab: Foundation slab with only top reinforcement
-# No bottom layer, no chairs needed (sits directly on ground)
+[[slabs]]
+tag = "standard_15cm"
+name = "Standard 15cm Slab"
+thickness_cm = 15.0
+concrete_mix_type = "C30"
+bar_diameter_mm = 10.0
+spacing_cm = 20.0
+number_of_layers = 2
 
 [[slabs]]
-name = "الأساس الطوفي - Raft Foundation"
-tag = "RAFT"
-# نوع الرقعة - Slab type
+tag = "raft_foundation"
+name = "Raft Foundation Slab"
 slab_type = "raft"
-# سمك الأساس - Foundation thickness
 thickness_cm = 40.0
-
-# نوع الخلطة الخرسانية - Concrete mix type
 concrete_mix_type = "C30"
-
-# مساحة الأساس - Foundation area (optional, defaults to ground floor area if not set)
-# area_m2 = 160.0
-
-# Simplified config: top and bottom reinforcement
-# Two layers with same specs (12mm @ 20cm spacing)
 bar_diameter_mm = 12.0
-spacing_cm = 20.0  # 20cm spacing for raft
-number_of_layers = 2  # Top AND bottom reinforcement
-
-# Note: No concrete_chairs or spacer_chairs for raft (sits on ground)
-
-# [[slabs]]
-# name = "الدور الثاني - Second Floor Slab"
-# tag = "SF"
-# thickness_cm = 15.0
-# bar_diameter_mm = 10.0
-# spacing_cm = 15.0
-# # Uses default 2 layers
+spacing_cm = 20.0
+number_of_layers = 2

@@ -12,49 +12,99 @@ description = "مشروع سكني - Residential Project"
 
 # سجل الأرضيات - Floors
 [[house.floors]]
+# وسم الطابق - Floor tag/identifier
+tag = "ground_floor"
+
 # اسم الطابق - Floor name
 name = "الدور الأرضي - Ground Floor"
 
 # مساحة الطابق - Floor area
 area_m2 = 160.0
 
-# السمك - Floor/wall height
+# ارتفاع الطابق - Floor/wall height
 height_m = 3.0
 
-# طول جدران الطابق - Total wall length (optional, will be calculated if not set)
-# Formula if missing: perimeter = 2 * sqrt(area * 2) * 3 (assuming 1:2 aspect ratio)
-wall_length_m = 104.0
+# طول جدران الطابق - Total wall length (optional, will use formula if not set)
+# Formula for 2:1 aspect ratio: perimeter = 6 * sqrt(area/2)
+# For 160m²: perimeter ≈ 53.7m
+# Uncomment to override: wall_length_m = 104.0
 
 # هل يوجد سقف - Has roof/floor above
 has_roof = true
 
 [[house.floors]]
+tag = "first_floor"
 name = "الدور الأول - First Floor"
 area_m2 = 100.0
 height_m = 3.0
-has_roof = true
+has_roof = false
 
-# جدار السقف - Roof wall dimensions
-[house.floors.roof_wall]
-wall_length_m = 52.0
-wall_height_m = 2.0
+# ===== عناصر المنزل - HOUSE ELEMENTS =====
 
-# الجدران الخاصة - Special/Additional Walls
-[[house.special_walls]]
-name = "جدار الحديقة - Garden Wall"
+# الرقعات الخرسانية - Concrete slabs
+[[house.elements.slabs]]
+tag = "ground_floor"
+template_ref = "standard_20cm"
+floor_index = 0  # Uses ground_floor area if not overridden
+
+[[house.elements.slabs]]
+tag = "first_floor"
+template_ref = "standard_20cm"
+floor_index = 1  # Uses first_floor area if not overridden
+
+# الكمرات - Beams
+[[house.elements.beams]]
+tag = "wallbeam_ground"
+template_ref = "WB250-500"
+floor_index = 0  # Uses ground_floor wall_length_m if length_m not set
+
+[[house.elements.beams]]
+tag = "wallbeam_first"
+template_ref = "WB250-500"
+floor_index = 1  # Uses first_floor wall_length_m if length_m not set
+
+[[house.elements.beams]]
+tag = "foundation"
+template_ref = "SF60-40"
+length_m = 104.0  # Fully specified - no default needed
+
+# الدرجات - Stairs
+[[house.elements.stairs]]
+tag = "residential"
+template_ref = "ST-RES-01"
+
+# الجدران - Walls
+
+# جدران الأرضيات - Floor perimeter walls (calculated from floor area if not set)
+[[house.elements.walls]]
+tag = "ground_floor"
+wall_type = "floor_walls"
+floor_index = 0  # Uses ground_floor area formula: perimeter = 6*sqrt(area/2) if not set
+wall_height_m = 3.0
+
+[[house.elements.walls]]
+tag = "first_floor"
+wall_type = "floor_walls"
+floor_index = 1  # Uses first_floor area formula
+wall_height_m = 3.0
+
+# جدار الحديقة - Garden wall (optional)
+[[house.elements.walls]]
+tag = "garden"
 wall_type = "garden_wall"
-wall_length_m = 15.0
+wall_length_m = 15.0  # Fully specified
 wall_height_m = 2.0
 
-[[house.special_walls]]
-name = "جدار الأساس - Foundation Wall"
+# جدار الأساس - Foundation wall (optional, defaults to ground floor wall length if not set)
+[[house.elements.walls]]
+tag = "foundation_wall"
 wall_type = "foundation_wall"
-# طول الجدار - Wall length (optional, defaults to ground floor wall length if not set)
-# wall_length_m = 104.0
+floor_index = 0  # Defaults to ground_floor wall_length_m if wall_length_m not set
 wall_height_m = 1.5
 
-[[house.special_walls]]
-name = "جدار السور الخارجي - Perimeter Fence Wall"
+# جدار السور الخارجي - Perimeter fence wall (optional)
+[[house.elements.walls]]
+tag = "fence"
 wall_type = "fence_wall"
-wall_length_m = 80.0
-wall_height_m = 3
+wall_length_m = 80.0  # Fully specified
+wall_height_m = 3.0

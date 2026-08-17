@@ -258,14 +258,56 @@ pub struct FloorConfig {
     pub roof_wall: Option<RoofWall>,     // معلومات السقف - Roof wall info (optional)
 }
 
-// الجدران الخاصة - Special/additional walls
+// عنصر الرقعة - Slab element reference in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SpecialWall {
-    pub name: String,                    // اسم الجدار - Wall name (in Arabic)
+pub struct SlabElement {
+    pub tag: String,                     // وسم الرقعة - Slab tag/identifier
+    pub template_ref: String,            // مرجع القالب - Reference to slab template
     #[serde(default)]
-    pub wall_type: Option<String>,       // نوع الجدار - Wall type ("foundation_wall", "garden_wall", etc.)
-    pub wall_length_m: Option<f64>,      // طول الجدار - Wall length in meters (optional, defaults to ground floor length)
+    pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for area default (optional)
+}
+
+// عنصر الكمرة - Beam element reference in house
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BeamElement {
+    pub tag: String,                     // وسم الكمرة - Beam tag/identifier
+    pub template_ref: String,            // مرجع القالب - Reference to beam template
+    #[serde(default)]
+    pub length_m: Option<f64>,           // الطول - Length in meters (optional, defaults to floor wall length)
+    #[serde(default)]
+    pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for length default (optional)
+}
+
+// عنصر الدرج - Stairs element reference in house
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StairsElement {
+    pub tag: String,                     // وسم الدرج - Stairs tag/identifier
+    pub template_ref: String,            // مرجع القالب - Reference to stairs template
+}
+
+// عنصر الجدار - Wall element in house
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WallElement {
+    pub tag: String,                     // وسم الجدار - Wall tag/identifier
+    pub wall_type: String,               // نوع الجدار - Wall type ("floor_walls", "garden", "foundation_wall", "fence", "roof")
+    #[serde(default)]
+    pub wall_length_m: Option<f64>,      // طول الجدار - Wall length (optional, may default to floor walls)
     pub wall_height_m: f64,              // ارتفاع الجدار - Wall height in meters
+    #[serde(default)]
+    pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for defaults (optional)
+}
+
+// عناصر المنزل - House elements organization
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct HouseElements {
+    #[serde(default)]
+    pub slabs: Vec<SlabElement>,         // الرقعات - Slabs
+    #[serde(default)]
+    pub beams: Vec<BeamElement>,         // الكمرات - Beams
+    #[serde(default)]
+    pub stairs: Vec<StairsElement>,      // الدرجات - Stairs
+    #[serde(default)]
+    pub walls: Vec<WallElement>,         // الجدران - Walls
 }
 
 // بيانات المنزل - House configuration
@@ -276,7 +318,7 @@ pub struct HouseProject {
     pub description: String,              // الوصف - Project description
     pub floors: Vec<FloorConfig>,         // الطوابق - Floors
     #[serde(default)]
-    pub special_walls: Vec<SpecialWall>,  // الجدران الخاصة - Special walls
+    pub elements: HouseElements,          // العناصر - House elements (slabs, beams, stairs, walls)
 }
 
 // House configuration file structure
