@@ -6,7 +6,7 @@ mod app_config;
 mod results_formatter;
 
 use app_config::AppConfig;
-use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config};
+use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config};
 use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
 use prettytable::{Table, row, format};
 use std::path::Path;
@@ -111,6 +111,9 @@ fn main() {
 
     let stairs_config = load_stairs_config(Path::new("data/stairs.toml"))
         .expect("Failed to load stairs.toml");
+
+    let fixed_costs_config = load_fixed_costs_config(Path::new("data/fixed_costs.toml"))
+        .expect("Failed to load fixed_costs.toml");
 
     let house_config = load_house_config(Path::new("data/house.toml"))
         .expect("Failed to load house.toml");
@@ -843,12 +846,14 @@ fn main() {
         println!("  TOTAL COST");
         println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(total_cost));
 
-        // Warning for foundation wall
+        // Warning and additional cost for foundation wall
         if wall_element.tag == "foundation_wall" {
-            println!("\n  ⚠️  WARNING: Foundation Wall");
+            let foundation_extras_cost = fixed_costs_config.foundation_wall_extras.total_cost_iqd;
+            println!("\n  ⚠️  WARNING: Foundation Wall - Additional Costs NOT INCLUDED");
             println!("     ├─ Concrete cube (foundation base) NOT CALCULATED");
             println!("     ├─ Plaster/finish coating NOT CALCULATED");
             println!("     └─ Water isolation/damp proof course NOT CALCULATED");
+            println!("     → Estimated cost: {}", format_number_with_spaces(foundation_extras_cost));
         }
                 }
         }

@@ -231,6 +231,18 @@ pub struct MortarLaborRate {
     pub description: String,                    // الوصف - Description
 }
 
+// التكاليف الثابتة - Fixed costs configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FoundationWallExtras {
+    pub description: String,                    // الوصف - Description
+    pub total_cost_iqd: f64,                    // التكلفة الإجمالية - Total cost in IQD
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FixedCosts {
+    pub foundation_wall_extras: FoundationWallExtras,  // تكاليف جدار الأساس الإضافية
+}
+
 // السقف - Roof/ceiling wall configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RoofWall {

@@ -1,0 +1,9 @@
+# تكاليف ثابتة - Fixed Costs Configuration
+# Additional costs for specific elements that are not calculated separately
+# جميع الأسعار بالدينار العراقي - All prices in Iraqi Dinars (IQD)
+
+# تكاليف جدار الأساس - Foundation wall additional costs
+[foundation_wall_extras]
+# تكلفة الخرسانة والعازل والمعالجة - Concrete cube, water isolation, and plaster coating
+description = "Concrete cube base + water isolation + plaster coating"
+total_cost_iqd = 500000
