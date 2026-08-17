@@ -71,18 +71,20 @@ impl BeamCalculations {
     }
 
     /// حساب محيط الكمرة - Calculate beam perimeter for stirrups
-    /// Formula: 2 × (Width + Height)
-    /// Note: This assumes stirrups go around the full section
+    /// Formula: 2 × (Width + Height) × 1.15
+    /// The 1.15 multiplier accounts for bending diameter at corners and hook length at ends
+    /// Note: This assumes stirrups go around the full section with anchorage hooks
     ///
     /// # Arguments
     /// * `width_mm` - Beam width in mm
     /// * `height_mm` - Beam height in mm
     ///
     /// # Returns
-    /// Perimeter in meters
+    /// Perimeter in meters (adjusted for bends and hooks)
     pub fn stirrup_perimeter_m(width_mm: f64, height_mm: f64) -> f64 {
         let perimeter_mm = 2.0 * (width_mm + height_mm);
-        perimeter_mm / 1000.0 // Convert mm to meters
+        let adjusted_perimeter_mm = perimeter_mm * 1.15; // Account for bending and hook length
+        adjusted_perimeter_mm / 1000.0 // Convert mm to meters
     }
 
     /// حساب وزن الاسورة الواحدة - Calculate weight of single stirrup

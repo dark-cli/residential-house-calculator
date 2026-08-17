@@ -20,7 +20,8 @@ Wall beams consist of three reinforcement components:
 
 2. **Stirrups (Transverse)**
    - Stirrups per meter = `1000 / spacing_mm`
-   - Stirrup perimeter = `2 × (width_mm + height_mm)`
+   - Stirrup perimeter (base) = `2 × (width_mm + height_mm)`
+   - Stirrup perimeter (adjusted) = `base perimeter × 1.15` (accounts for bending at corners + hook length at ends)
    - Weight per stirrup = `(D² / 162) × perimeter_m`
    - Total per meter = stirrups_per_m × weight_per_stirrup
 
@@ -39,13 +40,14 @@ Cost = Total Steel × Labor Rate (IQD/tonne)
 - Main: 6 bars × 12mm = 6 × 0.0885 kg/m = 0.531 kg/m = 0.000531 t/m
 - Stirrups: 10mm @ 150mm spacing
   - Per meter: 1000/150 = 6.67 stirrups
-  - Perimeter: 2 × (250 + 500) = 1500mm = 1.5m
-  - Per stirrup: 0.617 kg × 1.5m = 0.926 kg
-  - Total: 6.67 × 0.926 = 6.17 kg/m = 0.00617 t/m
+  - Base perimeter: 2 × (250 + 500) = 1500mm = 1.5m
+  - Adjusted perimeter (×1.15): 1.5m × 1.15 = 1.725m
+  - Per stirrup: 0.617 kg/m × 1.725m = 1.064 kg
+  - Total: 6.67 × 1.064 = 7.10 kg/m = 0.00710 t/m
 - Shrinkage: 2 bars × 10mm = 0.00123 t/m
-- **Total per meter: 0.01271 tonnes**
-- **Total for 53.67m: 0.68 tonnes**
-- **Cost: 0.68 × 150,000 = 102,561 IQD**
+- **Total per meter: 0.00886 tonnes**
+- **Total for 53.67m: 0.476 tonnes**
+- **Cost: 0.476 × 150,000 = 71,400 IQD**
 
 ---
 
