@@ -38,7 +38,7 @@ has_roof = true
 [[house.floors]]
 tag = "first_floor"
 name = "الدور الأول - First Floor"
-area_m2 = 100.0
+area_m2 = 160.0
 height_m = 3.0
 brick_type = "grade_b"
 has_roof = false
