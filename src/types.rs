@@ -399,6 +399,43 @@ pub struct BeamsConfig {
     pub beams: Vec<BeamConfig>,
 }
 
+// التسليح الرئيسي للدرج - Main reinforcement for stairs
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StairsMainReinforcement {
+    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
+    pub spacing_cm: f64,                   // المسافة - Spacing in cm (along slope)
+}
+
+// التسليح المستعرض للدرج - Transverse reinforcement for stairs
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StairsTransverseReinforcement {
+    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
+    pub spacing_cm: f64,                   // المسافة - Spacing in cm (perpendicular)
+}
+
+// الدرج - Stairs configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StairsConfig {
+    pub name: String,                      // اسم الدرج - Stairs name (in Arabic)
+    pub code: String,                      // رمز الدرج - Stairs code
+    #[serde(default)]
+    pub description: String,               // الوصف - Description
+    pub tread_depth_cm: f64,               // عمق الدرجة - Tread depth in cm
+    pub riser_height_cm: f64,              // ارتفاع الدرجة - Riser height in cm
+    pub number_of_steps: f64,              // عدد الدرجات - Number of steps
+    pub flight_width_cm: f64,              // عرض الرحلة - Flight width in cm
+    pub slab_thickness_cm: f64,            // سمك الرقعة - Slab thickness in cm
+    pub concrete_mix_type: String,         // نوع الخلطة - Concrete mix type
+    pub main_reinforcement: StairsMainReinforcement,      // التسليح الرئيسي - Main bars
+    pub transverse_reinforcement: StairsTransverseReinforcement, // التسليح المستعرض - Transverse bars
+}
+
+// Stairs configuration file structure
+#[derive(Debug, Serialize, Deserialize)]
+pub struct StairsesConfig {
+    pub stairs: Vec<StairsConfig>,
+}
+
 impl ConcreteChairsConfig {
     /// Get chair spacing, defaults to 1.2m if not specified
     pub fn get_spacing_x_m(&self) -> f64 {

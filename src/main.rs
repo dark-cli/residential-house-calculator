@@ -6,8 +6,8 @@ mod app_config;
 mod results_formatter;
 
 use app_config::AppConfig;
-use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config};
-use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations, FormworkCalculations, BeamCalculations};
+use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config};
+use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations, FormworkCalculations, BeamCalculations, StairsCalculations};
 use results_formatter::ResultsFormatter;
 use std::path::Path;
 
@@ -42,6 +42,9 @@ fn main() {
 
     let beams_config = load_beams_config(Path::new("data/beams.toml"))
         .expect("Failed to load beams.toml");
+
+    let stairs_config = load_stairs_config(Path::new("data/stairs.toml"))
+        .expect("Failed to load stairs.toml");
 
     // Get the first (default) items
     let mortar = &mortars_config.mortars[0];
@@ -224,6 +227,61 @@ fn main() {
                     steel_labor.cost_iqd_per_tonne as i32,
                     total_weight,
                     steel_labor_cost as i64);
+            }
+        }
+    }
+
+    // ===== STAIRS CALCULATIONS =====
+    if !stairs_config.stairs.is_empty() {
+        println!("\n\n{:=^80}", " REINFORCED CONCRETE STAIRS CALCULATIONS ");
+
+        for stairs in &stairs_config.stairs {
+            println!("\n{:─^80}", format!(" {} ({}) ", stairs.name, stairs.code));
+
+            // Get the concrete mix
+            let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
+                .find(|m| m.code == stairs.concrete_mix_type)
+                .unwrap_or(&concrete_mixes_config.concrete_mixes[0]);
+
+            // Calculate stairs
+            let (concrete_vol, main_bars, main_weight, trans_bars, trans_weight, total_steel) =
+                StairsCalculations::complete_stairs_calculation(stairs);
+
+            // Calculate derived dimensions
+            let flight_length = StairsCalculations::flight_length_m(stairs.number_of_steps, stairs.tread_depth_cm);
+            let total_rise = StairsCalculations::total_rise_m(stairs.number_of_steps, stairs.riser_height_cm);
+            let inclined_length = StairsCalculations::inclined_slab_length_m(flight_length, total_rise);
+
+            // Display info
+            println!("  Dimensions:");
+            println!("    Tread depth: {}cm, Riser height: {}cm", stairs.tread_depth_cm as i32, stairs.riser_height_cm as i32);
+            println!("    Number of steps: {}", stairs.number_of_steps as i32);
+            println!("    Flight width: {}cm", stairs.flight_width_cm as i32);
+            println!("    Slab thickness: {}cm", stairs.slab_thickness_cm as i32);
+
+            println!("\n  Calculated:");
+            println!("    Horizontal length: {:.2}m", flight_length);
+            println!("    Vertical rise: {:.2}m", total_rise);
+            println!("    Inclined slab length: {:.2}m", inclined_length);
+
+            println!("\n  Concrete Mix: {} - {}", concrete_mix.code, concrete_mix.name);
+            println!("  Concrete Volume: {:.2} m³", concrete_vol);
+            println!("  Concrete Cost: {:.2} m³ × {} IQD/m³ = {} IQD",
+                concrete_vol, concrete_mix.price_iqd_per_m3 as i32,
+                (concrete_vol * concrete_mix.price_iqd_per_m3) as i64);
+
+            println!("\n  Reinforcement Steel:");
+            println!("    Main bars (along slope): {} bars × {}mm = {:.4} tonnes",
+                main_bars as i32, stairs.main_reinforcement.bar_diameter_mm as i32, main_weight);
+            println!("    Transverse bars (cross): {} bars × {}mm = {:.4} tonnes",
+                trans_bars as i32, stairs.transverse_reinforcement.bar_diameter_mm as i32, trans_weight);
+            println!("    Total Steel: {:.4} tonnes", total_steel);
+
+            // Steel labor cost
+            if let Some(steel_labor) = &labor_rates_config.steel_labor {
+                let steel_labor_cost = total_steel * steel_labor.cost_iqd_per_tonne;
+                println!("    Steel Labor: {} IQD/tonne × {:.4} tonnes = {} IQD",
+                    steel_labor.cost_iqd_per_tonne as i32, total_steel, steel_labor_cost as i64);
             }
         }
     }

@@ -1,0 +1,75 @@
+# الدرج - Stairs Configuration File
+# Concrete stairs with reinforcement details
+# Note: Formwork cost is fixed, not calculated here
+
+# ===== معايير الدرج - STAIR STANDARDS =====
+# Typical residential/commercial stairs:
+# - Tread (عمق الدرجة): 25-30 cm (width of step)
+# - Riser (ارتفاع الدرجة): 15-18 cm (height of step)
+# - Flight width: 80-120 cm
+# - Slab thickness: 12-15 cm
+# - Concrete mix: C30 (structural)
+
+[[stairs]]
+# اسم الدرج - Stairs name/description
+name = "Residential Stairs Flight"
+# رمز الدرج - Stairs code
+code = "ST-RES-01"
+# الوصف - Description
+description = "Single flight residential staircase"
+
+# ابعاد الدرج - Stair dimensions
+# عمق الدرجة - Tread depth (cm)
+tread_depth_cm = 28.0
+# ارتفاع الدرجة - Riser height (cm)
+riser_height_cm = 17.0
+# عدد الدرجات - Number of steps
+number_of_steps = 12
+# عرض الرحلة - Flight width (cm)
+flight_width_cm = 100.0
+# سمك الرقعة - Slab thickness (cm)
+slab_thickness_cm = 14.0
+
+# نوع الخلطة الخرسانية - Concrete mix type
+concrete_mix_type = "C30"
+
+# التسليح الرئيسي - Main reinforcement (along stairs slope)
+[stairs.main_reinforcement]
+# قطر التسليح - Bar diameter in mm
+bar_diameter_mm = 12.0
+# المسافة - Spacing along slope in cm
+spacing_cm = 15.0
+# ملاحظة: عدد القضبان يحسب من عرض الرحلة
+# Note: Number of bars calculated from flight width
+
+# التسليح المستعرض - Transverse reinforcement (perpendicular to slope)
+[stairs.transverse_reinforcement]
+# قطر التسليح - Bar diameter in mm
+bar_diameter_mm = 10.0
+# المسافة - Spacing perpendicular to slope in cm
+spacing_cm = 20.0
+
+# ملاحظة - Note
+# Cost includes: Concrete + Reinforcement Steel (fixed formwork cost)
+# Formwork is NOT calculated - use fixed cost from labor rates
+
+[[stairs]]
+name = "Commercial Stairs Flight"
+code = "ST-COM-01"
+description = "Single flight commercial staircase - wider"
+
+tread_depth_cm = 30.0
+riser_height_cm = 16.0
+number_of_steps = 15
+flight_width_cm = 120.0
+slab_thickness_cm = 15.0
+
+concrete_mix_type = "C30"
+
+[stairs.main_reinforcement]
+bar_diameter_mm = 14.0
+spacing_cm = 15.0
+
+[stairs.transverse_reinforcement]
+bar_diameter_mm = 10.0
+spacing_cm = 20.0
