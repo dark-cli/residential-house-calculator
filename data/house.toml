@@ -96,7 +96,7 @@ tag = "foundation_wall"
 wall_type = "foundation_wall"
 brick_type = "grade_a"
 floor_index = 0  # Defaults to ground_floor wall_length_m if wall_length_m not set
-wall_height_m = 1.5
+wall_height_m = 0.6
 order = 2
 
 # جدران الأرضيات - Floor perimeter walls (calculated from floor area if not set)

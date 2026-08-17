@@ -842,6 +842,14 @@ fn main() {
         println!();
         println!("  TOTAL COST");
         println!("     {:.3}m³ × {:.0} IQD/m³ = {}", wall_volume_m3, cost_per_m3, format_number_with_spaces(total_cost));
+
+        // Warning for foundation wall
+        if wall_element.tag == "foundation_wall" {
+            println!("\n  ⚠️  WARNING: Foundation Wall");
+            println!("     ├─ Concrete cube (foundation base) NOT CALCULATED");
+            println!("     ├─ Plaster/finish coating NOT CALCULATED");
+            println!("     └─ Water isolation/damp proof course NOT CALCULATED");
+        }
                 }
         }
     }
