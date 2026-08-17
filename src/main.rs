@@ -567,9 +567,11 @@ fn main() {
             println!("  2. STIRRUPS (Transverse reinforcement)");
             println!("     Diameter: {}mm, Spacing: {}mm", beam_template.stirrup_reinforcement.bar_diameter_mm as i32, beam_template.stirrup_reinforcement.spacing_mm as i32);
             let stirrups_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm);
+            let base_perimeter = 2.0 * (beam_template.width_mm as f64 + beam_template.height_mm as f64) / 1000.0;
             let stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64);
             println!("     Stirrups per meter: 1000 / {} = {:.2}", beam_template.stirrup_reinforcement.spacing_mm as i32, stirrups_per_m);
-            println!("     Perimeter: 2 × ({} + {}) = {:.2}m", beam_template.width_mm as i32, beam_template.height_mm as i32, stirrup_perim);
+            println!("     Base perimeter: 2 × ({} + {}) = {:.2}m", beam_template.width_mm as i32, beam_template.height_mm as i32, base_perimeter);
+            println!("     Adjusted perimeter (×1.15): {:.2}m × 1.15 = {:.2}m", base_perimeter, stirrup_perim);
             println!("     Per meter: {:.2} × {:.6} = {:.6} tonnes/m", stirrups_per_m, BeamCalculations::single_stirrup_weight_tonnes(beam_template.stirrup_reinforcement.bar_diameter_mm, stirrup_perim), stirrup_weight_per_m);
             println!("     Total: {:.6} × {:.2}m = {:.4} tonnes\n", stirrup_weight_per_m, beam_length, stirrup_weight_per_m * beam_length);
 
@@ -663,16 +665,18 @@ fn main() {
             println!("     Stirrups:    {:.0}mm @ {:.0}mm spacing", beam_template.stirrup_reinforcement.bar_diameter_mm, beam_template.stirrup_reinforcement.spacing_mm);
 
             let (top_w, bottom_w, _) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
+            let base_stirrup_perim = 2.0 * (beam_template.width_mm as f64 + beam_template.height_mm as f64) / 1000.0;
+            let adjusted_stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64);
             let stirrup_wpm = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm)
                 * BeamCalculations::single_stirrup_weight_tonnes(
                     beam_template.stirrup_reinforcement.bar_diameter_mm,
-                    BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64)
+                    adjusted_stirrup_perim
                 );
             let main_per_m = top_w + bottom_w;
 
             println!("     Top weight per meter:       {:.6} tonnes/m", top_w);
             println!("     Bottom weight per meter:    {:.6} tonnes/m", bottom_w);
-            println!("     Stirrups weight per meter:  {:.6} tonnes/m", stirrup_wpm);
+            println!("     Stirrups weight per meter:  {:.6} tonnes/m (perimeter: {:.2}m base → {:.2}m adjusted ×1.15)", stirrup_wpm, base_stirrup_perim, adjusted_stirrup_perim);
             println!("     Total weight per meter:     {:.6} tonnes/m", main_per_m + stirrup_wpm);
             println!("     Total steel weight: {:.6} × {:.2}m = {:.4} tonnes\n", main_per_m + stirrup_wpm, beam_length, total_steel);
 
