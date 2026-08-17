@@ -1,66 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum MaterialType {
-    Brick,
-    Raft,
-    Beam,
-    Slab,
-    Wall,
-    Foundation,
-    Concrete,
-    Steel,
-    Sand,
-    Cement,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Dimension {
-    pub length: f64,
-    pub width: f64,
-    pub height: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Material {
-    pub material_type: MaterialType,
-    pub dimension: Dimension,
-    pub unit_price: f64,
-    pub unit: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ProjectProperties {
-    pub ground_area: f64,
-    pub built_floor_area: f64,
-    pub number_of_floors: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Tender {
-    pub project: ProjectProperties,
-    pub materials: Vec<Material>,
-    pub quantity_calculations: Vec<QuantityLine>,
-    pub pricing_calculations: Vec<PricingLine>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct QuantityLine {
-    pub description: String,
-    pub material_type: MaterialType,
-    pub quantity: f64,
-    pub unit: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PricingLine {
-    pub description: String,
-    pub quantity: f64,
-    pub unit_price: f64,
-    pub total_price: f64,
-}
-
 // الطابوق - Brick types configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickType {
@@ -233,9 +173,6 @@ impl MaterialsProductConfig {
     }
     pub fn steel(&self) -> &[Steel] {
         &self.steel
-    }
-    pub fn concrete(&self) -> &[ConcreteMaterial] {
-        &self.concrete
     }
 }
 
@@ -606,6 +543,7 @@ pub struct StairsesConfig {
     pub stairs: Vec<StairsConfig>,
 }
 
+#[allow(dead_code)]
 impl ConcreteChairsConfig {
     /// Get chair spacing, defaults to 1.2m if not specified
     pub fn get_spacing_x_m(&self) -> f64 {
@@ -617,6 +555,7 @@ impl ConcreteChairsConfig {
     }
 }
 
+#[allow(dead_code)]
 impl SpacerChairsConfig {
     /// Get spacer spacing, defaults to 1.2m if not specified
     pub fn get_spacing_x_m(&self) -> f64 {

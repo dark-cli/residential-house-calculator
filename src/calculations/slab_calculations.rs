@@ -1,10 +1,11 @@
 // حسابات الأرضيات الخرسانية - Slab Calculations
 // Calculate reinforcement steel requirements for concrete floor slabs
 
-use crate::types::{SlabConfig, RebarLayer};
+use crate::types::SlabConfig;
 
 pub struct SlabCalculations;
 
+#[allow(dead_code)]
 impl SlabCalculations {
     /// حساب عدد الحديد في متر واحد - Calculate number of bars per meter
     /// Formula: Number of bars = 100 / spacing_cm (or 1000mm / spacing_mm)

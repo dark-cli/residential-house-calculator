@@ -31,6 +31,7 @@ fn parse_wall_variant(s: &str) -> Result<WallVariant, String> {
     }
 }
 
+#[allow(dead_code)]
 impl AppConfig {
     pub fn new() -> Self {
         Self::parse()

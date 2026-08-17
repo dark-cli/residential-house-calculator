@@ -5,6 +5,7 @@ use crate::types::StairsConfig;
 
 pub struct StairsCalculations;
 
+#[allow(dead_code)]
 impl StairsCalculations {
     /// حساب طول الرحلة - Calculate flight length (horizontal projection)
     /// Formula: Number of treads × Tread depth

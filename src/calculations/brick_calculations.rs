@@ -5,6 +5,7 @@ use crate::types::{BrickType, WallType};
 
 pub struct BrickCalculations;
 
+#[allow(dead_code)]
 impl BrickCalculations {
     /// حساب عدد الطابوق في 1 م³ من الجدار - Calculate bricks per m³ of wall
     /// Using the method from the engineering textbook (التخمين)

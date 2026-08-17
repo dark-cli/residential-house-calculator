@@ -5,6 +5,7 @@ use crate::types::BeamConfig;
 
 pub struct BeamCalculations;
 
+#[allow(dead_code)]
 impl BeamCalculations {
     /// حساب وزن التسليح الرئيسي للمتر الواحد - Calculate main reinforcement weight per meter
     /// Formula: Number of bars × Bar weight per meter

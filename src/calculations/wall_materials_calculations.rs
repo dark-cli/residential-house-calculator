@@ -6,6 +6,7 @@ use crate::calculations::{BrickCalculations, MortarCalculations};
 
 pub struct WallMaterialsCalculations;
 
+#[allow(dead_code)]
 impl WallMaterialsCalculations {
     /// حساب حجم الطابوق الواحد - Calculate volume of one brick
     ///

@@ -5,6 +5,7 @@ use crate::types::{MortarType, Cement, Sand};
 
 pub struct MortarCalculations;
 
+#[allow(dead_code)]
 impl MortarCalculations {
     /// حساب عدد أكياس الاسمنت المطلوبة - Calculate cement bags needed for mortar
     ///

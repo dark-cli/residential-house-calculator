@@ -613,7 +613,7 @@ fn main() {
             let bottom_count = beam_template.bottom_bars_count.unwrap_or(0.0);
             let bottom_dia = beam_template.bottom_bar_diameter_mm.unwrap_or(0.0);
 
-            let (top_w, bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(
+            let (_top_w, _bottom_w, total_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(
                 top_count,
                 top_dia,
                 bottom_count,

@@ -3,6 +3,7 @@
 
 pub struct FormworkCalculations;
 
+#[allow(dead_code)]
 impl FormworkCalculations {
     /// حساب مساحة الحدادة - Calculate formwork area for a slab
     /// Formula: Slab Area + (Thickness × Height)

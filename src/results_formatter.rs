@@ -20,6 +20,7 @@ fn format_number(value: f64) -> String {
 
 pub struct ResultsFormatter;
 
+#[allow(dead_code)]
 impl ResultsFormatter {
     /// طباعة جدول تكلفة الجدار - Print wall cost summary table
     pub fn print_wall_cost_summary(

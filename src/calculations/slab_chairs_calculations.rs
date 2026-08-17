@@ -1,10 +1,11 @@
 // حسابات كراسي الحديد - Slab Chair Calculations
 // Calculate concrete chairs (bottom support) and spacer chairs (layer separators)
 
-use crate::types::{SlabConfig, ConcreteChairsConfig, SpacerChairsConfig};
+use crate::types::{SlabConfig, SpacerChairsConfig};
 
 pub struct SlabChairsCalculations;
 
+#[allow(dead_code)]
 impl SlabChairsCalculations {
     /// حساب عدد كراسي الخرسانة - Calculate number of concrete chairs needed
     /// Formula: Number = Slab Area / (Spacing_X × Spacing_Y)
