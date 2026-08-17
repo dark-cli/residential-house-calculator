@@ -4,6 +4,9 @@
 # قطر التسليح بالملليمتر - Bar diameter in millimeters (mm)
 # المسافات بالسنتيمتر - Spacing in centimeters (cm)
 
+# ===== تكوين مفصل - DETAILED CONFIGURATION =====
+# Each layer can have different bar diameters and spacings
+
 [[slabs]]
 # اسم الرقعة - Slab name/description
 name = "الدور الأرضي - Ground Floor Slab"
@@ -32,17 +35,24 @@ bar_diameter_mm = 8.0
 short_direction_spacing_cm = 20.0
 long_direction_spacing_cm = 20.0
 
+# ===== تكوين مبسط - SIMPLIFIED CONFIGURATION =====
+# Same bar diameter and spacing for all layers and directions
+# Note: Omit 'layers' section when using simplified config
+
 [[slabs]]
 name = "الدور الأول - First Floor Slab"
 tag = "FF"
 thickness_cm = 18.0
 
-[[slabs.layers]]
-bar_diameter_mm = 10.0
-short_direction_spacing_cm = 15.0
-long_direction_spacing_cm = 15.0
+# Simple config: same specs for all layers and directions
+bar_diameter_mm = 12.0
+spacing_cm = 20.0
+number_of_layers = 2  # Optional: defaults to 2 if not specified
 
-[[slabs.layers]]
-bar_diameter_mm = 8.0
-short_direction_spacing_cm = 20.0
-long_direction_spacing_cm = 20.0
+# [[slabs]]
+# name = "الدور الثاني - Second Floor Slab"
+# tag = "SF"
+# thickness_cm = 15.0
+# bar_diameter_mm = 10.0
+# spacing_cm = 15.0
+# # Uses default 2 layers

@@ -224,11 +224,48 @@ pub struct SlabConfig {
     pub name: String,                          // اسم الرقعة - Slab name (in Arabic)
     pub tag: String,                           // وسم الرقعة - Slab identifier/tag
     pub thickness_cm: f64,                     // السمك - Thickness in centimeters
+
+    // Detailed configuration (optional)
+    #[serde(default)]
     pub layers: Vec<RebarLayer>,               // طبقات التسليح - Reinforcement layers
+
+    // Simplified configuration (optional) - applies same config to all layers and directions
+    #[serde(default)]
+    pub bar_diameter_mm: Option<f64>,          // قطر التسليح - Bar diameter for all layers (simplified)
+    #[serde(default)]
+    pub spacing_cm: Option<f64>,               // المسافة - Spacing for all directions (simplified)
+    #[serde(default)]
+    pub number_of_layers: Option<usize>,       // عدد الطبقات - Number of layers (for simplified config, defaults to 2)
 }
 
 // Slabs configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SlabsConfig {
     pub slabs: Vec<SlabConfig>,
+}
+
+impl SlabConfig {
+    /// Convert simplified config to detailed layers format
+    /// If layers are already defined, return them as-is
+    /// If simplified config is provided, generate layers from it
+    pub fn get_layers(&self) -> Vec<RebarLayer> {
+        if !self.layers.is_empty() {
+            return self.layers.clone();
+        }
+
+        // Use simplified config
+        if let (Some(diameter), Some(spacing)) = (self.bar_diameter_mm, self.spacing_cm) {
+            let num_layers = self.number_of_layers.unwrap_or(2);
+            vec![
+                RebarLayer {
+                    bar_diameter_mm: diameter,
+                    short_direction_spacing_cm: spacing,
+                    long_direction_spacing_cm: spacing,
+                };
+                num_layers
+            ]
+        } else {
+            Vec::new()
+        }
+    }
 }
