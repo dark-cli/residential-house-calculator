@@ -47,22 +47,39 @@ impl StairsCalculations {
     }
 
     /// حساب حجم الخرسانة - Calculate concrete volume
-    /// Formula: Inclined length × Flight width × Slab thickness
+    /// Formula: Slab volume + Fill volume under steps
+    /// Slab: Inclined length × Flight width × Slab thickness
+    /// Fill: 1/2 × Tread × Riser × Number of steps × Flight width
     ///
     /// # Arguments
     /// * `inclined_length_m` - Length along slope in meters
     /// * `flight_width_m` - Width of flight in meters
     /// * `thickness_cm` - Slab thickness in cm
+    /// * `tread_depth_cm` - Tread depth in cm
+    /// * `riser_height_cm` - Riser height in cm
+    /// * `number_of_steps` - Number of steps
     ///
     /// # Returns
-    /// Concrete volume in m³
+    /// Total concrete volume in m³ (slab + fill)
     pub fn concrete_volume_m3(
         inclined_length_m: f64,
         flight_width_m: f64,
         thickness_cm: f64,
+        tread_depth_cm: f64,
+        riser_height_cm: f64,
+        number_of_steps: f64,
     ) -> f64 {
         let thickness_m = thickness_cm / 100.0;
-        inclined_length_m * flight_width_m * thickness_m
+        let tread_m = tread_depth_cm / 100.0;
+        let riser_m = riser_height_cm / 100.0;
+
+        // Slab volume
+        let slab_volume = inclined_length_m * flight_width_m * thickness_m;
+
+        // Fill volume (triangular prism under steps)
+        let fill_volume = 0.5 * tread_m * riser_m * number_of_steps * flight_width_m;
+
+        slab_volume + fill_volume
     }
 
     /// حساب عدد قضبان التسليح الرئيسي - Calculate number of main reinforcement bars
@@ -160,6 +177,9 @@ impl StairsCalculations {
             inclined_length,
             flight_width_m,
             stairs.slab_thickness_cm,
+            stairs.tread_depth_cm,
+            stairs.riser_height_cm,
+            stairs.number_of_steps,
         );
 
         // Main reinforcement

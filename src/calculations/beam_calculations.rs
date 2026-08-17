@@ -20,6 +20,43 @@ impl BeamCalculations {
         (weight_per_meter_kg * number_of_bars) / 1000.0 // Convert kg to tonnes
     }
 
+    /// حساب وزن التسليح الإضافي - Calculate shrinkage reinforcement weight per meter
+    /// Formula: Number of bars × Bar weight per meter
+    ///
+    /// # Arguments
+    /// * `bar_diameter_mm` - Diameter of shrinkage bars in mm
+    /// * `number_of_bars` - Number of shrinkage bars
+    ///
+    /// # Returns
+    /// Total weight of shrinkage reinforcement per meter in tonnes
+    pub fn shrinkage_reinforcement_weight_tonnes(bar_diameter_mm: f64, number_of_bars: f64) -> f64 {
+        let weight_per_meter_kg = (bar_diameter_mm * bar_diameter_mm) / 162.0;
+        (weight_per_meter_kg * number_of_bars) / 1000.0 // Convert kg to tonnes
+    }
+
+    /// حساب وزن القضبان العلوية والسفلية - Calculate top and bottom reinforcement weight
+    /// For strip foundations with separate top and bottom bars
+    ///
+    /// # Arguments
+    /// * `top_bars_count` - Number of top bars
+    /// * `top_bar_diameter_mm` - Top bar diameter in mm
+    /// * `bottom_bars_count` - Number of bottom bars
+    /// * `bottom_bar_diameter_mm` - Bottom bar diameter in mm
+    ///
+    /// # Returns
+    /// (top_weight, bottom_weight, total_weight) in tonnes per meter
+    pub fn foundation_main_reinforcement_tonnes(
+        top_bars_count: f64,
+        top_bar_diameter_mm: f64,
+        bottom_bars_count: f64,
+        bottom_bar_diameter_mm: f64,
+    ) -> (f64, f64, f64) {
+        let top_weight = Self::main_reinforcement_weight_tonnes(top_bar_diameter_mm, top_bars_count);
+        let bottom_weight = Self::main_reinforcement_weight_tonnes(bottom_bar_diameter_mm, bottom_bars_count);
+        let total = top_weight + bottom_weight;
+        (top_weight, bottom_weight, total)
+    }
+
     /// حساب عدد الاساور في المتر - Calculate number of stirrups per meter
     /// Formula: 1000 mm (1 meter) / Spacing (mm)
     ///

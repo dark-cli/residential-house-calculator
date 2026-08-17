@@ -16,22 +16,24 @@ name = "Residential Stairs Flight"
 # رمز الدرج - Stairs code
 code = "ST-RES-01"
 # الوصف - Description
-description = "Single flight residential staircase"
+description = "Single flight residential staircase - 3.4m story height"
 
 # ابعاد الدرج - Stair dimensions
 # عمق الدرجة - Tread depth (cm)
-tread_depth_cm = 28.0
+tread_depth_cm = 30.0
 # ارتفاع الدرجة - Riser height (cm)
 riser_height_cm = 17.0
 # عدد الدرجات - Number of steps
-number_of_steps = 12
+number_of_steps = 20
 # عرض الرحلة - Flight width (cm)
 flight_width_cm = 100.0
 # سمك الرقعة - Slab thickness (cm)
-slab_thickness_cm = 14.0
+slab_thickness_cm = 20.0
 
 # نوع الخلطة الخرسانية - Concrete mix type
 concrete_mix_type = "C30"
+# تكلفة القوالب - Formwork cost (fixed, not calculated)
+formwork_cost_iqd = 200000
 
 # التسليح الرئيسي - Main reinforcement (along stairs slope)
 [stairs.main_reinforcement]
@@ -65,6 +67,7 @@ flight_width_cm = 120.0
 slab_thickness_cm = 15.0
 
 concrete_mix_type = "C30"
+formwork_cost_iqd = 200000
 
 [stairs.main_reinforcement]
 bar_diameter_mm = 16.0

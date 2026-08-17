@@ -7,52 +7,19 @@
 # ===== تكوين الكمرات - BEAM CONFIGURATIONS =====
 
 [[beams]]
-# اسم الكمرة - Beam name/description
-name = "Beam 300×500"
-# رمز الكمرة - Beam section code
-code = "B300-500"
-# الوصف - Description
-description = "300mm wide × 500mm high beam section"
-
-# ابعاد القسم - Section dimensions (in mm)
-width_mm = 300.0                    # عرض الكمرة - Width
-height_mm = 500.0                   # ارتفاع الكمرة - Height
-
-# التسليح الرئيسي - Main reinforcement (bottom bars)
-[beams.main_reinforcement]
-# قطر التسليح - Bar diameter in mm
-bar_diameter_mm = 16.0
-# عدد القضبان - Number of bars
-number_of_bars = 3
-
-# تسليح الاساور - Stirrup reinforcement
-[beams.stirrup_reinforcement]
-# قطر القضيب - Stirrup bar diameter in mm (typical: 8 or 10)
-bar_diameter_mm = 10.0
-# المسافة - Spacing along beam length in mm
-spacing_mm = 150.0
-
-[[beams]]
-name = "Beam 250×500 (Test)"
-code = "B250-500"
-description = "250mm wide × 500mm high beam section - Test beam"
-width_mm = 250.0
-height_mm = 500.0
-
-[beams.main_reinforcement]
-bar_diameter_mm = 12.0
-number_of_bars = 6
-
-[beams.stirrup_reinforcement]
-bar_diameter_mm = 10.0
-spacing_mm = 150.0
-
-[[beams]]
 name = "Wall Beam 250×500 - جدار الكمرة"
 code = "WB250-500"
-description = "Wall beam around slab perimeter - 104m total length"
+description = "Wall beam sitting on perimeter walls with slab casting"
 width_mm = 250.0
 height_mm = 500.0
+# نوع الاستخدام - Use case: wall means it sits on walls, embedded in slab
+beam_use = "wall"
+# الارتفاع الكلي - Total depth including rise above slab (90cm = 900mm)
+total_depth_mm = 900.0
+# سمك الجدار - Wall thickness in cm
+wall_thickness_cm = 25.0
+# طول الجدار - Wall length in meters
+wall_length_m = 104.0
 
 [beams.main_reinforcement]
 bar_diameter_mm = 12.0
@@ -60,6 +27,68 @@ number_of_bars = 6
 
 [beams.stirrup_reinforcement]
 bar_diameter_mm = 10.0
+spacing_mm = 150.0
+
+# التسليح الإضافي - Shrinkage reinforcement (additional bars for concrete shrinkage)
+[beams.shrinkage_reinforcement]
+bar_diameter_mm = 10.0
+number_of_bars = 2
+
+# ===== أساسات الشريط - STRIP FOUNDATION BEAMS =====
+
+[[beams]]
+name = "Strip Foundation 60×40 - أساس شريط"
+code = "SF60-40"
+description = "Strip foundation beam 60mm wide × 40mm high - formwork on sides only"
+width_mm = 60.0
+height_mm = 40.0
+beam_use = "strip_foundation"
+# طول الأساس - Foundation length (optional, defaults to ground floor wall length from house.toml)
+# foundation_length_m = 104.0
+
+# التسليح الرئيسي العلوي - Top main reinforcement
+# Note: Strip foundations have separate top and bottom bars
+top_bars_count = 4.0
+top_bar_diameter_mm = 16.0
+# التسليح الرئيسي السفلي - Bottom main reinforcement
+bottom_bars_count = 5.0
+bottom_bar_diameter_mm = 16.0
+
+# Main reinforcement (not used for foundations, but required by struct)
+[beams.main_reinforcement]
+bar_diameter_mm = 16.0
+number_of_bars = 0
+
+# التسليح الثانوي - Secondary reinforcement (stirrups)
+[beams.stirrup_reinforcement]
+bar_diameter_mm = 12.0
+spacing_mm = 150.0
+
+[[beams]]
+name = "Strip Foundation 80×40 - أساس شريط"
+code = "SF80-40"
+description = "Strip foundation beam 80mm wide × 40mm high - formwork on sides only"
+width_mm = 80.0
+height_mm = 40.0
+beam_use = "strip_foundation"
+# طول الأساس - Foundation length (optional, defaults to ground floor wall length from house.toml)
+# foundation_length_m = 104.0
+
+# التسليح الرئيسي العلوي - Top main reinforcement
+top_bars_count = 4.0
+top_bar_diameter_mm = 16.0
+# التسليح الرئيسي السفلي - Bottom main reinforcement
+bottom_bars_count = 5.0
+bottom_bar_diameter_mm = 16.0
+
+# Main reinforcement (not used for foundations, but required by struct)
+[beams.main_reinforcement]
+bar_diameter_mm = 16.0
+number_of_bars = 0
+
+# التسليح الثانوي - Secondary reinforcement (stirrups)
+[beams.stirrup_reinforcement]
+bar_diameter_mm = 12.0
 spacing_mm = 150.0
 
 # [[beams]]

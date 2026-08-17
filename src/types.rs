@@ -256,15 +256,15 @@ pub struct FloorConfig {
     pub has_roof: bool,                  // هل يوجد سقف - Has roof/floor above
     #[serde(default)]
     pub roof_wall: Option<RoofWall>,     // معلومات السقف - Roof wall info (optional)
-    #[serde(default)]
-    pub outside_walls_double: bool,      // هل الجدران الخارجية ثنائية الطبقة - Are external walls double-layer
 }
 
 // الجدران الخاصة - Special/additional walls
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SpecialWall {
     pub name: String,                    // اسم الجدار - Wall name (in Arabic)
-    pub wall_length_m: Option<f64>,      // طول الجدار - Wall length in meters
+    #[serde(default)]
+    pub wall_type: Option<String>,       // نوع الجدار - Wall type ("foundation_wall", "garden_wall", etc.)
+    pub wall_length_m: Option<f64>,      // طول الجدار - Wall length in meters (optional, defaults to ground floor length)
     pub wall_height_m: f64,              // ارتفاع الجدار - Wall height in meters
 }
 
@@ -356,6 +356,18 @@ pub struct SlabConfig {
     // Concrete mix (optional)
     #[serde(default = "default_concrete_mix_type")]
     pub concrete_mix_type: String,             // نوع الخلطة - Concrete mix type/code (default: C30)
+
+    // Slab type/use case (for flexibility)
+    #[serde(default)]
+    pub slab_type: Option<String>,             // نوع الرقعة - "regular", "raft", etc.
+
+    // Slab area (optional, defaults to linked floor area)
+    #[serde(default)]
+    pub area_m2: Option<f64>,                  // مساحة الرقعة - Slab area in square meters (optional, defaults to floor area)
+
+    // Floor index (optional, for linking slab to specific floor)
+    #[serde(default)]
+    pub floor_index: Option<usize>,            // فهرس الطابق - Floor index (0=ground, 1=first, etc.) for default area
 }
 
 fn default_concrete_mix_type() -> String { "C30".to_string() }
@@ -380,6 +392,13 @@ pub struct StirrupReinforcement {
     pub spacing_mm: f64,                   // المسافة - Spacing along beam in mm
 }
 
+// التسليح الإضافي - Shrinkage reinforcement (additional bars)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ShrinkageReinforcement {
+    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
+    pub number_of_bars: f64,               // عدد القضبان - Number of bars
+}
+
 // الكمرة - Beam configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BeamConfig {
@@ -391,6 +410,34 @@ pub struct BeamConfig {
     pub height_mm: f64,                    // الارتفاع - Height in mm
     pub main_reinforcement: MainReinforcement,  // التسليح الرئيسي - Main bars
     pub stirrup_reinforcement: StirrupReinforcement, // الاساور - Stirrups
+
+    // Beam type/use case (for flexibility)
+    #[serde(default)]
+    pub beam_use: Option<String>,          // نوع الاستخدام - "regular", "wall", "strip_foundation", etc.
+
+    // Wall beam specific (optional)
+    #[serde(default)]
+    pub total_depth_mm: Option<f64>,       // الارتفاع الكلي - Total depth including rise above slab
+    #[serde(default)]
+    pub wall_thickness_cm: Option<f64>,    // سمك الجدار - Wall thickness (for calculating exposed formwork)
+    #[serde(default)]
+    pub wall_length_m: Option<f64>,        // طول الجدار - Length of wall the beam supports
+
+    // Additional reinforcement (shrinkage bars, etc.)
+    #[serde(default)]
+    pub shrinkage_reinforcement: Option<ShrinkageReinforcement>, // التسليح الإضافي - Additional reinforcement
+
+    // Strip foundation specific
+    #[serde(default)]
+    pub top_bars_count: Option<f64>,       // عدد القضبان العلوية - Number of top bars
+    #[serde(default)]
+    pub top_bar_diameter_mm: Option<f64>,  // قطر القضبان العلوية - Top bar diameter in mm
+    #[serde(default)]
+    pub bottom_bars_count: Option<f64>,    // عدد القضبان السفلية - Number of bottom bars
+    #[serde(default)]
+    pub bottom_bar_diameter_mm: Option<f64>, // قطر القضبان السفلية - Bottom bar diameter in mm
+    #[serde(default)]
+    pub foundation_length_m: Option<f64>,  // طول الأساس - Foundation length in meters (defaults to wall_length_m)
 }
 
 // Beams configuration file structure
@@ -428,6 +475,8 @@ pub struct StairsConfig {
     pub concrete_mix_type: String,         // نوع الخلطة - Concrete mix type
     pub main_reinforcement: StairsMainReinforcement,      // التسليح الرئيسي - Main bars
     pub transverse_reinforcement: StairsTransverseReinforcement, // التسليح المستعرض - Transverse bars
+    #[serde(default)]
+    pub formwork_cost_iqd: f64,            // تكلفة القوالب - Fixed formwork cost in IQD
 }
 
 // Stairs configuration file structure

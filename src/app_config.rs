@@ -19,7 +19,7 @@ pub struct AppConfig {
     pub debug: bool,
 
     /// نوع الجدار - Wall type (single for 12cm, double for 25cm)
-    #[arg(long, value_parser = parse_wall_variant, default_value = "single")]
+    #[arg(long, value_parser = parse_wall_variant, default_value = "double")]
     pub wall_type: WallVariant,
 }
 

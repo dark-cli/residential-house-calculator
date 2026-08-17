@@ -6,7 +6,7 @@ mod app_config;
 mod results_formatter;
 
 use app_config::AppConfig;
-use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config};
+use config::{load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config};
 use calculations::{BrickCalculations, MortarCalculations, WallMaterialsCalculations, SlabCalculations, SlabChairsCalculations, FormworkCalculations, BeamCalculations, StairsCalculations};
 use results_formatter::ResultsFormatter;
 use std::path::Path;
@@ -45,6 +45,14 @@ fn main() {
 
     let stairs_config = load_stairs_config(Path::new("data/stairs.toml"))
         .expect("Failed to load stairs.toml");
+
+    let house_config = load_house_config(Path::new("data/house.toml"))
+        .expect("Failed to load house.toml");
+
+    // Get ground floor wall length for default foundation beam length
+    let ground_floor_wall_length = house_config.house.floors.first()
+        .and_then(|floor| floor.wall_length_m)
+        .unwrap_or(60.0); // Fallback to 60m if not set
 
     // Get the first (default) items
     let mortar = &mortars_config.mortars[0];
@@ -111,6 +119,30 @@ fn main() {
         for slab in &slabs_config.slabs {
             println!("\n{:─^80}", format!(" {} ({}) ", slab.name, slab.tag));
 
+            // Determine slab area - use configured area or default to linked floor area
+            let slab_area = if let Some(area) = slab.area_m2 {
+                println!("  Area: {:.1}m² (manual override)", area);
+                area
+            } else {
+                // Get floor index from slab config, or default based on slab type/order
+                let floor_idx = slab.floor_index.unwrap_or_else(|| {
+                    // Default: raft uses floor 0 (ground), others use their order
+                    if slab.slab_type.as_deref() == Some("raft") { 0 } else { 0 }
+                });
+
+                let floor_area = house_config.house.floors
+                    .get(floor_idx)
+                    .map(|f| f.area_m2)
+                    .unwrap_or(100.0);
+
+                if slab.floor_index.is_some() {
+                    println!("  Area: {:.1}m² (Floor {})", floor_area, floor_idx);
+                } else {
+                    println!("  ⚠ Area: {:.1}m² (using floor {} area - no manual override set)", floor_area, floor_idx);
+                }
+                floor_area
+            };
+
             // Slab basic info
             println!("  Thickness: {}cm", slab.thickness_cm);
 
@@ -124,7 +156,6 @@ fn main() {
             // Get layers and calculate reinforcement steel
             let layers = slab.get_layers();
             if !layers.is_empty() {
-                let slab_area = 100.0; // Example: 100 m² for testing
                 let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab, slab_area);
                 let breakdown = SlabCalculations::steel_breakdown(slab, slab_area);
 
@@ -140,9 +171,9 @@ fn main() {
 
             // Calculate chairs if configured
             if let Some((concrete_qty, concrete_weight, spacer_qty, spacer_weight, total_weight, weight_per_m2)) =
-                SlabChairsCalculations::calculate_complete_chair_system(slab, 100.0)
+                SlabChairsCalculations::calculate_complete_chair_system(slab, slab_area)
             {
-                println!("\n  Support System (Chairs) for 100m²:");
+                println!("\n  Support System (Chairs) for {:.1}m²:", slab_area);
                 println!("    Concrete Chairs (Bottom Support):");
                 println!("      Quantity: {} pieces @ {}mm height, {}kg each",
                     concrete_qty as i32, slab.concrete_chairs.as_ref().unwrap().height_mm as i32,
@@ -160,12 +191,11 @@ fn main() {
                 println!("\n    Total Support System: {:.0} kg ({:.2} kg/m²)", total_weight, weight_per_m2);
             }
 
-            // Formwork calculations (example: 100m² slab, 3m height)
-            let slab_area = 100.0; // Example area for testing
+            // Formwork calculations
             let formwork_height_m = 3.0; // Example floor-to-floor height
             let formwork_area = FormworkCalculations::formwork_area_m2(slab_area, slab.thickness_cm, formwork_height_m);
 
-            println!("\n  Formwork/Shuttering (for {}m² slab, {}m height):", slab_area, formwork_height_m);
+            println!("\n  Formwork/Shuttering (for {:.1}m² slab, {}m height):", slab_area, formwork_height_m);
             println!("    Formwork Area: {:.2} m²", formwork_area);
 
             if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
@@ -199,17 +229,60 @@ fn main() {
         for beam in &beams_config.beams {
             println!("\n{:─^80}", format!(" {} ({}) ", beam.name, beam.code));
 
+            // Beam type/use case
+            if let Some(beam_use) = &beam.beam_use {
+                println!("  Type: {}", beam_use);
+            }
+
+            // For foundation beams, show which length is being used
+            if beam.beam_use.as_deref() == Some("strip_foundation") {
+                let using_length = beam.foundation_length_m.unwrap_or(ground_floor_wall_length);
+                if beam.foundation_length_m.is_none() {
+                    println!("  ⚠ Length: {:.1}m (using ground floor wall length - no manual override set)", using_length);
+                } else {
+                    println!("  Length: {:.1}m (manual override)", using_length);
+                }
+            }
+
             // Beam section info
             println!("  Section: {}mm × {}mm (Width × Height)", beam.width_mm as i32, beam.height_mm as i32);
+            if let Some(total_depth) = beam.total_depth_mm {
+                println!("  Total Depth: {}mm", total_depth as i32);
+            }
 
             // Get reinforcement breakdown per meter
-            let (main_weight, stirrup_weight, stirrups_count, total_weight) = BeamCalculations::reinforcement_breakdown_per_meter(beam);
+            let (main_weight, stirrup_weight, stirrups_count, _total_weight) = BeamCalculations::reinforcement_breakdown_per_meter(beam);
 
             println!("\n  Reinforcement per 1 meter:");
-            println!("    Main Bars: {} bars of {}mm diameter = {:.4} tonnes",
-                beam.main_reinforcement.number_of_bars as i32,
-                beam.main_reinforcement.bar_diameter_mm as i32,
-                main_weight);
+
+            // Determine if this is a foundation beam with top/bottom bars
+            let mut total_main_weight = main_weight;
+            let _is_foundation = if let Some(top_count) = beam.top_bars_count {
+                if let (Some(top_dia), Some(bottom_count), Some(bottom_dia)) =
+                    (beam.top_bar_diameter_mm, beam.bottom_bars_count, beam.bottom_bar_diameter_mm) {
+                    let (top_w, bottom_w, total_main) = BeamCalculations::foundation_main_reinforcement_tonnes(
+                        top_count, top_dia, bottom_count, bottom_dia
+                    );
+                    total_main_weight = total_main;
+                    println!("    Top Bars: {} bars of {}mm diameter = {:.4} tonnes",
+                        top_count as i32, top_dia as i32, top_w);
+                    println!("    Bottom Bars: {} bars of {}mm diameter = {:.4} tonnes",
+                        bottom_count as i32, bottom_dia as i32, bottom_w);
+                    true
+                } else {
+                    println!("    Main Bars: {} bars of {}mm diameter = {:.4} tonnes",
+                        beam.main_reinforcement.number_of_bars as i32,
+                        beam.main_reinforcement.bar_diameter_mm as i32,
+                        main_weight);
+                    false
+                }
+            } else {
+                println!("    Main Bars: {} bars of {}mm diameter = {:.4} tonnes",
+                    beam.main_reinforcement.number_of_bars as i32,
+                    beam.main_reinforcement.bar_diameter_mm as i32,
+                    main_weight);
+                false
+            };
 
             println!("\n    Stirrups: {}mm diameter @ {}mm spacing",
                 beam.stirrup_reinforcement.bar_diameter_mm as i32,
@@ -218,14 +291,36 @@ fn main() {
             println!("      Stirrups per meter: {:.1} pieces", stirrups_count);
             println!("      Total stirrup weight: {:.4} tonnes", stirrup_weight);
 
-            println!("\n    Total Steel per 1m: {:.4} tonnes", total_weight);
+            // Shrinkage reinforcement (if present)
+            if let Some(shrinkage) = &beam.shrinkage_reinforcement {
+                let shrinkage_weight = BeamCalculations::shrinkage_reinforcement_weight_tonnes(
+                    shrinkage.bar_diameter_mm,
+                    shrinkage.number_of_bars,
+                );
+                println!("\n    Shrinkage Reinforcement: {} bars of {}mm diameter = {:.4} tonnes",
+                    shrinkage.number_of_bars as i32,
+                    shrinkage.bar_diameter_mm as i32,
+                    shrinkage_weight);
+            }
+
+            let total_with_shrinkage = if let Some(shrinkage) = &beam.shrinkage_reinforcement {
+                let shrinkage_weight = BeamCalculations::shrinkage_reinforcement_weight_tonnes(
+                    shrinkage.bar_diameter_mm,
+                    shrinkage.number_of_bars,
+                );
+                total_main_weight + stirrup_weight + shrinkage_weight
+            } else {
+                total_main_weight + stirrup_weight
+            };
+
+            println!("\n    Total Steel per 1m: {:.4} tonnes", total_with_shrinkage);
 
             // Steel labor cost
             if let Some(steel_labor) = &labor_rates_config.steel_labor {
-                let steel_labor_cost = total_weight * steel_labor.cost_iqd_per_tonne;
+                let steel_labor_cost = total_with_shrinkage * steel_labor.cost_iqd_per_tonne;
                 println!("    Steel Labor (per meter): {} IQD/tonne × {:.4} tonnes = {} IQD",
                     steel_labor.cost_iqd_per_tonne as i32,
-                    total_weight,
+                    total_with_shrinkage,
                     steel_labor_cost as i64);
             }
         }
@@ -269,6 +364,8 @@ fn main() {
             println!("  Concrete Cost: {:.2} m³ × {} IQD/m³ = {} IQD",
                 concrete_vol, concrete_mix.price_iqd_per_m3 as i32,
                 (concrete_vol * concrete_mix.price_iqd_per_m3) as i64);
+
+            println!("\n  Formwork Cost (Fixed): {} IQD", stairs.formwork_cost_iqd as i64);
 
             println!("\n  Reinforcement Steel:");
             println!("    Main bars (along slope): {} bars × {}mm = {:.4} tonnes",

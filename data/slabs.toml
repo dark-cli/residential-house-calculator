@@ -14,6 +14,9 @@ name = "الدور الأرضي - Ground Floor Slab"
 # وسم الرقعة - Slab tag/identifier
 tag = "GF"
 
+# فهرس الطابق - Floor index (0=ground floor, 1=first floor, etc.)
+floor_index = 0
+
 # سمك الرقعة - Slab thickness
 thickness_cm = 20.0
 
@@ -70,6 +73,10 @@ rod_length_m = 0.6
 [[slabs]]
 name = "الدور الأول - First Floor Slab"
 tag = "FF"
+
+# فهرس الطابق - Floor index (1=first floor)
+floor_index = 1
+
 thickness_cm = 20.0
 
 # نوع الخلطة الخرسانية - Concrete mix type
@@ -98,6 +105,10 @@ rod_length_m = 0.6
 [[slabs]]
 name = "Test Slab 160m² - اختبار الرقعة"
 tag = "TEST"
+
+# فهرس الطابق - Floor index (0=ground floor)
+floor_index = 0
+
 thickness_cm = 20.0
 concrete_mix_type = "C30"
 
@@ -118,6 +129,32 @@ spacing_y_m = 1.2
 rod_diameter_mm = 8.0
 bend_height_mm = 100
 rod_length_m = 0.6
+
+# ===== نوع الرقعة: الأساس الطوفي - RAFT FOUNDATION SLAB =====
+# Raft slab: Foundation slab with only top reinforcement
+# No bottom layer, no chairs needed (sits directly on ground)
+
+[[slabs]]
+name = "الأساس الطوفي - Raft Foundation"
+tag = "RAFT"
+# نوع الرقعة - Slab type
+slab_type = "raft"
+# سمك الأساس - Foundation thickness
+thickness_cm = 40.0
+
+# نوع الخلطة الخرسانية - Concrete mix type
+concrete_mix_type = "C30"
+
+# مساحة الأساس - Foundation area (optional, defaults to ground floor area if not set)
+# area_m2 = 160.0
+
+# Simplified config: top and bottom reinforcement
+# Two layers with same specs (12mm @ 20cm spacing)
+bar_diameter_mm = 12.0
+spacing_cm = 20.0  # 20cm spacing for raft
+number_of_layers = 2  # Top AND bottom reinforcement
+
+# Note: No concrete_chairs or spacer_chairs for raft (sits on ground)
 
 # [[slabs]]
 # name = "الدور الثاني - Second Floor Slab"
