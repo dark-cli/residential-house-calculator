@@ -10,6 +10,8 @@ description = "طابوق جمهوري قياسي من الدرجة الأولى
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
+# نسبة الفقد - Damage/waste percentage (material property)
+damage_percentage = 5.0
 
 [[bricks]]
 tag = "grade_b"
@@ -18,6 +20,8 @@ description = "طابوق جمهوري قياسي من الدرجة الثاني
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
+# نسبة الفقد - Damage/waste percentage (material property)
+damage_percentage = 7.0
 
 [[bricks]]
 tag = "grade_c"
@@ -26,6 +30,8 @@ description = "طابوق جمهوري قياسي من الدرجة الثالث
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
+# نسبة الفقد - Damage/waste percentage (material property)
+damage_percentage = 10.0
 
 [[bricks]]
 tag = "red_brick"
@@ -34,3 +40,5 @@ description = "طابوق أحمر عالي الجودة - Premium quality red b
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
+# نسبة الفقد - Damage/waste percentage (material property)
+damage_percentage = 1.5

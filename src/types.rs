@@ -10,13 +10,12 @@ pub struct BrickType {
     pub height_cm: f64,                     // الارتفاع - Height in centimeters (cm)
     pub length_cm: f64,                     // الطول - Length in centimeters (cm)
     pub width_cm: f64,                      // العرض - Width in centimeters (cm)
-    // Pricing is now in BrickPrice
+    pub damage_percentage: f64,             // نسبة الفقد - Damage/waste percentage (material property)
+    // Pricing fields filled from prices.toml
     #[serde(skip)]
     pub price_iqd: f64,                     // Will be filled from prices.toml
     #[serde(skip)]
     pub bricks_per_unit: f64,               // Will be filled from prices.toml
-    #[serde(skip)]
-    pub damage_percentage: f64,             // Will be filled from prices.toml
     #[serde(skip)]
     pub workers_price_iqd_per_m3: f64,      // Will be filled from prices.toml
 }
