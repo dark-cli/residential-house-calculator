@@ -21,6 +21,18 @@ pub struct AppConfig {
     /// نوع الجدار - Wall type (single for 12cm, double for 25cm)
     #[arg(long, value_parser = parse_wall_variant, default_value = "double")]
     pub wall_type: WallVariant,
+
+    /// تخطي عرض الحسابات التفصيلية - Skip detailed calculations output
+    #[arg(long)]
+    pub no_logs: bool,
+
+    /// تصفية حسب القسم (وسم العنصر) - Filter by section tag
+    #[arg(long)]
+    pub section: Option<String>,
+
+    /// تصفية حسب المرحلة - Filter by construction phase
+    #[arg(long)]
+    pub phase: Option<String>,
 }
 
 fn parse_wall_variant(s: &str) -> Result<WallVariant, String> {

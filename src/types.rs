@@ -508,6 +508,8 @@ fn default_spacer_rod_length_m() -> f64 { 0.6 }
 pub struct SlabConfig {
     pub name: String,                          // اسم الرقعة - Slab name (in Arabic)
     pub tag: String,                           // وسم الرقعة - Slab identifier/tag
+    #[serde(default)]
+    pub parent: Option<String>,                // القالب الأب - Parent template for inheritance
     pub thickness_cm: f64,                     // السمك - Thickness in centimeters
 
     // Detailed configuration (optional)
@@ -580,6 +582,8 @@ pub struct BeamConfig {
     pub name: String,                      // اسم الكمرة - Beam name (in Arabic)
     pub code: String,                      // رمز الكمرة - Beam code (e.g., B300-500)
     #[serde(default)]
+    pub parent: Option<String>,            // القالب الأب - Parent template for inheritance
+    #[serde(default)]
     pub description: String,               // الوصف - Description
     pub width_mm: f64,                     // العرض - Width in mm
     pub height_mm: f64,                    // الارتفاع - Height in mm
@@ -649,6 +653,8 @@ pub struct StairsTransverseReinforcement {
 pub struct StairsConfig {
     pub name: String,                      // اسم الدرج - Stairs name (in Arabic)
     pub code: String,                      // رمز الدرج - Stairs code
+    #[serde(default)]
+    pub parent: Option<String>,            // القالب الأب - Parent template for inheritance
     #[serde(default)]
     pub description: String,               // الوصف - Description
     pub tread_depth_cm: f64,               // عمق الدرجة - Tread depth in cm

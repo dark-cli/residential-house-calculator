@@ -540,9 +540,12 @@ fn main() {
     }
 
     // ===== DISPLAY DETAILED CALCULATIONS IN CONSTRUCTION ORDER =====
-    println!("\n# DETAILED CALCULATIONS (Construction Order)\n");
+    if !config.no_logs {
+        println!("\n# DETAILED CALCULATIONS (Construction Order)\n");
+    }
 
-    for (_order, element) in &ordered_elements_for_details {
+    if !config.no_logs {
+        for (_order, element) in &ordered_elements_for_details {
         match element {
             ProjectElement::Beam(beam_element) => {
         let beam_template = beams_config.beams.iter()
@@ -955,6 +958,7 @@ fn main() {
         println!("\n---\n");
                 }
         }
+        }
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
@@ -969,6 +973,20 @@ fn main() {
     let mut current_phase: Option<String> = None;
 
     for element in &calculated_elements {
+        // Apply section filter (by tag)
+        if let Some(ref section) = config.section {
+            if element.tag != *section {
+                continue;
+            }
+        }
+
+        // Apply phase filter
+        if let Some(ref phase) = config.phase {
+            if element.phase.as_ref().map(|p| p.as_str()) != Some(phase.as_str()) {
+                continue;
+            }
+        }
+
         let elem_phase = element.phase.clone();
 
         // If phase changed, print subtotal for previous phase
