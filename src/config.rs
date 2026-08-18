@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::Path;
-use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates, BeamsConfig, StairsesConfig, FixedCosts};
+use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates, BeamsConfig, StairsesConfig, FixedCosts, BrickPricesConfig, ConstantsConfig};
 
 // تحميل ملف الطابوق - Load bricks configuration
 pub fn load_bricks_config(path: &Path) -> Result<BricksConfig, Box<dyn std::error::Error>> {
@@ -76,5 +76,19 @@ pub fn load_stairs_config(path: &Path) -> Result<StairsesConfig, Box<dyn std::er
 pub fn load_fixed_costs_config(path: &Path) -> Result<FixedCosts, Box<dyn std::error::Error>> {
     let content = fs::read_to_string(path)?;
     let config: FixedCosts = toml::from_str(&content)?;
+    Ok(config)
+}
+
+// تحميل ملف أسعار الطابوق - Load brick prices configuration
+pub fn load_brick_prices_config(path: &Path) -> Result<BrickPricesConfig, Box<dyn std::error::Error>> {
+    let content = fs::read_to_string(path)?;
+    let config: BrickPricesConfig = toml::from_str(&content)?;
+    Ok(config)
+}
+
+// تحميل ملف الثوابت - Load constants configuration
+pub fn load_constants_config(path: &Path) -> Result<ConstantsConfig, Box<dyn std::error::Error>> {
+    let content = fs::read_to_string(path)?;
+    let config: ConstantsConfig = toml::from_str(&content)?;
     Ok(config)
 }

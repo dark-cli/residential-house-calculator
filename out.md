@@ -1,62 +1,3 @@
-   Compiling house_calculator v0.1.0 (/home/max/dev/house_calcualter)
-warning: struct `MarkdownFormatter` is never constructed
- --> src/markdown_formatter.rs:4:12
-  |
-4 | pub struct MarkdownFormatter {
-  |            ^^^^^^^^^^^^^^^^^
-  |
-  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-warning: multiple associated items are never used
-  --> src/markdown_formatter.rs:9:12
-   |
- 8 | impl MarkdownFormatter {
-   | ---------------------- associated items in this implementation
- 9 |     pub fn new() -> Self {
-   |            ^^^
-...
-15 |     pub fn title(&mut self, text: &str) {
-   |            ^^^^^
-...
-19 |     pub fn heading2(&mut self, text: &str) {
-   |            ^^^^^^^^
-...
-23 |     pub fn heading3(&mut self, text: &str) {
-   |            ^^^^^^^^
-...
-27 |     pub fn section(&mut self, tag: &str, name: &str) {
-   |            ^^^^^^^
-...
-31 |     pub fn subsection(&mut self, text: &str) {
-   |            ^^^^^^^^^^
-...
-35 |     pub fn line(&mut self, text: &str) {
-   |            ^^^^
-...
-39 |     pub fn text(&mut self, text: &str) {
-   |            ^^^^
-...
-43 |     pub fn code_block(&mut self, text: &str) {
-   |            ^^^^^^^^^^
-...
-52 |     pub fn table(&mut self, headers: Vec<&str>, rows: Vec<Vec<String>>) {
-   |            ^^^^^
-...
-78 |     pub fn blank_line(&mut self) {
-   |            ^^^^^^^^^^
-...
-82 |     pub fn get_content(&self) -> &str {
-   |            ^^^^^^^^^^^
-...
-86 |     pub fn save_to_file(&self, path: &Path) -> std::io::Result<()> {
-   |            ^^^^^^^^^^^^
-...
-91 |     pub fn print(&self) {
-   |            ^^^^^
-
-warning: `house_calculator` (bin "house_calculator") generated 2 warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.44s
-     Running `target/debug/house_calculator`
 House Calculator - Tender Document Generator
 
 Loading configuration files...
@@ -92,14 +33,14 @@ Loading configuration files...
 
      Bricks material:  41324 IQD/m³
      Bricks labor:     50000 IQD/m³
-     Mortar material:  43971 IQD/m³
-     Total per m³:     135295 IQD/m³
+     Mortar material:  12941 IQD/m³
+     Total per m³:     104265 IQD/m³
 
 ### TOTAL COST
 
-     16.100m³ × 135295 IQD/m³ = 2 178 200 IQD
+     16.100m³ × 104265 IQD/m³ = 1 678 636 IQD
      Extras (concrete cube + plaster + water isolation): 500 000 IQD
-     SUBTOTAL: 2 678 200 IQD
+     SUBTOTAL: 2 178 636 IQD
 
 ---
 
@@ -114,13 +55,13 @@ Loading configuration files...
 
      Bricks material:  41324 IQD/m³
      Bricks labor:     50000 IQD/m³
-     Mortar material:  43971 IQD/m³
-     Total per m³:     135295 IQD/m³
+     Mortar material:  12941 IQD/m³
+     Total per m³:     104265 IQD/m³
 
 ### TOTAL COST
 
-     72.449m³ × 135295 IQD/m³ = 9 801 901 IQD
-     SUBTOTAL: 9 801 901 IQD
+     72.449m³ × 104265 IQD/m³ = 7 553 864 IQD
+     SUBTOTAL: 7 553 864 IQD
 
 ---
 
@@ -211,13 +152,13 @@ Loading configuration files...
 
      Bricks material:  41324 IQD/m³
      Bricks labor:     50000 IQD/m³
-     Mortar material:  43971 IQD/m³
-     Total per m³:     135295 IQD/m³
+     Mortar material:  12941 IQD/m³
+     Total per m³:     104265 IQD/m³
 
 ### TOTAL COST
 
-     72.449m³ × 135295 IQD/m³ = 9 801 901 IQD
-     SUBTOTAL: 9 801 901 IQD
+     72.449m³ × 104265 IQD/m³ = 7 553 864 IQD
+     SUBTOTAL: 7 553 864 IQD
 
 ---
 
@@ -292,13 +233,13 @@ Loading configuration files...
 
      Bricks material:  41324 IQD/m³
      Bricks labor:     50000 IQD/m³
-     Mortar material:  43971 IQD/m³
-     Total per m³:     135295 IQD/m³
+     Mortar material:  12941 IQD/m³
+     Total per m³:     104265 IQD/m³
 
 ### TOTAL COST
 
-     11.250m³ × 135295 IQD/m³ = 1 522 064 IQD
-     SUBTOTAL: 1 522 064 IQD
+     11.250m³ × 104265 IQD/m³ = 1 172 983 IQD
+     SUBTOTAL: 1 172 983 IQD
 
 ---
 
@@ -313,13 +254,67 @@ Loading configuration files...
 
      Bricks material:  41324 IQD/m³
      Bricks labor:     50000 IQD/m³
-     Mortar material:  43971 IQD/m³
-     Total per m³:     135295 IQD/m³
+     Mortar material:  12941 IQD/m³
+     Total per m³:     104265 IQD/m³
 
 ### TOTAL COST
 
-     53.666m³ × 135295 IQD/m³ = 7 260 668 IQD
-     SUBTOTAL: 7 260 668 IQD
+     53.666m³ × 104265 IQD/m³ = 5 595 455 IQD
+     SUBTOTAL: 5 595 455 IQD
+
+---
+
+
+# roof_access - Stairs
+
+  Materials: Concrete (C30)
+  Steps: 20, Tread: 30cm, Riser: 17cm, Width: 100cm
+  Concrete Volume: 1.889m³, Steel Reinforcement Weight: 0.4938t
+
+### COST BREAKDOWN
+
+     Concrete: 1.889m³ × 85000 IQD/m³ = 160 588 IQD
+     Steel:    0.4938t × (1000000 material + 150000 labor) = 567 901 IQD
+     Formwork: Fixed cost = 200 000 IQD
+     TOTAL: 928 490 IQD
+
+---
+
+
+# roof_access_room - wall
+
+  Materials: Bricks (grade_a), Mortar (standard)
+  Length: 14.00m, Masonry Height: 2.70m, Thickness: 25cm
+  Volume: Length 14.00m × Height 2.70m × Thickness 0.25m = 9.450m³
+
+### COST BREAKDOWN (per m³)
+
+     Bricks material:  41324 IQD/m³
+     Bricks labor:     50000 IQD/m³
+     Mortar material:  12941 IQD/m³
+     Total per m³:     104265 IQD/m³
+
+### TOTAL COST
+
+     9.450m³ × 104265 IQD/m³ = 985 306 IQD
+     SUBTOTAL: 985 306 IQD
+
+---
+
+
+# roof_access_room - Slab
+
+  Materials: Concrete (C30)
+  Area: 12.00m², Thickness: 20cm
+  Reinforcement: 12mm bars @ 15cm spacing (2 layers)
+  Steel Reinforcement Weight: 0.2844 tonnes
+
+### COST BREAKDOWN
+
+     Concrete: 2.400m³ × 85000 IQD/m³ = 204 000 IQD
+     Steel:    0.2844t × (1000000 material + 150000 labor) = 327 111 IQD
+     Formwork: 12.60m² × 15000 IQD/m² = 189 000 IQD
+     TOTAL: 720 111 IQD
 
 ---
 
@@ -327,16 +322,19 @@ Loading configuration files...
 
 | Element | Type | Quantity | Unit | Total Cost (IQD) |
 |---------|------|----------|------|-----------------|
-| foundation_raft | Slab | 160.00 | m² | 9 355 099 IQD |
-| foundation_wall | Wall (foundation_wall) [grade_a] | 107.33 | m | 2 678 200 IQD |
-| ground_floor | Wall (floor_walls) [grade_a] | 107.33 | m | 9 801 901 IQD |
-| wallbeam_ground | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 IQD |
-| ground_floor | Slab | 160.00 | m² | 9 490 481 IQD |
-| residential | Stairs | 1.00 | Flight | 434 662 IQD |
-| first_floor | Wall (floor_walls) [grade_a] | 107.33 | m | 9 801 901 IQD |
-| wallbeam_first | Beam (wall) [1.47t steel] | 107.33 | m | 4 839 746 IQD |
-| first_floor | Slab | 160.00 | m² | 9 490 481 IQD |
-| garden | Wall (double) [grade_a] | 15.00 | m | 1 522 064 IQD |
-| roof | Wall (double) [grade_a] | 107.33 | m | 7 260 668 IQD |
-|  | **GRAND TOTAL** |  |  | **69 514 950 IQD** |
+| foundation_raft | Slab | 64.00 | m³ | 9 355 099 IQD |
+| foundation_wall | Wall (foundation_wall) [grade_a] | 16.10 | m³ | 2 178 636 IQD |
+| ground_floor | Wall (floor_walls) [grade_a] | 72.45 | m³ | 7 553 864 IQD |
+| wallbeam_ground | Beam (wall) [1.47t steel] | 13.42 | m³ | 4 839 746 IQD |
+| ground_floor | Slab | 32.00 | m³ | 9 490 481 IQD |
+| residential | Stairs | 1.89 | m³ | 434 662 IQD |
+| first_floor | Wall (floor_walls) [grade_a] | 72.45 | m³ | 7 553 864 IQD |
+| wallbeam_first | Beam (wall) [1.47t steel] | 13.42 | m³ | 4 839 746 IQD |
+| first_floor | Slab | 32.00 | m³ | 9 490 481 IQD |
+| garden | Wall (double) [grade_a] | 11.25 | m³ | 1 172 983 IQD |
+| roof | Wall (double) [grade_a] | 53.67 | m³ | 5 595 455 IQD |
+| roof_access | Stairs | 1.89 | m³ | 434 662 IQD |
+| roof_access_room | Wall (double) [grade_a] | 9.45 | m³ | 985 306 IQD |
+| roof_access_room | Slab | 2.40 | m³ | 720 111 IQD |
+|  | **GRAND TOTAL** |  |  | **64 645 096 IQD** |
 

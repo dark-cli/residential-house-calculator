@@ -1,26 +1,132 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-// الطابوق - Brick types configuration
+// الطابوق - Brick types configuration (Physical properties only)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickType {
     pub tag: String,                        // وسم الطابوق - Brick tag/identifier
     pub name: String,                       // الاسم - Name (in Arabic)
     pub description: String,                // الوصف - Description
-    pub vendor: String,                     // المورد - Vendor/Supplier
-    pub price_iqd: f64,                     // السعر بالدينار - Price in Iraqi Dinars (IQD)
-    pub bricks_per_unit: f64,               // عدد الطابوق - Number of bricks at this price
-    pub damage_percentage: f64,             // نسبة الفقد - Damage/waste percentage (%)
     pub height_cm: f64,                     // الارتفاع - Height in centimeters (cm)
     pub length_cm: f64,                     // الطول - Length in centimeters (cm)
     pub width_cm: f64,                      // العرض - Width in centimeters (cm)
-    pub workers_price_iqd_per_m3: f64,      // أجرة العمال - Workers cost per m³ (IQD/m³)
+    // Pricing is now in BrickPrice
+    #[serde(skip)]
+    pub price_iqd: f64,                     // Will be filled from prices.toml
+    #[serde(skip)]
+    pub bricks_per_unit: f64,               // Will be filled from prices.toml
+    #[serde(skip)]
+    pub damage_percentage: f64,             // Will be filled from prices.toml
+    #[serde(skip)]
+    pub workers_price_iqd_per_m3: f64,      // Will be filled from prices.toml
 }
 
-// Bricks configuration file structure
+// Bricks configuration file structure (Physical properties only)
 #[derive(Debug, Serialize, Deserialize)]
 pub struct BricksConfig {
     pub bricks: Vec<BrickType>,
+}
+
+// الأسعار - Brick pricing configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BrickPrice {
+    pub brick_tag: String,                  // وسم الطابوق - References BrickType.tag
+    pub unit_price_iqd: f64,                // السعر بالدينار - Price in Iraqi Dinars (IQD)
+    pub bricks_per_unit: f64,               // عدد الطابوق - Number of bricks at this price
+    pub damage_percentage: f64,             // نسبة الفقد - Damage/waste percentage (%)
+    pub worker_cost_iqd_per_m3: f64,        // أجرة العمال - Workers cost per m³ (IQD/m³)
+    pub effective_date: String,             // تاريخ السعر - Price effective date
+}
+
+// Brick pricing configuration file structure
+#[derive(Debug, Serialize, Deserialize)]
+pub struct BrickPricesConfig {
+    pub brick_prices: Vec<BrickPrice>,
+}
+
+// الثوابت العامة - Global constants configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConstantsConfig {
+    #[serde(default)]
+    pub project: Option<ProjectConstants>,
+    #[serde(default)]
+    pub cement: Option<CementConstants>,
+    #[serde(default)]
+    pub sand: Option<SandConstants>,
+    #[serde(default)]
+    pub mortar: Option<MortarConstants>,
+    #[serde(default)]
+    pub labor_rates: Option<LaborRatesConstants>,
+    #[serde(default)]
+    pub concrete: Option<ConcreteConstants>,
+    #[serde(default)]
+    pub steel: Option<SteelConstants>,
+    #[serde(default)]
+    pub formwork: Option<FormworkConstants>,
+    #[serde(default)]
+    pub fixed_costs: Option<FixedCostsConstants>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProjectConstants {
+    pub name: Option<String>,
+    pub version: Option<String>,
+    pub currency: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CementConstants {
+    pub density_kg_per_m3: Option<f64>,
+    pub weight_per_bag_kg: Option<f64>,
+    pub price_iqd_per_bag: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SandConstants {
+    pub density_kg_per_m3: Option<f64>,
+    pub price_iqd_per_m3: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MortarConstants {
+    pub cement_volume_per_m3: Option<f64>,
+    pub sand_volume_per_m3: Option<f64>,
+    pub water_volume_per_m3: Option<f64>,
+    pub percentage: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LaborRatesConstants {
+    pub brick_worker_iqd_per_m3: Option<f64>,
+    pub concrete_worker_iqd_per_m3: Option<f64>,
+    pub steel_worker_iqd_per_ton: Option<f64>,
+    pub formwork_worker_iqd_per_m2: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteConstants {
+    pub c30_price_iqd_per_m3: Option<f64>,
+    pub c25_price_iqd_per_m3: Option<f64>,
+    pub c20_price_iqd_per_m3: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SteelConstants {
+    pub rolled_price_iqd_per_ton: Option<f64>,
+    pub imported_price_iqd_per_ton: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FormworkConstants {
+    pub labor_cost_iqd_per_m2: Option<f64>,
+    pub slab_overhead_m: Option<f64>,
+    pub include_raft_bottom: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FixedCostsConstants {
+    pub foundation_wall_extras_iqd: Option<f64>,
+    pub stairs_formwork_iqd: Option<f64>,
 }
 
 // نوع الجدار - Wall type variant

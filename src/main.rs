@@ -7,7 +7,7 @@ mod results_formatter;
 mod markdown_formatter;
 
 use app_config::AppConfig;
-use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config};
+use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config, load_brick_prices_config, load_constants_config};
 use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
 use std::path::Path;
 
@@ -88,6 +88,12 @@ fn main() {
     let bricks_config = load_bricks_config(Path::new("data/bricks.toml"))
         .expect("Failed to load bricks.toml");
 
+    let brick_prices_config = load_brick_prices_config(Path::new("data/prices.toml"))
+        .expect("Failed to load prices.toml");
+
+    let _constants_config = load_constants_config(Path::new("data/constants.toml"))
+        .expect("Failed to load constants.toml");
+
     let walls_config = load_walls_config(Path::new("data/walls.toml"))
         .expect("Failed to load walls.toml");
 
@@ -117,6 +123,18 @@ fn main() {
 
     let house_config = load_house_config(Path::new("data/house.toml"))
         .expect("Failed to load house.toml");
+
+    // Merge brick properties with pricing data
+    let mut bricks = bricks_config.bricks;
+    for brick in &mut bricks {
+        if let Some(price) = brick_prices_config.brick_prices.iter()
+            .find(|p| p.brick_tag == brick.tag) {
+            brick.price_iqd = price.unit_price_iqd;
+            brick.bricks_per_unit = price.bricks_per_unit;
+            brick.damage_percentage = price.damage_percentage;
+            brick.workers_price_iqd_per_m3 = price.worker_cost_iqd_per_m3;
+        }
+    }
 
     let mut calculated_elements = Vec::new();
 
@@ -437,7 +455,7 @@ fn main() {
 
             ProjectElement::Wall(wall_element) => {
                 // Find brick type for this wall
-                let wall_brick = bricks_config.bricks.iter()
+                let wall_brick = bricks.iter()
                     .find(|b| b.tag == wall_element.brick_type)
                     .expect(&format!("Brick type '{}' not found for wall '{}'", wall_element.brick_type, wall_element.tag));
 
@@ -848,7 +866,7 @@ fn main() {
         println!("\n---\n");
             }
             ProjectElement::Wall(wall_element) => {
-        let wall_brick = bricks_config.bricks.iter()
+        let wall_brick = bricks.iter()
             .find(|b| b.tag == wall_element.brick_type)
             .expect(&format!("Brick type '{}' not found", wall_element.brick_type));
 

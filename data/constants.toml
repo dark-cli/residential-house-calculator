@@ -1,0 +1,84 @@
+# ملف الثوابت العامة
+# Global Constants Configuration File
+# جميع الأسعار بالدينار العراقي - All prices in Iraqi Dinars (IQD)
+
+[project]
+name = "Residential House Calculator"
+version = "2.0.0"
+currency = "IQD"
+
+# ===== مواد البناء - MATERIALS =====
+
+[cement]
+# كثافة الاسمنت - Cement density (kg/m³)
+density_kg_per_m3 = 1400
+# وزن الكيس الواحد - Weight per bag in kg
+weight_per_bag_kg = 50
+# سعر الكيس - Price per bag in IQD
+price_iqd_per_bag = 5000
+
+[sand]
+# كثافة الرمل الرطب - Wet sand density (kg/m³)
+density_kg_per_m3 = 1600
+# سعر المتر المكعب - Price per m³ in IQD
+price_iqd_per_m3 = 25000
+
+# ===== المونة - MORTAR =====
+
+[mortar]
+# حجم الاسمنت في المونة - Cement volume per m³ of mortar
+cement_volume_per_m3 = 0.333
+# حجم الرمل في المونة - Sand volume per m³ of mortar
+sand_volume_per_m3 = 1.0
+# حجم الماء في المونة - Water volume per m³ of mortar
+water_volume_per_m3 = 0.10
+# نسبة المونة - Mortar percentage of wall volume
+percentage = 0.11765
+
+# ===== أجور العمال - LABOR RATES =====
+
+[labor_rates]
+# أجرة عمال البناء بالطابوق - Brick worker cost per m³
+brick_worker_iqd_per_m3 = 50000
+# أجرة عمال الخرسانة - Concrete worker cost per m³
+concrete_worker_iqd_per_m3 = 85000
+# أجرة عمال التسليح - Steel worker cost per ton
+steel_worker_iqd_per_ton = 150000
+# أجرة عمال الدعامات - Formwork worker cost per m²
+formwork_worker_iqd_per_m2 = 15000
+
+# ===== الخرسانة - CONCRETE =====
+
+[concrete]
+# سعر خليط C30 - C30 mix price per m³
+c30_price_iqd_per_m3 = 85000
+# سعر خليط C25 - C25 mix price per m³
+c25_price_iqd_per_m3 = 75000
+# سعر خليط C20 - C20 mix price per m³
+c20_price_iqd_per_m3 = 70000
+
+# ===== التسليح - STEEL REINFORCEMENT =====
+
+[steel]
+# سعر الحديد الملفوف - Rolled steel price per ton
+rolled_price_iqd_per_ton = 1000000
+# سعر الحديد المستورد - Imported steel price per ton
+imported_price_iqd_per_ton = 1200000
+
+# ===== الدعامات - FORMWORK =====
+
+[formwork]
+# سعر أجرة الدعامات - Formwork labor cost per m²
+labor_cost_iqd_per_m2 = 15000
+# الارتفاع الإضافي للدعامات على السقف - Overhead for slabs in meters
+slab_overhead_m = 3.0
+# هل تشمل قاع الرقعة الخرسانية - Include raft foundation bottom in formwork
+include_raft_bottom = false
+
+# ===== الأسعار الثابتة - FIXED COSTS =====
+
+[fixed_costs]
+# تكاليف إضافية لجدار الأساس - Foundation wall extras
+foundation_wall_extras_iqd = 500000
+# تكلفة الدعامات للدرجات - Stairs formwork fixed cost
+stairs_formwork_iqd = 200000
