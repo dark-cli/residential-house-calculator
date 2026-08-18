@@ -8,28 +8,24 @@ brick_tag = "grade_a"
 unit_price_iqd = 3250000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 50000
-effective_date = "2024-08-18"
 
 [[brick_prices]]
 brick_tag = "grade_b"
 unit_price_iqd = 3000000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 50000
-effective_date = "2024-08-18"
 
 [[brick_prices]]
 brick_tag = "grade_c"
 unit_price_iqd = 2500000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 50000
-effective_date = "2024-08-18"
 
 [[brick_prices]]
 brick_tag = "red_brick"
 unit_price_iqd = 5000000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 60000
-effective_date = "2024-08-18"
 
 # ===== أسعار المواد الخام - RAW MATERIALS PRICES =====
 
@@ -53,14 +49,12 @@ tag = "rebar_rolled"
 name = "الحديد الملفوف"
 price_iqd_per_ton = 1000000
 vendor = "Iraqi supplier"
-effective_date = "2024-08-18"
 
 [[steel_prices]]
 tag = "rebar_imported"
 name = "الحديد المستورد"
 price_iqd_per_ton = 1200000
 vendor = "Turkish supplier"
-effective_date = "2024-08-18"
 
 # ===== أسعار خلطات الخرسانة - CONCRETE MIX PRICES =====
 
