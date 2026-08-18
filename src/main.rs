@@ -18,6 +18,7 @@ struct CalculatedElement {
     quantity: f64,
     unit: String,
     total_cost_iqd: f64,
+    phase: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -252,6 +253,7 @@ fn main() {
                     quantity: concrete_volume,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
+                    phase: slab_element.phase.clone(),
                 });
             }
 
@@ -392,6 +394,7 @@ fn main() {
                     quantity: concrete_volume_m3,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
+                    phase: beam_element.phase.clone(),
                 });
             }
 
@@ -450,6 +453,7 @@ fn main() {
                     quantity: concrete_volume,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
+                    phase: stairs_element.phase.clone(),
                 });
             }
 
@@ -529,6 +533,7 @@ fn main() {
                     quantity: wall_volume_m3,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
+                    phase: wall_element.phase.clone(),
                 });
             }
         }
@@ -955,21 +960,51 @@ fn main() {
     // ===== DISPLAY SUMMARY TABLE =====
     println!("# PROJECT SUMMARY\n");
 
-    println!("| Element | Type | Quantity | Unit | Total Cost (IQD) |");
-    println!("|---------|------|----------|------|-----------------|");
+    println!("| Phase | Element | Type | Quantity | Unit | Total Cost (IQD) |");
+    println!("|-------|---------|------|----------|------|-----------------|");
 
+    // Group elements by phase
     let mut grand_total = 0.0;
+    let mut current_phase_total = 0.0;
+    let mut current_phase: Option<String> = None;
+
     for element in &calculated_elements {
-        println!("| {} | {} | {:.2} | {} | {} IQD |",
+        let elem_phase = element.phase.clone();
+
+        // If phase changed, print subtotal for previous phase
+        if elem_phase != current_phase {
+            if current_phase.is_some() && current_phase_total > 0.0 {
+                println!("| **{} Subtotal** | | | | | **{} IQD** |",
+                    current_phase.as_ref().unwrap(),
+                    format_number_with_spaces(current_phase_total)
+                );
+            }
+            current_phase = elem_phase.clone();
+            current_phase_total = 0.0;
+        }
+
+        let phase_str = elem_phase.as_ref().map(|p| p.as_str()).unwrap_or("Other");
+        println!("| {} | {} | {} | {:.2} | {} | {} IQD |",
+            phase_str,
             element.tag,
             element.element_type,
             element.quantity,
             element.unit,
             format_number_with_spaces(element.total_cost_iqd)
         );
+
         grand_total += element.total_cost_iqd;
+        current_phase_total += element.total_cost_iqd;
     }
 
-    println!("|  | **GRAND TOTAL** |  |  | **{} IQD** |", format_number_with_spaces(grand_total));
+    // Print last phase subtotal
+    if current_phase.is_some() && current_phase_total > 0.0 {
+        println!("| **{} Subtotal** | | | | | **{} IQD** |",
+            current_phase.unwrap(),
+            format_number_with_spaces(current_phase_total)
+        );
+    }
+
+    println!("|  | **GRAND TOTAL** | | | | **{} IQD** |", format_number_with_spaces(grand_total));
     println!();
 }

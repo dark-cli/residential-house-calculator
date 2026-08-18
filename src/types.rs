@@ -383,6 +383,8 @@ pub struct SlabElement {
     pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for area default (optional)
     #[serde(default)]
     pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    #[serde(default)]
+    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
 }
 
 // عنصر الكمرة - Beam element reference in house
@@ -396,6 +398,8 @@ pub struct BeamElement {
     pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for length default (optional)
     #[serde(default)]
     pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    #[serde(default)]
+    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
 }
 
 // عنصر الدرج - Stairs element reference in house
@@ -405,6 +409,8 @@ pub struct StairsElement {
     pub template_ref: String,            // مرجع القالب - Reference to stairs template
     #[serde(default)]
     pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    #[serde(default)]
+    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
 }
 
 // عنصر الجدار - Wall element in house
@@ -420,6 +426,8 @@ pub struct WallElement {
     pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for defaults (optional)
     #[serde(default)]
     pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    #[serde(default)]
+    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
 }
 
 // عناصر المنزل - House elements organization

@@ -60,24 +60,28 @@ tag = "foundation_raft"
 template_ref = "raft_foundation"
 floor_index = 0  # Uses ground_floor area (160m²)
 order = 1
+phase = "Foundation"
 
 [[house.elements.slabs]]
 tag = "ground_floor"
 template_ref = "standard_20cm"
 floor_index = 0  # Uses ground_floor area if not overridden
 order = 5
+phase = "Structure"
 
 [[house.elements.slabs]]
 tag = "first_floor"
 template_ref = "standard_20cm"
 floor_index = 1  # Uses first_floor area if not overridden
 order = 9
+phase = "Structure"
 
 [[house.elements.slabs]]
 tag = "roof_access_room"
 template_ref = "standard_20cm"
 floor_index = 2  # References roof_access floor with 12m² area
 order = 13
+phase = "Roof Access"
 
 # الكمرات - Beams
 # ترتيب الحساب - Calculation order: wallbeam_ground=4, wallbeam_first=8
@@ -87,12 +91,14 @@ tag = "wallbeam_ground"
 template_ref = "WB250-500"
 floor_index = 0  # Uses ground_floor wall_length_m if length_m not set
 order = 4
+phase = "Structure"
 
 [[house.elements.beams]]
 tag = "wallbeam_first"
 template_ref = "WB250-500"
 floor_index = 1  # Uses first_floor wall_length_m if length_m not set
 order = 8
+phase = "Structure"
 
 # الدرجات - Stairs
 # ترتيب الحساب - Calculation order: residential=6, roof_access=11
@@ -100,11 +106,13 @@ order = 8
 tag = "residential"
 template_ref = "ST-RES-01"
 order = 6
+phase = "Structure"
 
 [[house.elements.stairs]]
 tag = "roof_access"
 template_ref = "ST-RES-01"
 order = 11
+phase = "Roof Access"
 
 # الجدران - Walls
 # ترتيب الحساب - Calculation order (bottom to top):
@@ -118,6 +126,7 @@ brick_type = "grade_a"
 floor_index = 0  # Defaults to ground_floor wall_length_m if wall_length_m not set
 masonry_height_m = 0.6
 order = 2
+phase = "Foundation"
 
 # جدران الأرضيات - Floor perimeter walls (calculated from floor area if not set)
 [[house.elements.walls]]
@@ -127,6 +136,7 @@ brick_type = "grade_a"
 floor_index = 0  # Uses ground_floor area formula: perimeter = 6*sqrt(area/2) if not set
 masonry_height_m = 2.7
 order = 3
+phase = "Structure"
 
 [[house.elements.walls]]
 tag = "first_floor"
@@ -135,6 +145,7 @@ brick_type = "grade_a"
 floor_index = 1  # Uses first_floor area formula
 masonry_height_m = 2.7
 order = 7
+phase = "Structure"
 
 # جدار الحديقة - Garden wall (double layer, at ground level)
 [[house.elements.walls]]
@@ -144,6 +155,7 @@ brick_type = "grade_a"
 wall_length_m = 15.0  # Fully specified, 15m
 masonry_height_m = 3.0
 order = 10
+phase = "Exterior"
 
 # جدار السقف - Roof wall (double layer, around floor perimeter at ground level)
 [[house.elements.walls]]
@@ -153,6 +165,7 @@ brick_type = "grade_a"
 floor_index = 0  # Uses ground floor perimeter
 masonry_height_m = 2.0
 order = 10
+phase = "Exterior"
 
 # جدار غرفة الوصول للسقف - Roof Access Room wall
 [[house.elements.walls]]
@@ -162,3 +175,4 @@ brick_type = "grade_a"
 wall_length_m = 14.0
 masonry_height_m = 2.7
 order = 12
+phase = "Roof Access"
