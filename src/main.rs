@@ -125,14 +125,14 @@ fn main() {
     let house_config = load_house_config(Path::new("data/project/house.toml"))
         .expect("Failed to load house.toml");
 
-    // Merge brick properties with pricing data
+    // Merge brick pricing data with brick properties
     let mut bricks = bricks_config.bricks;
     for brick in &mut bricks {
         if let Some(price) = brick_prices_config.brick_prices.iter()
             .find(|p| p.brick_tag == brick.tag) {
             brick.price_iqd = price.unit_price_iqd;
             brick.bricks_per_unit = price.bricks_per_unit;
-            brick.damage_percentage = price.damage_percentage;
+            // damage_percentage is now loaded directly from bricks.toml
             brick.workers_price_iqd_per_m3 = price.worker_cost_iqd_per_m3;
         }
     }

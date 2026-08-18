@@ -32,7 +32,6 @@ pub struct BrickPrice {
     pub brick_tag: String,                  // وسم الطابوق - References BrickType.tag
     pub unit_price_iqd: f64,                // السعر بالدينار - Price in Iraqi Dinars (IQD)
     pub bricks_per_unit: f64,               // عدد الطابوق - Number of bricks at this price
-    pub damage_percentage: f64,             // نسبة الفقد - Damage/waste percentage (%)
     pub worker_cost_iqd_per_m3: f64,        // أجرة العمال - Workers cost per m³ (IQD/m³)
     pub effective_date: String,             // تاريخ السعر - Price effective date
 }

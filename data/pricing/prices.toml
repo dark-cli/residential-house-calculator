@@ -7,7 +7,6 @@
 brick_tag = "grade_a"
 unit_price_iqd = 3250000
 bricks_per_unit = 17600
-damage_percentage = 5.0
 worker_cost_iqd_per_m3 = 50000
 effective_date = "2024-08-18"
 
@@ -15,7 +14,6 @@ effective_date = "2024-08-18"
 brick_tag = "grade_b"
 unit_price_iqd = 3000000
 bricks_per_unit = 17600
-damage_percentage = 7.0
 worker_cost_iqd_per_m3 = 50000
 effective_date = "2024-08-18"
 
@@ -23,7 +21,6 @@ effective_date = "2024-08-18"
 brick_tag = "grade_c"
 unit_price_iqd = 2500000
 bricks_per_unit = 17600
-damage_percentage = 10.0
 worker_cost_iqd_per_m3 = 50000
 effective_date = "2024-08-18"
 
@@ -31,7 +28,6 @@ effective_date = "2024-08-18"
 brick_tag = "red_brick"
 unit_price_iqd = 5000000
 bricks_per_unit = 17600
-damage_percentage = 1.5
 worker_cost_iqd_per_m3 = 60000
 effective_date = "2024-08-18"
 
