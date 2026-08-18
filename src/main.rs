@@ -386,17 +386,9 @@ fn main() {
 
                 let total_cost = concrete_cost + steel_cost + formwork_cost;
 
-                let beam_type_name = if beam_template.is_strip_foundation() {
-                    "strip_foundation"
-                } else if beam_template.is_wall_beam() {
-                    "wall"
-                } else {
-                    "regular"
-                };
-
                 calculated_elements.push(CalculatedElement {
                     tag: beam_element.tag.clone(),
-                    element_type: format!("Beam ({}) [{}]", beam_type_name, format!("{:.2}t steel", total_steel_tonnes)),
+                    element_type: "Beam".to_string(),
                     quantity: concrete_volume_m3,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
@@ -535,7 +527,7 @@ fn main() {
 
                 calculated_elements.push(CalculatedElement {
                     tag: wall_element.tag.clone(),
-                    element_type: format!("Wall ({}) [{}]", wall_element.wall_type, wall_element.brick_type),
+                    element_type: "Wall".to_string(),
                     quantity: wall_volume_m3,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
@@ -988,16 +980,9 @@ fn main() {
 
         let mut phase_total = 0.0;
         for element in elements {
-            // Shorten type for readability
-            let type_short = if element.element_type.len() > 30 {
-                format!("{}...", &element.element_type[..27])
-            } else {
-                element.element_type.clone()
-            };
-
             println!("| {} | {} | {:.0} | {} | {} |",
                 element.tag,
-                type_short,
+                element.element_type,
                 element.quantity,
                 element.unit,
                 format_number_with_spaces(element.total_cost_iqd)
