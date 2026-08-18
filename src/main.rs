@@ -127,9 +127,10 @@ fn main() {
 
     // Merge brick pricing data with brick properties
     let mut bricks = bricks_config.bricks;
+    let brick_prices = brick_prices_config.brick.unwrap_or_default();
+
     for brick in &mut bricks {
-        if let Some(price) = brick_prices_config.brick_prices.iter()
-            .find(|p| p.brick_tag == brick.tag) {
+        if let Some(price) = brick_prices.get(&brick.tag) {
             brick.price_iqd = price.unit_price_iqd;
             brick.bricks_per_unit = price.bricks_per_unit;
             // damage_percentage is now loaded directly from bricks.toml
@@ -218,8 +219,7 @@ fn main() {
                 let steel_material = materials_config.steel().first()
                     .expect("No steel types found in materials");
                 let steel_material_cost = steel_material.price_iqd;
-                let steel_labor_cost = labor_rates_config.steel_labor.as_ref()
-                    .map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+                let steel_labor_cost = labor_rates_config.get_steel_labor_cost();
                 let steel_total_per_tonne = steel_material_cost + steel_labor_cost;
                 let steel_cost = steel_weight * steel_total_per_tonne;
 
@@ -239,11 +239,7 @@ fn main() {
                     // Regular slab: full area formwork
                     slab_area + (slab_template.thickness_cm / 100.0) * 3.0
                 };
-                let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
-                    formwork_area * formwork_labor.cost_iqd_per_m2
-                } else {
-                    0.0
-                };
+                let formwork_cost = formwork_area * labor_rates_config.get_formwork_labor_cost();
 
                 let total_cost = concrete_cost + steel_cost + formwork_cost;
 
@@ -353,8 +349,7 @@ fn main() {
                     .expect(&format!("Steel type '{}' not found in materials", beam_template.steel_type));
 
                 let steel_material_cost = steel_material.price_iqd;
-                let steel_labor_cost = labor_rates_config.steel_labor.as_ref()
-                    .map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+                let steel_labor_cost = labor_rates_config.get_steel_labor_cost();
                 let steel_total_per_tonne = steel_material_cost + steel_labor_cost;
                 let steel_cost = total_steel_tonnes * steel_total_per_tonne;
 
@@ -378,11 +373,7 @@ fn main() {
                     (2.0 * (beam_template.height_mm as f64 / 1000.0) +
                      (beam_template.width_mm as f64 / 1000.0)) * beam_length
                 };
-                let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
-                    formwork_area_m2 * formwork_labor.cost_iqd_per_m2
-                } else {
-                    0.0
-                };
+                let formwork_cost = formwork_area_m2 * labor_rates_config.get_formwork_labor_cost();
 
                 let total_cost = concrete_cost + steel_cost + formwork_cost;
 
@@ -435,11 +426,7 @@ fn main() {
                     (stairs_template.number_of_steps / 100.0);
                 let total_steel = main_steel_weight + transverse_steel_weight;
 
-                let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-                    total_steel * steel_labor.cost_iqd_per_tonne
-                } else {
-                    0.0
-                };
+                let steel_cost = total_steel * labor_rates_config.get_steel_labor_cost();
 
                 let formwork_cost = stairs_template.formwork_cost_iqd;
 
@@ -522,7 +509,7 @@ fn main() {
 
                 // Add foundation wall extras if this is a foundation wall
                 if wall_element.tag == "foundation_wall" {
-                    total_cost += fixed_costs_config.foundation_wall_extras.total_cost_iqd;
+                    total_cost += fixed_costs_config.get_foundation_wall_cost();
                 }
 
                 calculated_elements.push(CalculatedElement {
@@ -620,7 +607,7 @@ fn main() {
                 .find(|m| m.tag == beam_template.steel_type)
                 .unwrap();
             let steel_material_rate = steel_material.price_iqd;
-            let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+            let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
             let steel_cost = total * (steel_material_rate + steel_labor_rate);
 
             // Concrete cost
@@ -636,7 +623,7 @@ fn main() {
             let formwork_area_m2 = (2.0 * ((beam_template.width_mm as f64 / 1000.0) +
                                            (beam_template.height_mm as f64 / 1000.0))) *
                                    beam_length;
-            let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
+            let formwork_labor_rate = labor_rates_config.get_formwork_labor_cost();
             let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 
             let total_cost = concrete_cost + steel_cost + formwork_cost;
@@ -673,14 +660,14 @@ fn main() {
             let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
 
             let formwork_area_m2 = 2.0 * (beam_template.height_mm as f64 / 1000.0) * beam_length;
-            let formwork_labor_rate = labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0);
+            let formwork_labor_rate = labor_rates_config.get_formwork_labor_cost();
             let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 
             let steel_material = materials_config.steel().iter()
                 .find(|m| m.tag == beam_template.steel_type)
                 .unwrap();
             let steel_material_rate = steel_material.price_iqd;
-            let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+            let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
             let steel_cost = total_steel * (steel_material_rate + steel_labor_rate);
 
             let total_cost = concrete_cost + steel_cost + formwork_cost;
@@ -744,7 +731,7 @@ fn main() {
             .find(|m| m.tag == "rebar_rolled")
             .unwrap();
         let steel_material_rate = steel_material.price_iqd;
-        let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+        let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
         let steel_cost = steel_weight * (steel_material_rate + steel_labor_rate);
 
         let formwork_area = if slab_template.is_raft() {
@@ -762,11 +749,7 @@ fn main() {
             // Regular slab: full area formwork
             slab_area + (slab_template.thickness_cm / 100.0) * 3.0
         };
-        let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
-            formwork_area * formwork_labor.cost_iqd_per_m2
-        } else {
-            0.0
-        };
+        let formwork_cost = formwork_area * labor_rates_config.get_formwork_labor_cost();
 
         let total_cost = concrete_cost + steel_cost + formwork_cost;
 
@@ -787,7 +770,7 @@ fn main() {
         println!("### COST BREAKDOWN\n");
         println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {} IQD", concrete_volume, concrete_mix.price_iqd_per_m3, format_number_with_spaces(concrete_cost));
         println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {} IQD", steel_weight, steel_material_rate, steel_labor_rate, format_number_with_spaces(steel_cost));
-        println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD", formwork_area, labor_rates_config.formwork_labor.as_ref().map(|r| r.cost_iqd_per_m2).unwrap_or(0.0), format_number_with_spaces(formwork_cost));
+        println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD", formwork_area, labor_rates_config.get_formwork_labor_cost(), format_number_with_spaces(formwork_cost));
         println!("     TOTAL: {} IQD", format_number_with_spaces(total_cost));
         println!("\n---\n");
             }
@@ -830,7 +813,7 @@ fn main() {
             .find(|m| m.tag == "rebar_rolled")
             .unwrap();
         let steel_material_rate = steel_material.price_iqd;
-        let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+        let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
         let steel_cost = total_steel * (steel_material_rate + steel_labor_rate);
 
         let formwork_cost = stairs_template.formwork_cost_iqd;
@@ -914,7 +897,7 @@ fn main() {
         // Add foundation wall extras if this is a foundation wall
         let mut foundation_extras_cost = 0.0;
         if wall_element.tag == "foundation_wall" {
-            foundation_extras_cost = fixed_costs_config.foundation_wall_extras.total_cost_iqd;
+            foundation_extras_cost = fixed_costs_config.get_foundation_wall_cost();
             total_cost += foundation_extras_cost;
         }
 

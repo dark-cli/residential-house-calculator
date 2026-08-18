@@ -1,111 +1,87 @@
 # ملف الأسعار الشامل - Comprehensive Pricing Configuration
 # جميع الأسعار والتكاليف بالدينار العراقي - All prices and costs in Iraqi Dinars (IQD)
+# Organized in hierarchical structure: [material.variant]
 
 # ===== أسعار الطابوق - BRICK PRICES =====
 
-[[brick_prices]]
-brick_tag = "grade_a"
+[brick.grade_a]
 unit_price_iqd = 3250000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 50000
 
-[[brick_prices]]
-brick_tag = "grade_b"
+[brick.grade_b]
 unit_price_iqd = 3000000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 50000
 
-[[brick_prices]]
-brick_tag = "grade_c"
+[brick.grade_c]
 unit_price_iqd = 2500000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 50000
 
-[[brick_prices]]
-brick_tag = "red_brick"
+[brick.red_brick]
 unit_price_iqd = 5000000
 bricks_per_unit = 17600
 worker_cost_iqd_per_m3 = 60000
 
 # ===== أسعار المواد الخام - RAW MATERIALS PRICES =====
 
-[cement]
-# اسمنت بورتلاندي - Portland Cement
-tag = "portland_50kg"
+[cement.default]
 price_iqd = 5000
-unit = "bag"           # كيس 50 كغ - 50 kg bag
-weight_per_bag_kg = 50
+unit = "bag"
 
-[sand]
-# رمل ناعم - Fine Sand
-tag = "fine_sand"
+[sand.default]
 price_iqd = 25000
-unit = "m³"            # متر مكعب - cubic meter
+unit = "m³"
 
 # ===== أسعار التسليح - REINFORCEMENT STEEL PRICES =====
 
-[[steel_prices]]
-tag = "rebar_rolled"
-name = "الحديد الملفوف"
+[steel.rebar_rolled]
 price_iqd_per_ton = 1000000
 vendor = "Iraqi supplier"
 
-[[steel_prices]]
-tag = "rebar_imported"
-name = "الحديد المستورد"
+[steel.rebar_imported]
 price_iqd_per_ton = 1200000
 vendor = "Turkish supplier"
 
 # ===== أسعار خلطات الخرسانة - CONCRETE MIX PRICES =====
 
-[[concrete_prices]]
-# خلطة C30 - للاستخدام العام
-code = "C30"
+[concrete.c30]
 price_iqd_per_m3 = 85000
 usage = "عام - General use"
 
-[[concrete_prices]]
-# خلطة C25 - للجدران والأساسات
-code = "C25"
+[concrete.c25]
 price_iqd_per_m3 = 75000
 usage = "جدران وأساسات - Walls and foundations"
 
-[[concrete_prices]]
-# خلطة C20 - للأساسات الثقيلة
-code = "C20"
+[concrete.c20]
 price_iqd_per_m3 = 70000
 usage = "أساسات ثقيلة - Heavy foundations"
 
 # ===== تكاليف العمالة - LABOR COSTS =====
 
-[labor_steel]
-# تكلفة عمالة التسليح - Steel/Reinforcement labor
+[labor.steel]
 cost_iqd_per_tonne = 150000
 description = "تسليح الحديد - Reinforcement steel placement (cutting, tying, positioning)"
 
-[labor_concrete]
-# تكلفة عمالة الخرسانة - Concrete labor
+[labor.concrete]
 cost_iqd_per_m3 = 0
 description = "صب الخرسانة - Concrete pouring, vibration, and finishing (not yet included)"
 
-[labor_formwork]
-# تكلفة عمالة الحدادة - Formwork/Shuttering labor
+[labor.formwork]
 cost_iqd_per_m2 = 15000
 description = "الدعامات - Formwork setup and removal"
 
-[labor_brick]
-# تكلفة عمالة البناء بالطابوق - Brick laying labor
+[labor.brick]
 cost_iqd_per_m3 = 50000
-description = "بناء الطابوق - Brick laying (default, overridden by specific brick types in brick_prices)"
+description = "بناء الطابوق - Brick laying (default, overridden by specific brick types)"
 
-[labor_mortar]
-# تكلفة عمالة المونة - Mortar labor
+[labor.mortar]
 cost_iqd_per_m3 = 30000
 description = "مخلوط المونة - Mortar mixing and application"
 
 # ===== التكاليف الثابتة - FIXED COSTS =====
 
-[fixed_foundation_wall_extras]
-# تكاليف إضافية لجدار الأساس - Foundation wall additional costs
+[fixed.foundation_wall]
 description = "مكعب خرسانة + عزل مائي + تلييس - Concrete cube base + water isolation + plaster coating"
 cost_iqd = 500000

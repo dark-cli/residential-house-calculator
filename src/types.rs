@@ -29,7 +29,6 @@ pub struct BricksConfig {
 // الأسعار - Brick pricing configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickPrice {
-    pub brick_tag: String,                  // وسم الطابوق - References BrickType.tag
     pub unit_price_iqd: f64,                // السعر بالدينار - Price in Iraqi Dinars (IQD)
     pub bricks_per_unit: f64,               // عدد الطابوق - Number of bricks at this price
     pub worker_cost_iqd_per_m3: f64,        // أجرة العمال - Workers cost per m³ (IQD/m³)
@@ -38,7 +37,26 @@ pub struct BrickPrice {
 // Brick pricing configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
 pub struct BrickPricesConfig {
-    pub brick_prices: Vec<BrickPrice>,
+    #[serde(default)]
+    pub brick: Option<std::collections::HashMap<String, BrickPrice>>,
+    #[serde(default)]
+    pub concrete: Option<std::collections::HashMap<String, ConcreteMixPrice>>,
+    #[serde(default)]
+    pub steel: Option<std::collections::HashMap<String, SteelPrice>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteMixPrice {
+    pub price_iqd_per_m3: f64,
+    #[serde(default)]
+    pub usage: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SteelPrice {
+    pub price_iqd_per_ton: f64,
+    #[serde(default)]
+    pub vendor: String,
 }
 
 // الثوابت العامة - Global constants configuration
@@ -279,19 +297,60 @@ impl MaterialsProductConfig {
     }
 }
 
-// أسعار العمالة - Labor rates configuration
+// أسعار العمالة - Labor rates configuration (hierarchical structure)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LaborRates {
     #[serde(default)]
-    pub steel_labor: Option<SteelLaborRate>,      // عمالة الحديد - Steel labor rate
+    pub labor: Option<std::collections::HashMap<String, LaborRateValue>>, // Labor rates by type (steel, concrete, etc.)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LaborRateValue {
     #[serde(default)]
-    pub concrete_labor: Option<ConcreteLaborRate>, // عمالة الخرسانة - Concrete labor rate
+    pub cost_iqd_per_tonne: Option<f64>,          // Steel labor: cost per tonne
     #[serde(default)]
-    pub formwork_labor: Option<FormworkLaborRate>, // عمالة الحدادة - Formwork labor rate
+    pub cost_iqd_per_m3: Option<f64>,             // Concrete/brick/mortar labor: cost per m³
     #[serde(default)]
-    pub brick_labor: Option<BrickLaborRate>,       // عمالة الطابوق - Brick labor rate
+    pub cost_iqd_per_m2: Option<f64>,             // Formwork labor: cost per m²
     #[serde(default)]
-    pub mortar_labor: Option<MortarLaborRate>,     // عمالة المونة - Mortar labor rate
+    pub description: String,                      // Description
+}
+
+impl LaborRates {
+    pub fn get_steel_labor_cost(&self) -> f64 {
+        self.labor.as_ref()
+            .and_then(|l| l.get("steel"))
+            .and_then(|s| s.cost_iqd_per_tonne)
+            .unwrap_or(0.0)
+    }
+
+    pub fn get_formwork_labor_cost(&self) -> f64 {
+        self.labor.as_ref()
+            .and_then(|l| l.get("formwork"))
+            .and_then(|f| f.cost_iqd_per_m2)
+            .unwrap_or(0.0)
+    }
+
+    pub fn get_concrete_labor_cost(&self) -> f64 {
+        self.labor.as_ref()
+            .and_then(|l| l.get("concrete"))
+            .and_then(|c| c.cost_iqd_per_m3)
+            .unwrap_or(0.0)
+    }
+
+    pub fn get_brick_labor_cost(&self) -> f64 {
+        self.labor.as_ref()
+            .and_then(|l| l.get("brick"))
+            .and_then(|b| b.cost_iqd_per_m3)
+            .unwrap_or(0.0)
+    }
+
+    pub fn get_mortar_labor_cost(&self) -> f64 {
+        self.labor.as_ref()
+            .and_then(|l| l.get("mortar"))
+            .and_then(|m| m.cost_iqd_per_m3)
+            .unwrap_or(0.0)
+    }
 }
 
 // Labor rate for steel reinforcement
@@ -334,16 +393,26 @@ pub struct MortarLaborRate {
     pub description: String,                    // الوصف - Description
 }
 
-// التكاليف الثابتة - Fixed costs configuration
+// التكاليف الثابتة - Fixed costs configuration (hierarchical structure)
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FoundationWallExtras {
+pub struct FixedCost {
     pub description: String,                    // الوصف - Description
-    pub total_cost_iqd: f64,                    // التكلفة الإجمالية - Total cost in IQD
+    pub cost_iqd: f64,                          // التكلفة - Cost in IQD
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FixedCosts {
-    pub foundation_wall_extras: FoundationWallExtras,  // تكاليف جدار الأساس الإضافية
+    #[serde(default)]
+    pub fixed: Option<std::collections::HashMap<String, FixedCost>>, // Fixed costs by type (foundation_wall, etc.)
+}
+
+impl FixedCosts {
+    pub fn get_foundation_wall_cost(&self) -> f64 {
+        self.fixed.as_ref()
+            .and_then(|f| f.get("foundation_wall"))
+            .map(|c| c.cost_iqd)
+            .unwrap_or(0.0)
+    }
 }
 
 // السقف - Roof/ceiling wall configuration
