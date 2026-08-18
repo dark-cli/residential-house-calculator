@@ -952,13 +952,9 @@ fn main() {
     // ===== DISPLAY SUMMARY TABLE =====
     println!("# PROJECT SUMMARY\n");
 
-    println!("| Phase | Element | Type | Quantity | Unit | Total Cost (IQD) |");
-    println!("|-------|---------|------|----------|------|-----------------|");
-
-    // Group elements by phase
+    // Group elements by phase while preserving order
+    let mut phases: Vec<(String, Vec<&CalculatedElement>)> = Vec::new();
     let mut grand_total = 0.0;
-    let mut current_phase_total = 0.0;
-    let mut current_phase: Option<String> = None;
 
     for element in &calculated_elements {
         // Apply section filter (by tag)
@@ -975,42 +971,43 @@ fn main() {
             }
         }
 
-        let elem_phase = element.phase.clone();
-
-        // If phase changed, print subtotal for previous phase
-        if elem_phase != current_phase {
-            if current_phase.is_some() && current_phase_total > 0.0 {
-                println!("| **{} Subtotal** | | | | | **{} IQD** |",
-                    current_phase.as_ref().unwrap(),
-                    format_number_with_spaces(current_phase_total)
-                );
-            }
-            current_phase = elem_phase.clone();
-            current_phase_total = 0.0;
+        let phase_key = element.phase.clone().unwrap_or_else(|| "Other".to_string());
+        if let Some(pos) = phases.iter().position(|(p, _)| p == &phase_key) {
+            phases[pos].1.push(element);
+        } else {
+            phases.push((phase_key, vec![element]));
         }
-
-        let phase_str = elem_phase.as_ref().map(|p| p.as_str()).unwrap_or("Other");
-        println!("| {} | {} | {} | {:.2} | {} | {} IQD |",
-            phase_str,
-            element.tag,
-            element.element_type,
-            element.quantity,
-            element.unit,
-            format_number_with_spaces(element.total_cost_iqd)
-        );
-
         grand_total += element.total_cost_iqd;
-        current_phase_total += element.total_cost_iqd;
     }
 
-    // Print last phase subtotal
-    if current_phase.is_some() && current_phase_total > 0.0 {
-        println!("| **{} Subtotal** | | | | | **{} IQD** |",
-            current_phase.unwrap(),
-            format_number_with_spaces(current_phase_total)
-        );
+    // Print table by phase
+    for (phase, elements) in phases {
+        println!("**{}**\n", phase);
+        println!("| Element | Type | Qty | Unit | Cost (IQD) |");
+        println!("|---------|------|-----|------|------------|");
+
+        let mut phase_total = 0.0;
+        for element in elements {
+            // Shorten type for readability
+            let type_short = if element.element_type.len() > 30 {
+                format!("{}...", &element.element_type[..27])
+            } else {
+                element.element_type.clone()
+            };
+
+            println!("| {} | {} | {:.0} | {} | {} |",
+                element.tag,
+                type_short,
+                element.quantity,
+                element.unit,
+                format_number_with_spaces(element.total_cost_iqd)
+            );
+            phase_total += element.total_cost_iqd;
+        }
+        println!("| | **Subtotal** | | | **{} IQD** |", format_number_with_spaces(phase_total));
+        println!();
     }
 
-    println!("|  | **GRAND TOTAL** | | | | **{} IQD** |", format_number_with_spaces(grand_total));
+    println!("**GRAND TOTAL: {} IQD**", format_number_with_spaces(grand_total));
     println!();
 }
