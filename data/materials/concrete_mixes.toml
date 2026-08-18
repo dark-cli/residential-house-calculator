@@ -16,8 +16,8 @@ sand_ratio_parts = 1.5
 # نسبة الركام - Aggregate ratio (parts)
 aggregate_ratio_parts = 3.0
 
-# السعر - Price per cubic meter in IQD
-price_iqd_per_m3 = 65000
+# السعر - Price per cubic meter in IQD (see pricing/prices.toml for updates)
+price_iqd_per_m3 = 70000
 
 # الاستخدام - Typical usage
 usage = "General slabs, non-structural elements"
@@ -31,6 +31,7 @@ cement_ratio_parts = 1.0
 sand_ratio_parts = 1.5
 aggregate_ratio_parts = 2.0
 
+# السعر - Price per cubic meter in IQD (see pricing/prices.toml for updates)
 price_iqd_per_m3 = 85000
 
 usage = "Standard floors, structural slabs, beams"

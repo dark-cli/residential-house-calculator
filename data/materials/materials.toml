@@ -9,7 +9,7 @@ tag = "portland_50kg"
 # الاسمنت البورتلاندي - Portland Cement
 name = "الاسمنت البورتلاندي"
 description = "اسمنت بورتلاندي عادي - 50 كيلوغرام"
-# السعر بالدينار للكيس - Price in IQD per bag
+# السعر بالدينار للكيس - Price in IQD per bag (see pricing/prices.toml for updates)
 price_iqd = 5000
 # وحدة السعر - Unit of price
 unit = "bag"  # الوحدة: كيس - Unit: bag (50 kg)
@@ -25,7 +25,7 @@ tag = "fine_sand"
 # الرمل الناعم - Fine Sand
 name = "الرمل الناعم"
 description = "رمل ناعم للبناء والمونة"
-# السعر بالدينار للمتر المكعب - Price in IQD per cubic meter
+# السعر بالدينار للمتر المكعب - Price in IQD per cubic meter (see pricing/prices.toml for updates)
 price_iqd = 25000
 # كثافة الرمل الرطب - Wet sand density (kg/m³)
 density_kg_per_m3 = 1600
@@ -40,7 +40,7 @@ tag = "rebar_rolled"
 name = "الروهان - Rolled Steel"
 description = "حديد تسليح الرولة - جميع أقطار التسليح"
 vendor = "Iraqi supplier"
-# السعر بالدينار للطن - Price in IQD per ton
+# السعر بالدينار للطن - Price in IQD per ton (see pricing/prices.toml for updates)
 price_iqd = 1000000
 # وحدة السعر - Unit of price
 unit = "ton"  # الوحدة: طن - Unit: ton
@@ -51,7 +51,7 @@ tag = "rebar_imported"
 name = "الحديد المستورد - Imported Steel"
 description = "حديد تسليح مستورد - جودة أعلى"
 vendor = "Turkish supplier"
-# السعر بالدينار للطن - Price in IQD per ton
+# السعر بالدينار للطن - Price in IQD per ton (see pricing/prices.toml for updates)
 price_iqd = 1200000
 # وحدة السعر - Unit of price
 unit = "ton"
@@ -70,7 +70,7 @@ cement_ratio_parts = 1.0
 sand_ratio_parts = 2.0
 # نسبة الركام - Aggregate ratio
 aggregate_ratio_parts = 4.0
-# السعر بالدينار للمتر المكعب - Price per m³ in IQD
+# السعر - Price per cubic meter in IQD (see pricing/prices.toml for updates)
 price_iqd_per_m3 = 85000
 # الاستخدام - Typical usage
 usage = "الاستخدام العام - General use"
@@ -87,7 +87,7 @@ cement_ratio_parts = 1.0
 sand_ratio_parts = 2.5
 # نسبة الركام - Aggregate ratio
 aggregate_ratio_parts = 5.0
-# السعر بالدينار للمتر المكعب - Price per m³ in IQD
+# السعر - Price per cubic meter in IQD (see pricing/prices.toml for updates)
 price_iqd_per_m3 = 75000
 # الاستخدام - Typical usage
 usage = "الجدران والأساسات - Walls and foundations"
@@ -104,7 +104,7 @@ cement_ratio_parts = 0.8
 sand_ratio_parts = 3.0
 # نسبة الركام - Aggregate ratio
 aggregate_ratio_parts = 6.0
-# السعر بالدينار للمتر المكعب - Price per m³ in IQD
+# السعر - Price per cubic meter in IQD (see pricing/prices.toml for updates)
 price_iqd_per_m3 = 70000
 # الاستخدام - Typical usage
 usage = "الأساسات الثقيلة - Heavy foundations"
