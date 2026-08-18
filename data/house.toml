@@ -43,6 +43,14 @@ masonry_height_m = 3.0
 brick_type = "grade_b"
 has_roof = false
 
+[[house.floors]]
+tag = "roof_access"
+name = "غرفة الوصول للسقف - Roof Access Room"
+area_m2 = 12.0
+masonry_height_m = 2.7
+brick_type = "grade_a"
+has_roof = false
+
 # ===== عناصر المنزل - HOUSE ELEMENTS =====
 
 # الرقعات الخرسانية - Concrete slabs
@@ -65,6 +73,12 @@ template_ref = "standard_20cm"
 floor_index = 1  # Uses first_floor area if not overridden
 order = 9
 
+[[house.elements.slabs]]
+tag = "roof_access_room"
+template_ref = "standard_20cm"
+floor_index = 2  # References roof_access floor with 12m² area
+order = 13
+
 # الكمرات - Beams
 # ترتيب الحساب - Calculation order: wallbeam_ground=4, wallbeam_first=8
 
@@ -81,11 +95,16 @@ floor_index = 1  # Uses first_floor wall_length_m if length_m not set
 order = 8
 
 # الدرجات - Stairs
-# ترتيب الحساب - Calculation order: residential=6
+# ترتيب الحساب - Calculation order: residential=6, roof_access=11
 [[house.elements.stairs]]
 tag = "residential"
 template_ref = "ST-RES-01"
 order = 6
+
+[[house.elements.stairs]]
+tag = "roof_access"
+template_ref = "ST-RES-01"
+order = 11
 
 # الجدران - Walls
 # ترتيب الحساب - Calculation order (bottom to top):
@@ -134,3 +153,12 @@ brick_type = "grade_a"
 floor_index = 0  # Uses ground floor perimeter
 masonry_height_m = 2.0
 order = 10
+
+# جدار غرفة الوصول للسقف - Roof Access Room wall
+[[house.elements.walls]]
+tag = "roof_access_room"
+wall_type = "double"
+brick_type = "grade_a"
+wall_length_m = 14.0
+masonry_height_m = 2.7
+order = 12
