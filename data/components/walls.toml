@@ -3,14 +3,14 @@
 # الجدران تُعرّف حسب عدد طبقات الطابوق، والسمك يُحسب من أبعاد الطابوق
 # Walls defined by number of brick layers, thickness calculated from brick dimensions
 
-[[walls]]
-# جدار أحادي الطبقة - Single-Layer Wall
-# السمك = ارتفاع الطابوق (7.5cm for standard brick)
-name = "جدار أحادي الطبقة"
-description = "جدار واحد من الطابوق بسمك = ارتفاع الطابوق"
-wall_type = "single"
-# سمك المونة - Mortar thickness between bricks
-mortar_thickness_cm = 1.0
+# [[walls]]
+# # جدار أحادي الطبقة - Single-Layer Wall
+# # السمك = ارتفاع الطابوق (7.5cm for standard brick)
+# name = "جدار أحادي الطبقة"
+# description = "جدار واحد من الطابوق بسمك = ارتفاع الطابوق"
+# wall_type = "single"
+# # سمك المونة - Mortar thickness between bricks
+# mortar_thickness_cm = 1.0
 
 [[walls]]
 # جدار ثنائي الطبقة - Double-Layer Wall

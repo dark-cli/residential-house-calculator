@@ -86,43 +86,43 @@ fn main() {
     // Load configuration files
     println!("Loading configuration files...\n");
 
-    let bricks_config = load_bricks_config(Path::new("data/bricks.toml"))
+    let bricks_config = load_bricks_config(Path::new("data/materials/bricks.toml"))
         .expect("Failed to load bricks.toml");
 
-    let brick_prices_config = load_brick_prices_config(Path::new("data/prices.toml"))
+    let brick_prices_config = load_brick_prices_config(Path::new("data/pricing/prices.toml"))
         .expect("Failed to load prices.toml");
 
-    let _constants_config = load_constants_config(Path::new("data/constants.toml"))
+    let _constants_config = load_constants_config(Path::new("data/calculations/constants.toml"))
         .expect("Failed to load constants.toml");
 
-    let walls_config = load_walls_config(Path::new("data/walls.toml"))
+    let walls_config = load_walls_config(Path::new("data/components/walls.toml"))
         .expect("Failed to load walls.toml");
 
-    let mortars_config = load_mortars_config(Path::new("data/mortars.toml"))
+    let mortars_config = load_mortars_config(Path::new("data/materials/mortars.toml"))
         .expect("Failed to load mortars.toml");
 
-    let materials_config = load_materials_config(Path::new("data/materials.toml"))
+    let materials_config = load_materials_config(Path::new("data/materials/materials.toml"))
         .expect("Failed to load materials.toml");
 
-    let slabs_config = load_slabs_config(Path::new("data/slabs.toml"))
+    let slabs_config = load_slabs_config(Path::new("data/components/slabs.toml"))
         .expect("Failed to load slabs.toml");
 
-    let concrete_mixes_config = load_concrete_mixes_config(Path::new("data/concrete_mixes.toml"))
+    let concrete_mixes_config = load_concrete_mixes_config(Path::new("data/materials/concrete_mixes.toml"))
         .expect("Failed to load concrete_mixes.toml");
 
-    let labor_rates_config = load_labor_rates_config(Path::new("data/labor_rates.toml"))
+    let labor_rates_config = load_labor_rates_config(Path::new("data/pricing/labor_rates.toml"))
         .expect("Failed to load labor_rates.toml");
 
-    let beams_config = load_beams_config(Path::new("data/beams.toml"))
+    let beams_config = load_beams_config(Path::new("data/components/beams.toml"))
         .expect("Failed to load beams.toml");
 
-    let stairs_config = load_stairs_config(Path::new("data/stairs.toml"))
+    let stairs_config = load_stairs_config(Path::new("data/components/stairs.toml"))
         .expect("Failed to load stairs.toml");
 
-    let fixed_costs_config = load_fixed_costs_config(Path::new("data/fixed_costs.toml"))
+    let fixed_costs_config = load_fixed_costs_config(Path::new("data/pricing/fixed_costs.toml"))
         .expect("Failed to load fixed_costs.toml");
 
-    let house_config = load_house_config(Path::new("data/house.toml"))
+    let house_config = load_house_config(Path::new("data/project/house.toml"))
         .expect("Failed to load house.toml");
 
     // Merge brick properties with pricing data
