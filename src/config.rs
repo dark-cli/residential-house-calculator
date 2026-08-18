@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::Path;
-use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates, BeamsConfig, StairsesConfig, FixedCosts, BrickPricesConfig, ConstantsConfig, CalculationsConfig};
+use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates, BeamsConfig, StairsesConfig, FixedCosts, BrickPricesConfig, ConstantsConfig};
 
 // تحميل ملف الطابوق - Load bricks configuration
 pub fn load_bricks_config(path: &Path) -> Result<BricksConfig, Box<dyn std::error::Error>> {
@@ -90,12 +90,5 @@ pub fn load_brick_prices_config(path: &Path) -> Result<BrickPricesConfig, Box<dy
 pub fn load_constants_config(path: &Path) -> Result<ConstantsConfig, Box<dyn std::error::Error>> {
     let content = fs::read_to_string(path)?;
     let config: ConstantsConfig = toml::from_str(&content)?;
-    Ok(config)
-}
-
-// تحميل ملف الحسابات والثوابت - Load calculations and formula parameters configuration
-pub fn load_calculations_config(path: &Path) -> Result<CalculationsConfig, Box<dyn std::error::Error>> {
-    let content = fs::read_to_string(path)?;
-    let config: CalculationsConfig = toml::from_str(&content)?;
     Ok(config)
 }
