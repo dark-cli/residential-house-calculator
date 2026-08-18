@@ -203,18 +203,18 @@
   },
   "active": "d79f70ad01749a54",
   "lastOpenFiles": [
-    "data/house.toml.tmp.336820.b38df4eee962",
-    "data/house.toml.tmp.336820.f4bdabd029cc",
-    "data/house.toml.tmp.336820.5b3b49dc7112",
-    "data/house.toml.tmp.336820.58c7b40ef18a",
-    "data/house.toml.tmp.336820.6101ac92d133",
-    "BRICK_COST_COMPLETE_CALCULATIONS.md.tmp.336820.547f49926a9d",
-    "out.md",
-    "BRICK_CALCULATIONS_DETAILED.md",
-    "BRICK_COST_COMPLETE_CALCULATIONS.md.tmp.336820.e171482c84a8",
     "target/debug/deps/house_calculator-e73d9bff18bb844d",
-    "target/debug/deps/house_calculator-e73d9bff18bb844d.tmp019ee8b",
-    "target/debug/deps/rustcNr5clg/symbols.o",
-    "target/debug/deps/rustcNr5clg/raw-dylibs"
+    "target/debug/deps/house_calculator-e73d9bff18bb844d.tmp0522d48",
+    "target/debug/deps/rustcj2xMcN/symbols.o",
+    "target/debug/deps/rustcj2xMcN/raw-dylibs",
+    "target/debug/deps/rustcj2xMcN",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfzumx5qq-1dveykc-51jdcn7lqvdj29c1c443sacg8/work-products.bin",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfzumx5qq-1dveykc-51jdcn7lqvdj29c1c443sacg8/query-cache.bin",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfzumx5qq-1dveykc-51jdcn7lqvdj29c1c443sacg8/esjs8d34107d07ix3tug7yo8q.o",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfzumx5qq-1dveykc-51jdcn7lqvdj29c1c443sacg8/enzocqjagkyp9mpwnjon6sh1k.o",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfzumx5qq-1dveykc-51jdcn7lqvdj29c1c443sacg8/e7kz5wgaoh02zj02hkcw9nhy7.o",
+    "target/debug/incremental/house_calculator-0m9p290vnf7xn/s-hlfzumx5qq-1dveykc-51jdcn7lqvdj29c1c443sacg8/e5eos07us5wf4mgcny4b7xdjr.o",
+    "out.md",
+    "BRICK_CALCULATIONS_DETAILED.md"
   ]
 }

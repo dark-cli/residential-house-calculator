@@ -508,8 +508,8 @@ fn main() {
                 calculated_elements.push(CalculatedElement {
                     tag: wall_element.tag.clone(),
                     element_type: format!("Wall ({}) [{}]", wall_element.wall_type, wall_element.brick_type),
-                    quantity: wall_length,
-                    unit: "m".to_string(),
+                    quantity: wall_volume_m3,
+                    unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
                 });
             }
