@@ -626,6 +626,23 @@ pub struct BeamConfig {
     pub steel_type: String,                // نوع الحديد - Steel material type from materials.toml (required)
 }
 
+impl BeamConfig {
+    /// Determine if this beam is for strip foundation
+    pub fn is_strip_foundation(&self) -> bool {
+        self.beam_use.as_ref().map_or(false, |u| u == "strip_foundation")
+    }
+
+    /// Determine if this is a regular wall beam
+    pub fn is_wall_beam(&self) -> bool {
+        self.beam_use.as_ref().map_or(false, |u| u == "wall")
+    }
+
+    /// Determine if this is a regular slab/span beam
+    pub fn is_regular(&self) -> bool {
+        !self.is_strip_foundation() && !self.is_wall_beam()
+    }
+}
+
 fn default_beam_concrete_mix_type() -> String { "C30".to_string() }
 
 // Beams configuration file structure
@@ -739,4 +756,124 @@ impl SlabConfig {
             Vec::new()
         }
     }
+
+    /// Determine if this slab is a raft foundation
+    pub fn is_raft(&self) -> bool {
+        self.slab_type.as_ref().map_or(false, |t| t == "raft")
+    }
+
+    /// Determine if this is a regular slab
+    pub fn is_regular(&self) -> bool {
+        !self.is_raft()
+    }
+}
+
+// Steel rod weight lookup entry
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RodWeight {
+    pub diameter_mm: f64,
+    pub weight_per_meter_kg: f64,
+}
+
+// Reinforcement calculations configuration
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReinforcementDefaultsConfig {
+    #[serde(default)]
+    pub rod_weights: Vec<RodWeight>,
+    pub default_diameter_mm: f64,
+}
+
+// Slab calculation defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SlabDefaultsConfig {
+    pub concrete_mix_type: String,
+    pub number_of_layers: usize,
+}
+
+// Beam calculation defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BeamDefaultsConfig {
+    pub concrete_mix_type: String,
+    pub stirrup_perimeter_multiplier: f64,
+}
+
+// Concrete chair defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConcreteChairDefaultsConfig {
+    pub weight_per_chair_kg: f64,
+    pub spacing_x_m: f64,
+    pub spacing_y_m: f64,
+}
+
+// Spacer chair defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpacerChairDefaultsConfig {
+    pub rod_diameter_mm: f64,
+    pub rod_length_m: f64,
+    pub bend_height_mm: f64,
+}
+
+// Perimeter calculation parameters
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PerimeterCalculationConfig {
+    pub garden_wall_percentage: f64,
+    pub multiplier: f64,
+    pub divisor: f64,
+    pub aspect_ratio: f64,
+}
+
+// Raft foundation defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RaftFoundationDefaultsConfig {
+    pub concrete_mix_type: String,
+    pub default_thickness_mm: f64,
+}
+
+// Strip foundation defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StripFoundationDefaultsConfig {
+    pub concrete_mix_type: String,
+    pub default_width_mm: f64,
+    pub default_depth_mm: f64,
+}
+
+// Stairs defaults
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StairsDefaultsConfig {
+    pub concrete_mix_type: String,
+    pub number_of_layers: usize,
+    pub riser_height_cm: f64,
+    pub tread_depth_cm: f64,
+}
+
+// Formwork parameters
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FormworkConfig {
+    pub board_thickness_mm: f64,
+    pub reuse_rate: f64,
+}
+
+// Main calculations configuration file structure
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CalculationsConfig {
+    #[serde(default)]
+    pub slab_defaults: Option<SlabDefaultsConfig>,
+    #[serde(default)]
+    pub reinforcement_defaults: Option<ReinforcementDefaultsConfig>,
+    #[serde(default)]
+    pub beam_defaults: Option<BeamDefaultsConfig>,
+    #[serde(default)]
+    pub concrete_chair_defaults: Option<ConcreteChairDefaultsConfig>,
+    #[serde(default)]
+    pub spacer_chair_defaults: Option<SpacerChairDefaultsConfig>,
+    #[serde(default)]
+    pub perimeter_calculation: Option<PerimeterCalculationConfig>,
+    #[serde(default)]
+    pub raft_foundation: Option<RaftFoundationDefaultsConfig>,
+    #[serde(default)]
+    pub strip_foundation: Option<StripFoundationDefaultsConfig>,
+    #[serde(default)]
+    pub stairs_defaults: Option<StairsDefaultsConfig>,
+    #[serde(default)]
+    pub formwork: Option<FormworkConfig>,
 }

@@ -224,7 +224,7 @@ fn main() {
                 let steel_cost = steel_weight * steel_total_per_tonne;
 
                 // Formwork
-                let formwork_area = if slab_template.slab_type.as_deref() == Some("raft") {
+                let formwork_area = if slab_template.is_raft() {
                     // Raft foundation: formwork on sides only (perimeter × thickness)
                     if let Some(floor_idx) = slab_element.floor_index {
                         let perimeter = house_config.house.floors
@@ -264,7 +264,6 @@ fn main() {
                     .expect(&format!("Beam template '{}' not found", beam_element.template_ref));
 
                 // Determine length - REQUIRED (error if missing)
-                let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
                 let beam_length = if let Some(length) = beam_element.length_m {
                     length
                 } else if let Some(floor_idx) = beam_element.floor_index {
@@ -272,7 +271,7 @@ fn main() {
                         .get(floor_idx)
                         .expect(&format!("Cannot determine length for beam '{}': floor index {} not found", beam_element.tag, floor_idx));
 
-                    if beam_type == "strip_foundation" {
+                    if beam_template.is_strip_foundation() {
                         // Strip foundation: perimeter + extras for bending and lap
                         get_strip_foundation_length(floor)
                     } else {
@@ -284,8 +283,7 @@ fn main() {
                 };
 
                 // Calculate based on beam type
-                let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
-                let (total_steel_tonnes, _cost_breakdown) = if beam_type == "wall" {
+                let (total_steel_tonnes, _cost_breakdown) = if beam_template.is_wall_beam() {
                     // WALL BEAM CALCULATION
                     // Formula: (Main bars weight + Stirrups weight + Shrinkage weight) × Length
 
@@ -372,7 +370,7 @@ fn main() {
                 // Formwork cost
                 // Wall beam: (2 × height + width) × length (all sides exposed)
                 // Strip foundation: 2 × height × length (base on ground, only vertical sides)
-                let formwork_area_m2 = if beam_type == "strip_foundation" {
+                let formwork_area_m2 = if beam_template.is_strip_foundation() {
                     // Foundation: only vertical sides (base is on ground)
                     2.0 * (beam_template.height_mm as f64 / 1000.0) * beam_length
                 } else {
@@ -388,9 +386,17 @@ fn main() {
 
                 let total_cost = concrete_cost + steel_cost + formwork_cost;
 
+                let beam_type_name = if beam_template.is_strip_foundation() {
+                    "strip_foundation"
+                } else if beam_template.is_wall_beam() {
+                    "wall"
+                } else {
+                    "regular"
+                };
+
                 calculated_elements.push(CalculatedElement {
                     tag: beam_element.tag.clone(),
-                    element_type: format!("Beam ({}) [{}]", beam_type, format!("{:.2}t steel", total_steel_tonnes)),
+                    element_type: format!("Beam ({}) [{}]", beam_type_name, format!("{:.2}t steel", total_steel_tonnes)),
                     quantity: concrete_volume_m3,
                     unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
@@ -552,14 +558,13 @@ fn main() {
             .find(|b| b.code == beam_element.template_ref)
             .unwrap();
 
-        let beam_type = beam_template.beam_use.as_deref().unwrap_or("regular");
         let beam_length = if let Some(length) = beam_element.length_m {
             length
         } else if let Some(floor_idx) = beam_element.floor_index {
             house_config.house.floors
                 .get(floor_idx)
                 .map(|f| {
-                    if beam_type == "strip_foundation" {
+                    if beam_template.is_strip_foundation() {
                         get_strip_foundation_length(f)
                     } else {
                         get_floor_wall_length(f)
@@ -570,7 +575,7 @@ fn main() {
             0.0
         };
 
-        if beam_type == "wall" {
+        if beam_template.is_wall_beam() {
             let main_weight_per_m = BeamCalculations::main_reinforcement_weight_tonnes(
                 beam_template.main_reinforcement.bar_diameter_mm,
                 beam_template.main_reinforcement.number_of_bars
@@ -586,23 +591,6 @@ fn main() {
                 .as_ref()
                 .map(|s| BeamCalculations::shrinkage_reinforcement_weight_tonnes(s.bar_diameter_mm, s.number_of_bars))
                 .unwrap_or(0.0);
-
-            let beam_length = if let Some(length) = beam_element.length_m {
-                length
-            } else if let Some(floor_idx) = beam_element.floor_index {
-                house_config.house.floors
-                    .get(floor_idx)
-                    .map(|f| {
-                        if beam_type == "strip_foundation" {
-                            get_strip_foundation_length(f)
-                        } else {
-                            get_floor_wall_length(f)
-                        }
-                    })
-                    .unwrap_or(0.0)
-            } else {
-                0.0
-            };
 
             println!("\n# {} - {}\n", beam_element.tag, beam_template.name);
             println!("  Materials: Concrete ({}), Steel ({})", beam_template.concrete_mix_type, beam_template.steel_type);
@@ -670,7 +658,7 @@ fn main() {
             println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD", formwork_area_m2, formwork_labor_rate, format_number_with_spaces(formwork_cost));
             println!("     TOTAL: {} IQD", format_number_with_spaces(total_cost));
             println!("\n---\n");
-        } else if beam_type == "strip_foundation" {
+        } else if beam_template.is_strip_foundation() {
             let top_count = beam_template.top_bars_count.unwrap_or(0.0);
             let top_dia = beam_template.top_bar_diameter_mm.unwrap_or(0.0);
             let bottom_count = beam_template.bottom_bars_count.unwrap_or(0.0);
@@ -767,7 +755,7 @@ fn main() {
         let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
         let steel_cost = steel_weight * (steel_material_rate + steel_labor_rate);
 
-        let formwork_area = if slab_template.slab_type.as_deref() == Some("raft") {
+        let formwork_area = if slab_template.is_raft() {
             // Raft foundation: formwork on sides only (perimeter × thickness)
             if let Some(floor_idx) = slab_element.floor_index {
                 let perimeter = house_config.house.floors
