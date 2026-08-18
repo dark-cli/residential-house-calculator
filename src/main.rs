@@ -231,8 +231,8 @@ fn main() {
                 calculated_elements.push(CalculatedElement {
                     tag: slab_element.tag.clone(),
                     element_type: "Slab".to_string(),
-                    quantity: slab_area,
-                    unit: "m²".to_string(),
+                    quantity: concrete_volume,
+                    unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
                 });
             }
@@ -371,8 +371,8 @@ fn main() {
                 calculated_elements.push(CalculatedElement {
                     tag: beam_element.tag.clone(),
                     element_type: format!("Beam ({}) [{}]", beam_type, format!("{:.2}t steel", total_steel_tonnes)),
-                    quantity: beam_length,
-                    unit: "m".to_string(),
+                    quantity: concrete_volume_m3,
+                    unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
                 });
             }
@@ -429,8 +429,8 @@ fn main() {
                 calculated_elements.push(CalculatedElement {
                     tag: stairs_element.tag.clone(),
                     element_type: "Stairs".to_string(),
-                    quantity: 1.0,
-                    unit: "Flight".to_string(),
+                    quantity: concrete_volume,
+                    unit: "m³".to_string(),
                     total_cost_iqd: total_cost,
                 });
             }
