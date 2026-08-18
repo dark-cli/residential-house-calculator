@@ -32,7 +32,7 @@ description = "طابوق جمهوري قياسي من الدرجة الثاني
 vendor = ""
 price_iqd = 3000000
 bricks_per_unit = 17600
-damage_percentage = 5.0
+damage_percentage = 7.0
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
@@ -46,8 +46,28 @@ description = "طابوق جمهوري قياسي من الدرجة الثالث
 vendor = ""
 price_iqd = 2500000
 bricks_per_unit = 17600
-damage_percentage = 5.0
+damage_percentage = 10.0
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
 workers_price_iqd_per_m3 = 50000
+
+[[bricks]]
+tag = "red_brick"
+# الطابوق الأحمر - Red Brick
+name = "الطابوق الأحمر - Red Brick"
+description = "طابوق أحمر عالي الجودة - Premium quality red brick"
+vendor = ""
+# السعر بالدينار - Price in Iraqi Dinars (IQD)
+price_iqd = 5000000
+# عدد الطابوق في هذا السعر - Number of bricks at this price
+bricks_per_unit = 17600
+# نسبة الفقد - Damage/waste percentage (%)
+damage_percentage = 1.5
+# الأبعاد بالسنتيمتر - Dimensions in centimeters (cm)
+# الارتفاع × الطول × العرض - Height × Length × Width
+height_cm = 7.5
+length_cm = 24.0
+width_cm = 11.5
+# أجرة العمال لكل م³ من الجدار - Workers labor cost per m³ of wall (IQD/m³)
+workers_price_iqd_per_m3 = 60000

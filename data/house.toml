@@ -46,7 +46,13 @@ has_roof = false
 # ===== عناصر المنزل - HOUSE ELEMENTS =====
 
 # الرقعات الخرسانية - Concrete slabs
-# ترتيب الحساب - Calculation order (bottom to top): slab=5, first_floor_slab=9
+# ترتيب الحساب - Calculation order (bottom to top): foundation_raft=1, ground_floor_slab=5, first_floor_slab=9
+[[house.elements.slabs]]
+tag = "foundation_raft"
+template_ref = "raft_foundation"
+floor_index = 0  # Uses ground_floor area (160m²)
+order = 1
+
 [[house.elements.slabs]]
 tag = "ground_floor"
 template_ref = "standard_20cm"
@@ -60,12 +66,7 @@ floor_index = 1  # Uses first_floor area if not overridden
 order = 9
 
 # الكمرات - Beams
-# ترتيب الحساب - Calculation order: foundation=1, wallbeam_ground=4, wallbeam_first=8
-[[house.elements.beams]]
-tag = "foundation"
-template_ref = "SF60-40"
-floor_index = 0  # Uses ground floor perimeter + extras (corners + lap)
-order = 1
+# ترتيب الحساب - Calculation order: wallbeam_ground=4, wallbeam_first=8
 
 [[house.elements.beams]]
 tag = "wallbeam_ground"
@@ -111,25 +112,25 @@ order = 3
 [[house.elements.walls]]
 tag = "first_floor"
 wall_type = "floor_walls"
-brick_type = "grade_b"
+brick_type = "grade_a"
 floor_index = 1  # Uses first_floor area formula
 masonry_height_m = 2.7
 order = 7
 
-# جدار الحديقة - Garden wall (optional, at ground level)
+# جدار الحديقة - Garden wall (double layer, at ground level)
 [[house.elements.walls]]
 tag = "garden"
-wall_type = "garden_wall"
-brick_type = "grade_c"
-wall_length_m = 15.0  # Fully specified
-masonry_height_m = 2.0
+wall_type = "double"
+brick_type = "grade_a"
+wall_length_m = 15.0  # Fully specified, 15m
+masonry_height_m = 3.0
 order = 10
 
-# جدار السور الخارجي - Perimeter fence wall (optional, at ground level)
+# جدار السقف - Roof wall (double layer, around floor perimeter at ground level)
 [[house.elements.walls]]
-tag = "fence"
-wall_type = "fence_wall"
-brick_type = "grade_c"
-wall_length_m = 80.0  # Fully specified
-masonry_height_m = 3.0
+tag = "roof"
+wall_type = "double"
+brick_type = "grade_a"
+floor_index = 0  # Uses ground floor perimeter
+masonry_height_m = 2.0
 order = 10

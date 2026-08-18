@@ -196,14 +196,30 @@ fn main() {
 
                 // Steel reinforcement
                 let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
-                let steel_cost = if let Some(steel_labor) = &labor_rates_config.steel_labor {
-                    steel_weight * steel_labor.cost_iqd_per_tonne
-                } else {
-                    0.0
-                };
+                let steel_material = materials_config.steel().first()
+                    .expect("No steel types found in materials");
+                let steel_material_cost = steel_material.price_iqd;
+                let steel_labor_cost = labor_rates_config.steel_labor.as_ref()
+                    .map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
+                let steel_total_per_tonne = steel_material_cost + steel_labor_cost;
+                let steel_cost = steel_weight * steel_total_per_tonne;
 
                 // Formwork
-                let formwork_area = slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
+                let formwork_area = if slab_template.slab_type.as_deref() == Some("raft") {
+                    // Raft foundation: formwork on sides only (perimeter × thickness)
+                    if let Some(floor_idx) = slab_element.floor_index {
+                        let perimeter = house_config.house.floors
+                            .get(floor_idx)
+                            .map(|f| get_floor_wall_length(f))
+                            .unwrap_or(100.0);
+                        perimeter * (slab_template.thickness_cm / 100.0)
+                    } else {
+                        0.0
+                    }
+                } else {
+                    // Regular slab: full area formwork
+                    slab_area + (slab_template.thickness_cm / 100.0) * 3.0
+                };
                 let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
                     formwork_area * formwork_labor.cost_iqd_per_m2
                 } else {
@@ -452,6 +468,16 @@ fn main() {
                             .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
                     } else {
                         panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
+                    }
+                } else if wall_element.wall_type == "double" && wall_element.floor_index.is_some() {
+                    // Double wall (roof or perimeter) uses floor perimeter when floor_index is specified
+                    if let Some(floor_idx) = wall_element.floor_index {
+                        house_config.house.floors
+                            .get(floor_idx)
+                            .map(|f| get_floor_wall_length(f))
+                            .expect(&format!("Wall '{}': floor index {} not found", wall_element.tag, floor_idx))
+                    } else {
+                        panic!("Wall '{}': double wall type requires floor_index or explicit wall_length_m", wall_element.tag);
                     }
                 } else {
                     wall_element.wall_length_m.unwrap_or_else(|| {
@@ -715,7 +741,21 @@ fn main() {
         let steel_labor_rate = labor_rates_config.steel_labor.as_ref().map(|r| r.cost_iqd_per_tonne).unwrap_or(0.0);
         let steel_cost = steel_weight * (steel_material_rate + steel_labor_rate);
 
-        let formwork_area = slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
+        let formwork_area = if slab_template.slab_type.as_deref() == Some("raft") {
+            // Raft foundation: formwork on sides only (perimeter × thickness)
+            if let Some(floor_idx) = slab_element.floor_index {
+                let perimeter = house_config.house.floors
+                    .get(floor_idx)
+                    .map(|f| get_floor_wall_length(f))
+                    .unwrap_or(100.0);
+                perimeter * (slab_template.thickness_cm / 100.0)
+            } else {
+                0.0
+            }
+        } else {
+            // Regular slab: full area formwork
+            slab_area + (slab_template.thickness_cm / 100.0) * 3.0
+        };
         let formwork_cost = if let Some(formwork_labor) = &labor_rates_config.formwork_labor {
             formwork_area * formwork_labor.cost_iqd_per_m2
         } else {
@@ -839,6 +879,15 @@ fn main() {
             } else {
                 panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
             }
+        } else if wall_element.wall_type == "double" && wall_element.floor_index.is_some() {
+            if let Some(floor_idx) = wall_element.floor_index {
+                house_config.house.floors
+                    .get(floor_idx)
+                    .map(|f| get_floor_wall_length(f))
+                    .expect(&format!("Floor index {} not found", floor_idx))
+            } else {
+                panic!("Wall '{}': double wall type requires floor_index or explicit wall_length_m", wall_element.tag);
+            }
         } else {
             wall_element.wall_length_m.unwrap_or_else(|| {
                 panic!("Wall '{}': must have wall_length_m set or have a default type", wall_element.tag);
@@ -863,7 +912,7 @@ fn main() {
             total_cost += foundation_extras_cost;
         }
 
-        println!("\n# {} - {}\n", wall_element.tag, wall_element.wall_type);
+        println!("\n# {} - wall\n", wall_element.tag);
         println!("  Materials: Bricks ({}), Mortar (standard)", wall_element.brick_type);
         println!("  Length: {:.2}m, Masonry Height: {:.2}m, Thickness: {:.0}cm", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0));
         println!("  Volume: Length {:.2}m × Height {:.2}m × Thickness {:.2}m = {:.3}m³\n", wall_length, wall_element.masonry_height_m, selected_wall.thickness_cm.unwrap_or(25.0) / 100.0, wall_volume_m3);

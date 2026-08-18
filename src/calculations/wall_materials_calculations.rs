@@ -25,7 +25,9 @@ impl WallMaterialsCalculations {
     }
 
     /// حساب حجم المونة المطلوبة - Calculate mortar volume needed for wall
-    /// Formula: Mortar volume = 1 m³ - (bricks_per_m³ × volume_per_brick)
+    /// Mortar volume based on vertical joint spacing ratio
+    /// Mortar percentage = mortar_thickness / (brick_height + mortar_thickness)
+    /// This ratio is constant regardless of wall thickness (single or double layer)
     ///
     /// # Arguments
     /// * `brick` - Brick specifications
@@ -37,17 +39,16 @@ impl WallMaterialsCalculations {
         brick: &BrickType,
         wall: &WallType,
     ) -> f64 {
-        // Get number of bricks per m³
-        let bricks_per_m3_qty = BrickCalculations::bricks_per_cubic_meter_qty(brick, wall);
+        // Mortar is distributed vertically (between brick rows)
+        // Vertical spacing = brick_height + mortar_thickness
+        let brick_height_m = brick.height_cm / 100.0;
+        let mortar_thickness_m = wall.mortar_thickness_cm / 100.0;
 
-        // Get volume of one brick
-        let brick_volume_m3 = Self::brick_volume_m3(brick);
+        // Mortar percentage of total vertical space
+        let mortar_percentage = mortar_thickness_m / (brick_height_m + mortar_thickness_m);
 
-        // Calculate total brick volume: bricks × volume_per_brick
-        let total_brick_volume_m3 = bricks_per_m3_qty * brick_volume_m3;
-
-        // Mortar volume = 1 m³ - total brick volume
-        1.0 - total_brick_volume_m3
+        // This percentage applies uniformly to 1 m³ of wall
+        mortar_percentage
     }
 
     /// حساب التكلفة الكاملة لـ 1 م³ من الجدار - Calculate complete cost for 1 m³ of wall

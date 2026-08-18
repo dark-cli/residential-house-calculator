@@ -20,11 +20,11 @@ impl BrickCalculations {
     /// Number of bricks needed per 1 m³ of wall
     /// حساب سمك الجدار من أبعاد الطابوق - Calculate wall thickness from brick dimensions
     /// Single layer: 1 × brick_width_cm
-    /// Double layer: 2 × brick_width_cm + 1cm gap
+    /// Double layer: 2 × brick_width_cm (no gap between layers)
     fn calculate_wall_thickness_cm(brick: &BrickType, wall: &WallType) -> f64 {
         match wall.wall_type {
             crate::types::WallVariant::Single => brick.width_cm,
-            crate::types::WallVariant::Double => 2.0 * brick.width_cm + 1.0,
+            crate::types::WallVariant::Double => 2.0 * brick.width_cm,
         }
     }
 
