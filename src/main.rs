@@ -526,6 +526,23 @@ fn main() {
         }
     }
 
+    // ===== CALCULATE TOTAL COST =====
+    let mut grand_total = 0.0;
+    for element in &calculated_elements {
+        grand_total += element.total_cost_iqd;
+    }
+
+    // ===== DISPLAY PROJECT INFO WITH CALCULATED COST =====
+    let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
+    OutputFormatter::print_project_info(
+        &house_config.house.description,
+        house_config.house.total_ground_area_m2,
+        house_config.house.number_of_floors,
+        total_built_area,
+        house_config.house.floors.first().map(|f| f.area_m2),
+        grand_total,
+    );
+
     // ===== DISPLAY DETAILED CALCULATIONS IN CONSTRUCTION ORDER =====
     if !config.no_logs {
         println!("\n# DETAILED CALCULATIONS (Construction Order)\n");
@@ -926,15 +943,6 @@ fn main() {
         }
     }
 
-    // ===== CALCULATE TOTAL COST =====
-    let mut grand_total = 0.0;
-    for element in &calculated_elements {
-        grand_total += element.total_cost_iqd;
-    }
-
-    // ===== DISPLAY PROJECT INFO WITH CALCULATED COST =====
-    OutputFormatter::print_project_info(grand_total);
-
     // ===== DISPLAY SUMMARY TABLE =====
     println!("# PROJECT SUMMARY\n");
 
@@ -962,7 +970,6 @@ fn main() {
         } else {
             phases.push((phase_key, vec![element]));
         }
-        grand_total += element.total_cost_iqd;
     }
 
     // Print table by phase
