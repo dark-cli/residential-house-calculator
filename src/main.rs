@@ -13,6 +13,8 @@ use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, Brick
 use output::OutputFormatter;
 use std::path::Path;
 
+const DEFAULT_STEEL_TYPE: &str = "rebar_rolled";
+
 #[derive(Debug, Clone)]
 struct CalculatedElement {
     tag: String,
@@ -742,7 +744,7 @@ fn main() {
 
         let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
         let steel_material = materials_config.steel().iter()
-            .find(|m| m.tag == "rebar_rolled")
+            .find(|m| m.tag == DEFAULT_STEEL_TYPE)
             .unwrap();
         let steel_material_rate = steel_material.price_iqd;
         let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
