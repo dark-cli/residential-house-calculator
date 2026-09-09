@@ -7,6 +7,9 @@
 # المساحة الإجمالية للقطعة - Total ground area/plot size
 total_ground_area_m2 = 200.0
 
+# عدد الطوابق - Number of main floors (not including roof access or additional spaces)
+number_of_floors = 2
+
 # وصف المشروع - Project description
 description = "مشروع سكني - Residential Project"
 

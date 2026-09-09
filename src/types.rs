@@ -514,6 +514,8 @@ pub struct HouseElements {
 pub struct HouseProject {
     pub total_ground_area_m2: f64,       // المساحة الإجمالية - Total ground area
     #[serde(default)]
+    pub number_of_floors: usize,          // عدد الطوابق - Number of main floors
+    #[serde(default)]
     pub description: String,              // الوصف - Project description
     pub floors: Vec<FloorConfig>,         // الطوابق - Floors
     #[serde(default)]

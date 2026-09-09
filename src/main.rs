@@ -129,7 +129,7 @@ fn main() {
     println!("\n# PROJECT INFORMATION\n");
     println!("**Description:** {}", house_config.house.description);
     println!("**Total Ground Area:** {:.0}m²", house_config.house.total_ground_area_m2);
-    println!("**Number of Floors:** {}", house_config.house.floors.len());
+    println!("**Number of Floors:** {}", house_config.house.number_of_floors);
 
     let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
     println!("**Total Built Area:** {:.0}m²", total_built_area);
