@@ -125,6 +125,27 @@ fn main() {
     let house_config = load_house_config(Path::new("data/project/house.toml"))
         .expect("Failed to load house.toml");
 
+    // Display project information
+    if !config.no_logs {
+        println!("\n================================================================================");
+        println!("# PROJECT INFORMATION");
+        println!("================================================================================");
+        println!("\n**Project Name:** {}", house_config.house.description);
+        println!("**Total Ground Area:** {:.1} m²", house_config.house.total_ground_area_m2);
+        println!("**Number of Floors:** {}", house_config.house.floors.len());
+        println!("\n**Floors:**");
+        for (idx, floor) in house_config.house.floors.iter().enumerate() {
+            println!("  {}. {} ({:.1} m²) - Height: {:.2}m",
+                idx + 1, floor.name, floor.area_m2, floor.masonry_height_m);
+        }
+        println!("\n**Elements to Calculate:**");
+        println!("  - Slabs: {}", house_config.house.elements.slabs.len());
+        println!("  - Beams: {}", house_config.house.elements.beams.len());
+        println!("  - Stairs: {}", house_config.house.elements.stairs.len());
+        println!("  - Walls: {}", house_config.house.elements.walls.len());
+        println!("\n================================================================================\n");
+    }
+
     // Merge brick pricing data with brick properties
     let mut bricks = bricks_config.bricks;
     let brick_prices = brick_prices_config.brick.unwrap_or_default();
@@ -925,7 +946,13 @@ fn main() {
     }
 
     // ===== DISPLAY SUMMARY TABLE =====
-    println!("# PROJECT SUMMARY\n");
+    println!("\n================================================================================");
+    println!("# PROJECT SUMMARY");
+    println!("================================================================================\n");
+    println!("**Project:** {}", house_config.house.description);
+    println!("**Total Area:** {:.1} m²", house_config.house.total_ground_area_m2);
+    println!("**Floors:** {}", house_config.house.floors.len());
+    println!("**Currency:** IQD (Iraqi Dinars)\n");
 
     // Group elements by phase while preserving order
     let mut phases: Vec<(String, Vec<&CalculatedElement>)> = Vec::new();
@@ -977,5 +1004,29 @@ fn main() {
     }
 
     println!("**GRAND TOTAL: {} IQD**", format_number_with_spaces(grand_total));
+
+    // Display final report footer
+    println!("\n================================================================================");
+    println!("# TENDER DOCUMENT SUMMARY");
+    println!("================================================================================\n");
+    println!("**Project Details:**");
+    println!("  Project Name: {}", house_config.house.description);
+    println!("  Total Ground Area: {:.1} m²", house_config.house.total_ground_area_m2);
+    println!("  Number of Floors: {}", house_config.house.floors.len());
     println!();
+    println!("**Cost Summary:**");
+    println!("  Total Project Cost: {} IQD", format_number_with_spaces(grand_total));
+    println!("  Cost per m²: {:.0} IQD/m²", grand_total / house_config.house.total_ground_area_m2);
+    println!();
+    println!("**Construction Phases:**");
+    let total_elements = house_config.house.elements.slabs.len()
+        + house_config.house.elements.beams.len()
+        + house_config.house.elements.stairs.len()
+        + house_config.house.elements.walls.len();
+    println!("  Total Elements: {}", total_elements);
+    println!("  - Slabs: {}", house_config.house.elements.slabs.len());
+    println!("  - Beams: {}", house_config.house.elements.beams.len());
+    println!("  - Stairs: {}", house_config.house.elements.stairs.len());
+    println!("  - Walls: {}", house_config.house.elements.walls.len());
+    println!("\n================================================================================\n");
 }
