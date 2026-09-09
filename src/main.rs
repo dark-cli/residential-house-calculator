@@ -127,16 +127,6 @@ fn main() {
     let house_config = load_house_config(Path::new("data/project/house.toml"))
         .expect("Failed to load house.toml");
 
-    // ===== PROJECT INFORMATION =====
-    let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
-    OutputFormatter::print_project_info(
-        &house_config.house.description,
-        house_config.house.total_ground_area_m2,
-        house_config.house.number_of_floors,
-        total_built_area,
-        house_config.house.floors.first().map(|f| f.area_m2),
-    );
-
     // Merge brick pricing data with brick properties
     let mut bricks = bricks_config.bricks;
     let brick_prices = brick_prices_config.brick.unwrap_or_default();
@@ -936,12 +926,28 @@ fn main() {
         }
     }
 
+    // ===== CALCULATE TOTAL COST =====
+    let mut grand_total = 0.0;
+    for element in &calculated_elements {
+        grand_total += element.total_cost_iqd;
+    }
+
+    // ===== DISPLAY PROJECT INFO WITH CALCULATED COST =====
+    let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
+    OutputFormatter::print_project_info(
+        &house_config.house.description,
+        house_config.house.total_ground_area_m2,
+        house_config.house.number_of_floors,
+        total_built_area,
+        house_config.house.floors.first().map(|f| f.area_m2),
+        grand_total,
+    );
+
     // ===== DISPLAY SUMMARY TABLE =====
     println!("# PROJECT SUMMARY\n");
 
     // Group elements by phase while preserving order
     let mut phases: Vec<(String, Vec<&CalculatedElement>)> = Vec::new();
-    let mut grand_total = 0.0;
 
     for element in &calculated_elements {
         // Apply section filter (by tag)

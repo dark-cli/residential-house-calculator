@@ -18,6 +18,7 @@ impl OutputFormatter {
         number_of_floors: usize,
         total_built_area: f64,
         first_floor_area: Option<f64>,
+        total_cost: f64,
     ) {
         println!("\n# PROJECT INFORMATION\n");
         println!("**Description:** {}", description);
@@ -31,6 +32,8 @@ impl OutputFormatter {
                 area.sqrt() / 2.0
             );
         }
+
+        println!("**Total Project Cost:** {} IQD", Self::format_number_with_spaces(total_cost));
         println!("\n");
     }
 
