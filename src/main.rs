@@ -5,10 +5,12 @@ mod calculations;
 mod app_config;
 mod results_formatter;
 mod markdown_formatter;
+mod output;
 
 use app_config::AppConfig;
 use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config, load_brick_prices_config, load_constants_config};
 use calculations::{SlabCalculations, BeamCalculations, StairsCalculations, BrickCalculations, WallMaterialsCalculations, MortarCalculations};
+use output::OutputFormatter;
 use std::path::Path;
 
 #[derive(Debug, Clone)]
@@ -126,21 +128,14 @@ fn main() {
         .expect("Failed to load house.toml");
 
     // ===== PROJECT INFORMATION =====
-    println!("\n# PROJECT INFORMATION\n");
-    println!("**Description:** {}", house_config.house.description);
-    println!("**Total Ground Area:** {:.0}m²", house_config.house.total_ground_area_m2);
-    println!("**Number of Floors:** {}", house_config.house.number_of_floors);
-
     let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
-    println!("**Total Built Area:** {:.0}m²", total_built_area);
-
-    if let Some(first_floor) = house_config.house.floors.first() {
-        println!("**Plot Dimensions (estimated):** {:.1}m × {:.1}m",
-            first_floor.area_m2.sqrt() * 2.0,
-            first_floor.area_m2.sqrt() / 2.0
-        );
-    }
-    println!("\n");
+    OutputFormatter::print_project_info(
+        &house_config.house.description,
+        house_config.house.total_ground_area_m2,
+        house_config.house.number_of_floors,
+        total_built_area,
+        house_config.house.floors.first().map(|f| f.area_m2),
+    );
 
     // Merge brick pricing data with brick properties
     let mut bricks = bricks_config.bricks;
