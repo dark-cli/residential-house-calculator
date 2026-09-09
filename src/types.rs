@@ -5,6 +5,7 @@ use std::fmt;
 // These enums are used after parsing/validation - business logic only touches these
 
 /// Slab type: regular floor slab or raft foundation
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SlabType {
     #[serde(rename = "regular")]
@@ -14,6 +15,7 @@ pub enum SlabType {
 }
 
 /// Beam usage type
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BeamUse {
     #[serde(rename = "wall")]
@@ -23,6 +25,7 @@ pub enum BeamUse {
 }
 
 /// Brick grade/type identifier
+#[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum BrickVariant {
     #[serde(rename = "grade_a")]
@@ -35,6 +38,7 @@ pub enum BrickVariant {
     RedBrick,
 }
 
+#[allow(dead_code)]
 impl BrickVariant {
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
@@ -48,6 +52,7 @@ impl BrickVariant {
 }
 
 /// Concrete mix type/grade
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ConcreteMixType {
     #[serde(rename = "C20")]
@@ -58,6 +63,7 @@ pub enum ConcreteMixType {
     C30,
 }
 
+#[allow(dead_code)]
 impl ConcreteMixType {
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
@@ -78,6 +84,7 @@ impl ConcreteMixType {
 }
 
 /// Steel reinforcement type
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SteelVariant {
     #[serde(rename = "rebar_rolled")]
@@ -86,6 +93,7 @@ pub enum SteelVariant {
     RebarImported,
 }
 
+#[allow(dead_code)]
 impl SteelVariant {
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
@@ -97,6 +105,7 @@ impl SteelVariant {
 }
 
 /// Wall element type in house configuration
+#[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WallElementType {
     #[serde(rename = "foundation_wall")]
@@ -111,6 +120,7 @@ pub enum WallElementType {
     Roof,
 }
 
+#[allow(dead_code)]
 impl WallElementType {
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
@@ -125,12 +135,14 @@ impl WallElementType {
 }
 
 /// Mortar mix type
+#[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum MortarMixType {
     #[serde(rename = "standard")]
     Standard,
 }
 
+#[allow(dead_code)]
 impl MortarMixType {
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {

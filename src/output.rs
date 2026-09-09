@@ -6,8 +6,10 @@
 
 use crate::CalculatedElement;
 
+#[allow(dead_code)]
 pub struct OutputFormatter;
 
+#[allow(dead_code)]
 impl OutputFormatter {
     /// Display project information summary
     pub fn print_project_info(
