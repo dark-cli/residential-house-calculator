@@ -125,6 +125,23 @@ fn main() {
     let house_config = load_house_config(Path::new("data/project/house.toml"))
         .expect("Failed to load house.toml");
 
+    // ===== PROJECT INFORMATION =====
+    println!("\n# PROJECT INFORMATION\n");
+    println!("**Description:** {}", house_config.house.description);
+    println!("**Total Ground Area:** {:.0}m²", house_config.house.total_ground_area_m2);
+    println!("**Number of Floors:** {}", house_config.house.floors.len());
+
+    let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
+    println!("**Total Built Area:** {:.0}m²", total_built_area);
+
+    if let Some(first_floor) = house_config.house.floors.first() {
+        println!("**Plot Dimensions (estimated):** {:.1}m × {:.1}m",
+            first_floor.area_m2.sqrt() * 2.0,
+            first_floor.area_m2.sqrt() / 2.0
+        );
+    }
+    println!("\n");
+
     // Merge brick pricing data with brick properties
     let mut bricks = bricks_config.bricks;
     let brick_prices = brick_prices_config.brick.unwrap_or_default();
