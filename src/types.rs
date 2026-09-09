@@ -98,6 +98,12 @@ impl ConcreteMixType {
     }
 }
 
+impl fmt::Display for ConcreteMixType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
 /// Steel reinforcement type
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -116,6 +122,19 @@ impl SteelVariant {
             "rebar_imported" => Ok(SteelVariant::RebarImported),
             _ => Err(format!("Unknown steel variant: {}", s)),
         }
+    }
+
+    pub fn as_str(&self) -> &str {
+        match self {
+            SteelVariant::RebarRolled => "rebar_rolled",
+            SteelVariant::RebarImported => "rebar_imported",
+        }
+    }
+}
+
+impl fmt::Display for SteelVariant {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.as_str())
     }
 }
 
@@ -739,11 +758,11 @@ pub struct SlabConfig {
 
     // Concrete mix (optional)
     #[serde(default = "default_concrete_mix_type")]
-    pub concrete_mix_type: String,             // نوع الخلطة - Concrete mix type/code (default: C30)
+    pub concrete_mix_type: ConcreteMixType,    // نوع الخلطة - Concrete mix type/code (default: C30)
 
     // Slab type/use case (for flexibility)
     #[serde(default)]
-    pub slab_type: Option<String>,             // نوع الرقعة - "regular", "raft", etc.
+    pub slab_type: Option<SlabType>,           // نوع الرقعة - "regular", "raft", etc.
 
     // Slab area (optional, defaults to linked floor area)
     #[serde(default)]
@@ -754,7 +773,7 @@ pub struct SlabConfig {
     pub floor_index: Option<usize>,            // فهرس الطابق - Floor index (0=ground, 1=first, etc.) for default area
 }
 
-fn default_concrete_mix_type() -> String { "C30".to_string() }
+fn default_concrete_mix_type() -> ConcreteMixType { ConcreteMixType::C30 }
 
 // Slabs configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
@@ -827,10 +846,10 @@ pub struct BeamConfig {
 
     // Concrete mix (optional)
     #[serde(default = "default_beam_concrete_mix_type")]
-    pub concrete_mix_type: String,         // نوع الخلطة - Concrete mix type/code (default: C30)
+    pub concrete_mix_type: ConcreteMixType,// نوع الخلطة - Concrete mix type/code (default: C30)
 
     // Steel material type (REQUIRED)
-    pub steel_type: String,                // نوع الحديد - Steel material type from materials.toml (required)
+    pub steel_type: SteelVariant,          // نوع الحديد - Steel material type from materials.toml (required)
 }
 
 impl BeamConfig {
@@ -846,7 +865,7 @@ impl BeamConfig {
 
 }
 
-fn default_beam_concrete_mix_type() -> String { "C30".to_string() }
+fn default_beam_concrete_mix_type() -> ConcreteMixType { ConcreteMixType::C30 }
 
 // Beams configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
@@ -882,7 +901,7 @@ pub struct StairsConfig {
     pub number_of_steps: f64,              // عدد الدرجات - Number of steps
     pub flight_width_cm: f64,              // عرض الرحلة - Flight width in cm
     pub slab_thickness_cm: f64,            // سمك الرقعة - Slab thickness in cm
-    pub concrete_mix_type: String,         // نوع الخلطة - Concrete mix type
+    pub concrete_mix_type: ConcreteMixType,// نوع الخلطة - Concrete mix type
     pub main_reinforcement: StairsMainReinforcement,      // التسليح الرئيسي - Main bars
     pub transverse_reinforcement: StairsTransverseReinforcement, // التسليح المستعرض - Transverse bars
     #[serde(default)]
@@ -962,7 +981,7 @@ impl SlabConfig {
 
     /// Determine if this slab is a raft foundation
     pub fn is_raft(&self) -> bool {
-        self.slab_type.as_ref().map_or(false, |t| t == "raft")
+        self.slab_type.as_ref().map_or(false, |t| matches!(t, SlabType::Raft))
     }
 
 }

@@ -213,7 +213,7 @@ fn main() {
                 // Calculate costs
                 let concrete_volume = slab_area * (slab_template.thickness_cm / 100.0);
                 let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-                    .find(|m| m.code == slab_template.concrete_mix_type)
+                    .find(|m| m.code == slab_template.concrete_mix_type.as_str())
                     .expect(&format!("Concrete mix '{}' not found", slab_template.concrete_mix_type));
 
                 let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
@@ -349,7 +349,7 @@ fn main() {
 
                 // Steel cost (material + labor)
                 let steel_material = materials_config.steel().iter()
-                    .find(|m| m.tag == beam_template.steel_type)
+                    .find(|m| m.tag == beam_template.steel_type.as_str())
                     .expect(&format!("Steel type '{}' not found in materials", beam_template.steel_type));
 
                 let steel_material_cost = steel_material.price_iqd;
@@ -362,7 +362,7 @@ fn main() {
                                           (beam_template.height_mm as f64 / 1000.0) *
                                           beam_length;
                 let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-                    .find(|m| m.code == beam_template.concrete_mix_type)
+                    .find(|m| m.code == beam_template.concrete_mix_type.as_str())
                     .expect(&format!("Concrete mix '{}' not found", beam_template.concrete_mix_type));
                 let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
 
@@ -418,7 +418,7 @@ fn main() {
                 );
 
                 let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-                    .find(|m| m.code == stairs_template.concrete_mix_type)
+                    .find(|m| m.code == stairs_template.concrete_mix_type.as_str())
                     .expect(&format!("Concrete mix '{}' not found", stairs_template.concrete_mix_type));
 
                 let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
@@ -620,7 +620,7 @@ fn main() {
             let total = total_per_m * beam_length;
 
             let steel_material = materials_config.steel().iter()
-                .find(|m| m.tag == beam_template.steel_type)
+                .find(|m| m.tag == beam_template.steel_type.as_str())
                 .unwrap();
             let steel_material_rate = steel_material.price_iqd;
             let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
@@ -631,7 +631,7 @@ fn main() {
                                       (beam_template.height_mm as f64 / 1000.0) *
                                       beam_length;
             let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-                .find(|m| m.code == beam_template.concrete_mix_type)
+                .find(|m| m.code == beam_template.concrete_mix_type.as_str())
                 .unwrap();
             let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
 
@@ -671,7 +671,7 @@ fn main() {
                                       (beam_template.height_mm as f64 / 1000.0) *
                                       beam_length;
             let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-                .find(|m| m.code == beam_template.concrete_mix_type)
+                .find(|m| m.code == beam_template.concrete_mix_type.as_str())
                 .unwrap();
             let concrete_cost = concrete_volume_m3 * concrete_mix.price_iqd_per_m3;
 
@@ -680,7 +680,7 @@ fn main() {
             let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 
             let steel_material = materials_config.steel().iter()
-                .find(|m| m.tag == beam_template.steel_type)
+                .find(|m| m.tag == beam_template.steel_type.as_str())
                 .unwrap();
             let steel_material_rate = steel_material.price_iqd;
             let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
@@ -738,7 +738,7 @@ fn main() {
 
         let concrete_volume = slab_area * (slab_template.thickness_cm / 100.0);
         let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-            .find(|m| m.code == slab_template.concrete_mix_type)
+            .find(|m| m.code == slab_template.concrete_mix_type.as_str())
             .unwrap();
         let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
 
@@ -815,7 +815,7 @@ fn main() {
         );
 
         let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
-            .find(|m| m.code == stairs_template.concrete_mix_type)
+            .find(|m| m.code == stairs_template.concrete_mix_type.as_str())
             .unwrap();
         let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
 
