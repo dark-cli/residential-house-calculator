@@ -1,10 +1,12 @@
 use std::fs;
 use std::path::Path;
 
+#[allow(dead_code)]
 pub struct MarkdownFormatter {
     content: String,
 }
 
+#[allow(dead_code)]
 impl MarkdownFormatter {
     pub fn new() -> Self {
         MarkdownFormatter {
