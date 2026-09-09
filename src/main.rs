@@ -6,6 +6,7 @@ mod app_config;
 mod results_formatter;
 mod markdown_formatter;
 mod output;
+mod layers;
 
 use app_config::AppConfig;
 use config::{load_slabs_config, load_concrete_mixes_config, load_labor_rates_config, load_beams_config, load_stairs_config, load_house_config, load_bricks_config, load_walls_config, load_mortars_config, load_materials_config, load_fixed_costs_config, load_brick_prices_config, load_constants_config};
