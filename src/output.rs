@@ -11,28 +11,9 @@ pub struct OutputFormatter;
 
 #[allow(dead_code)]
 impl OutputFormatter {
-    /// Display project information summary
-    pub fn print_project_info(
-        description: &str,
-        total_ground_area: f64,
-        number_of_floors: usize,
-        total_built_area: f64,
-        first_floor_area: Option<f64>,
-        total_cost: f64,
-    ) {
+    /// Display project information with total cost
+    pub fn print_project_info(total_cost: f64) {
         println!("\n# PROJECT INFORMATION\n");
-        println!("**Description:** {}", description);
-        println!("**Total Ground Area:** {:.0}m²", total_ground_area);
-        println!("**Number of Floors:** {}", number_of_floors);
-        println!("**Total Built Area:** {:.0}m²", total_built_area);
-
-        if let Some(area) = first_floor_area {
-            println!("**Plot Dimensions (estimated):** {:.1}m × {:.1}m",
-                area.sqrt() * 2.0,
-                area.sqrt() / 2.0
-            );
-        }
-
         println!("**Total Project Cost:** {} IQD", Self::format_number_with_spaces(total_cost));
         println!("\n");
     }

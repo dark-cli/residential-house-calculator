@@ -933,15 +933,7 @@ fn main() {
     }
 
     // ===== DISPLAY PROJECT INFO WITH CALCULATED COST =====
-    let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
-    OutputFormatter::print_project_info(
-        &house_config.house.description,
-        house_config.house.total_ground_area_m2,
-        house_config.house.number_of_floors,
-        total_built_area,
-        house_config.house.floors.first().map(|f| f.area_m2),
-        grand_total,
-    );
+    OutputFormatter::print_project_info(grand_total);
 
     // ===== DISPLAY SUMMARY TABLE =====
     println!("# PROJECT SUMMARY\n");
