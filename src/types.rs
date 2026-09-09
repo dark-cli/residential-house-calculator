@@ -1,6 +1,145 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
+// ===== ENUMS FOR VALIDATED TYPES =====
+// These enums are used after parsing/validation - business logic only touches these
+
+/// Slab type: regular floor slab or raft foundation
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SlabType {
+    #[serde(rename = "regular")]
+    Regular,
+    #[serde(rename = "raft")]
+    Raft,
+}
+
+/// Beam usage type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BeamUse {
+    #[serde(rename = "wall")]
+    Wall,
+    #[serde(rename = "strip_foundation")]
+    StripFoundation,
+}
+
+/// Brick grade/type identifier
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum BrickVariant {
+    #[serde(rename = "grade_a")]
+    GradeA,
+    #[serde(rename = "grade_b")]
+    GradeB,
+    #[serde(rename = "grade_c")]
+    GradeC,
+    #[serde(rename = "red_brick")]
+    RedBrick,
+}
+
+impl BrickVariant {
+    pub fn from_string(s: &str) -> Result<Self, String> {
+        match s {
+            "grade_a" => Ok(BrickVariant::GradeA),
+            "grade_b" => Ok(BrickVariant::GradeB),
+            "grade_c" => Ok(BrickVariant::GradeC),
+            "red_brick" => Ok(BrickVariant::RedBrick),
+            _ => Err(format!("Unknown brick variant: {}", s)),
+        }
+    }
+}
+
+/// Concrete mix type/grade
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum ConcreteMixType {
+    #[serde(rename = "C20")]
+    C20,
+    #[serde(rename = "C25")]
+    C25,
+    #[serde(rename = "C30")]
+    C30,
+}
+
+impl ConcreteMixType {
+    pub fn from_string(s: &str) -> Result<Self, String> {
+        match s {
+            "C20" => Ok(ConcreteMixType::C20),
+            "C25" => Ok(ConcreteMixType::C25),
+            "C30" => Ok(ConcreteMixType::C30),
+            _ => Err(format!("Unknown concrete mix type: {}", s)),
+        }
+    }
+
+    pub fn as_str(&self) -> &str {
+        match self {
+            ConcreteMixType::C20 => "C20",
+            ConcreteMixType::C25 => "C25",
+            ConcreteMixType::C30 => "C30",
+        }
+    }
+}
+
+/// Steel reinforcement type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum SteelVariant {
+    #[serde(rename = "rebar_rolled")]
+    RebarRolled,
+    #[serde(rename = "rebar_imported")]
+    RebarImported,
+}
+
+impl SteelVariant {
+    pub fn from_string(s: &str) -> Result<Self, String> {
+        match s {
+            "rebar_rolled" => Ok(SteelVariant::RebarRolled),
+            "rebar_imported" => Ok(SteelVariant::RebarImported),
+            _ => Err(format!("Unknown steel variant: {}", s)),
+        }
+    }
+}
+
+/// Wall element type in house configuration
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WallElementType {
+    #[serde(rename = "foundation_wall")]
+    FoundationWall,
+    #[serde(rename = "floor_walls")]
+    FloorWalls,
+    #[serde(rename = "garden")]
+    Garden,
+    #[serde(rename = "fence")]
+    Fence,
+    #[serde(rename = "roof")]
+    Roof,
+}
+
+impl WallElementType {
+    pub fn from_string(s: &str) -> Result<Self, String> {
+        match s {
+            "foundation_wall" => Ok(WallElementType::FoundationWall),
+            "floor_walls" => Ok(WallElementType::FloorWalls),
+            "garden" => Ok(WallElementType::Garden),
+            "fence" => Ok(WallElementType::Fence),
+            "roof" => Ok(WallElementType::Roof),
+            _ => Err(format!("Unknown wall element type: {}", s)),
+        }
+    }
+}
+
+/// Mortar mix type
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum MortarMixType {
+    #[serde(rename = "standard")]
+    Standard,
+}
+
+impl MortarMixType {
+    pub fn from_string(s: &str) -> Result<Self, String> {
+        match s {
+            "standard" => Ok(MortarMixType::Standard),
+            _ => Err(format!("Unknown mortar mix type: {}", s)),
+        }
+    }
+}
+
 // الطابوق - Brick types configuration (Physical properties only)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickType {
