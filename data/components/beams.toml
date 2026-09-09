@@ -7,9 +7,9 @@
 # ===== تكوين الكمرات - BEAM CONFIGURATIONS =====
 
 [[beams]]
-name = "Wall Beam 250×500"
-code = "WB250-500"
-description = "Wall beam sitting on perimeter walls with slab casting"
+name = "Wall Beam 250w × 500h - 12mm"
+code = "beam_wall_250w_500h_12mm"
+description = "Wall beam sitting on perimeter walls with slab casting - 250mm width × 500mm height - 12mm main bars"
 width_mm = 250.0
 height_mm = 500.0
 # نوع الاستخدام - Use case: wall means it sits on walls, embedded in slab
@@ -41,9 +41,9 @@ number_of_bars = 2
 # ===== أساسات الشريط - STRIP FOUNDATION BEAMS =====
 
 [[beams]]
-name = "Strip Foundation 600×400"
-code = "SF60-40"
-description = "Strip foundation beam 60mm wide × 40mm high - formwork on sides only"
+name = "Strip Foundation 600w × 400h - 16mm"
+code = "beam_foundation_600w_400h_16mm"
+description = "Strip foundation beam 600mm wide × 400mm high - 16mm bars (4 top + 5 bottom) - formwork on sides only"
 width_mm = 600.0
 height_mm = 400.0
 beam_use = "strip_foundation"
@@ -73,9 +73,9 @@ bar_diameter_mm = 12.0
 spacing_mm = 150.0
 
 [[beams]]
-name = "Strip Foundation 800×400"
-code = "SF80-40"
-description = "Strip foundation beam 80mm wide × 40mm high - formwork on sides only"
+name = "Strip Foundation 800w × 400h - 16mm"
+code = "beam_foundation_800w_400h_16mm"
+description = "Strip foundation beam 800mm wide × 400mm high - 16mm bars (4 top + 5 bottom) - formwork on sides only"
 width_mm = 800.0
 height_mm = 400.0
 beam_use = "strip_foundation"

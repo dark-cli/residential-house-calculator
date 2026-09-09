@@ -57,28 +57,28 @@ has_roof = false
 # ترتيب الحساب - Calculation order (bottom to top): foundation_raft=1, ground_floor_slab=5, first_floor_slab=9
 [[house.elements.slabs]]
 tag = "foundation_raft"
-template_ref = "raft_foundation"
+template_ref = "slab_raft_40cm_c30_12mm_20cm"
 floor_index = 0  # Uses ground_floor area (160m²)
 order = 1
 phase = "Foundation"
 
 [[house.elements.slabs]]
 tag = "ground_floor"
-template_ref = "standard_20cm"
+template_ref = "slab_floor_20cm_c30_12mm_15cm"
 floor_index = 0  # Uses ground_floor area if not overridden
 order = 5
 phase = "Structure"
 
 [[house.elements.slabs]]
 tag = "first_floor"
-template_ref = "standard_20cm"
+template_ref = "slab_floor_20cm_c30_12mm_15cm"
 floor_index = 1  # Uses first_floor area if not overridden
 order = 9
 phase = "Structure"
 
 [[house.elements.slabs]]
 tag = "roof_access_room"
-template_ref = "standard_20cm"
+template_ref = "slab_floor_20cm_c30_12mm_15cm"
 floor_index = 2  # References roof_access floor with 12m² area
 order = 13
 phase = "Roof Access"
@@ -88,14 +88,14 @@ phase = "Roof Access"
 
 [[house.elements.beams]]
 tag = "wallbeam_ground"
-template_ref = "WB250-500"
+template_ref = "beam_wall_250w_500h_12mm"
 floor_index = 0  # Uses ground_floor wall_length_m if length_m not set
 order = 4
 phase = "Structure"
 
 [[house.elements.beams]]
 tag = "wallbeam_first"
-template_ref = "WB250-500"
+template_ref = "beam_wall_250w_500h_12mm"
 floor_index = 1  # Uses first_floor wall_length_m if length_m not set
 order = 8
 phase = "Structure"
@@ -104,13 +104,13 @@ phase = "Structure"
 # ترتيب الحساب - Calculation order: residential=6, roof_access=11
 [[house.elements.stairs]]
 tag = "residential"
-template_ref = "ST-RES-01"
+template_ref = "stairs_residential_20steps_100width"
 order = 6
 phase = "Structure"
 
 [[house.elements.stairs]]
 tag = "roof_access"
-template_ref = "ST-RES-01"
+template_ref = "stairs_residential_20steps_100width"
 order = 11
 phase = "Roof Access"
 

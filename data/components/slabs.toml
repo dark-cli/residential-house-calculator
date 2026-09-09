@@ -9,8 +9,8 @@
 
 [[slabs]]
 # وسم القالب - Template tag/identifier
-tag = "standard_20cm"
-name = "Standard 20cm Slab"
+tag = "slab_floor_20cm_c30_12mm_15cm"
+name = "Floor Slab 20cm - C30 - 12mm @ 15cm"
 thickness_cm = 20.0
 concrete_mix_type = "C30"
 
@@ -20,8 +20,8 @@ spacing_cm = 15.0
 number_of_layers = 2
 
 [[slabs]]
-tag = "standard_15cm"
-name = "Standard 15cm Slab"
+tag = "slab_floor_15cm_c30_10mm_20cm"
+name = "Floor Slab 15cm - C30 - 10mm @ 20cm"
 thickness_cm = 15.0
 concrete_mix_type = "C30"
 bar_diameter_mm = 10.0
@@ -29,8 +29,8 @@ spacing_cm = 20.0
 number_of_layers = 2
 
 [[slabs]]
-tag = "raft_foundation"
-name = "Raft Foundation Slab"
+tag = "slab_raft_40cm_c30_12mm_20cm"
+name = "Raft Foundation Slab 40cm - C30 - 12mm @ 20cm"
 slab_type = "raft"
 thickness_cm = 40.0
 concrete_mix_type = "C30"

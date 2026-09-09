@@ -12,11 +12,11 @@
 
 [[stairs]]
 # اسم الدرج - Stairs name/description
-name = "Residential Stairs Flight"
+name = "Residential Stairs 20 steps - 100cm width"
 # رمز الدرج - Stairs code
-code = "ST-RES-01"
+code = "stairs_residential_20steps_100width"
 # الوصف - Description
-description = "Single flight residential staircase - 3.4m story height"
+description = "Residential staircase - 20 steps, 100cm width, 30cm tread, 17cm riser, 20cm slab, C30 concrete"
 
 # ابعاد الدرج - Stair dimensions
 # عمق الدرجة - Tread depth (cm)
@@ -51,14 +51,10 @@ bar_diameter_mm = 12.0
 # المسافة - Spacing perpendicular to slope in cm
 spacing_cm = 20.0
 
-# ملاحظة - Note
-# Cost includes: Concrete + Reinforcement Steel (fixed formwork cost)
-# Formwork is NOT calculated - use fixed cost from labor rates
-
 [[stairs]]
-name = "Commercial Stairs Flight"
-code = "ST-COM-01"
-description = "Single flight commercial staircase - wider"
+name = "Commercial Stairs 15 steps - 120cm width"
+code = "stairs_commercial_15steps_120width"
+description = "Commercial staircase - 15 steps, 120cm width, 30cm tread, 16cm riser, 15cm slab, C30 concrete"
 
 tread_depth_cm = 30.0
 riser_height_cm = 16.0
