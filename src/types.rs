@@ -49,6 +49,21 @@ impl BrickVariant {
             _ => Err(format!("Unknown brick variant: {}", s)),
         }
     }
+
+    pub fn as_str(&self) -> &str {
+        match self {
+            BrickVariant::GradeA => "grade_a",
+            BrickVariant::GradeB => "grade_b",
+            BrickVariant::GradeC => "grade_c",
+            BrickVariant::RedBrick => "red_brick",
+        }
+    }
+}
+
+impl fmt::Display for BrickVariant {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
 }
 
 /// Concrete mix type/grade
@@ -112,12 +127,8 @@ pub enum WallElementType {
     FoundationWall,
     #[serde(rename = "floor_walls")]
     FloorWalls,
-    #[serde(rename = "garden")]
-    Garden,
-    #[serde(rename = "fence")]
-    Fence,
-    #[serde(rename = "roof")]
-    Roof,
+    #[serde(rename = "double")]
+    Double,
 }
 
 #[allow(dead_code)]
@@ -126,9 +137,7 @@ impl WallElementType {
         match s {
             "foundation_wall" => Ok(WallElementType::FoundationWall),
             "floor_walls" => Ok(WallElementType::FloorWalls),
-            "garden" => Ok(WallElementType::Garden),
-            "fence" => Ok(WallElementType::Fence),
-            "roof" => Ok(WallElementType::Roof),
+            "double" => Ok(WallElementType::Double),
             _ => Err(format!("Unknown wall element type: {}", s)),
         }
     }
@@ -613,8 +622,8 @@ pub struct StairsElement {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WallElement {
     pub tag: String,                     // وسم الجدار - Wall tag/identifier
-    pub wall_type: String,               // نوع الجدار - Wall type ("floor_walls", "garden", "foundation_wall", "fence", "roof")
-    pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
+    pub wall_type: WallElementType,      // نوع الجدار - Wall type ("floor_walls", "foundation_wall", "fence", "roof", "double")
+    pub brick_type: BrickVariant,        // نوع الطابوق - Brick type tag (required)
     #[serde(default)]
     pub wall_length_m: Option<f64>,      // طول الجدار - Wall length (optional, may default to floor walls)
     pub masonry_height_m: f64,           // ارتفاع الجدار - Wall masonry height in meters

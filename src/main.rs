@@ -447,13 +447,13 @@ fn main() {
             ProjectElement::Wall(wall_element) => {
                 // Find brick type for this wall
                 let wall_brick = bricks.iter()
-                    .find(|b| b.tag == wall_element.brick_type)
+                    .find(|b| b.tag == wall_element.brick_type.as_str())
                     .expect(&format!("Brick type '{}' not found for wall '{}'", wall_element.brick_type, wall_element.tag));
 
                 // Determine wall length based on type
                 let wall_length = if let Some(length) = wall_element.wall_length_m {
                     length
-                } else if wall_element.wall_type == "floor_walls" {
+                } else if matches!(wall_element.wall_type, types::WallElementType::FloorWalls) {
                     // Floor walls use perimeter of their floor
                     if let Some(floor_idx) = wall_element.floor_index {
                         house_config.house.floors
@@ -463,12 +463,7 @@ fn main() {
                     } else {
                         panic!("Wall '{}': floor_walls type requires floor_index", wall_element.tag);
                     }
-                } else if wall_element.wall_type == "garden_wall" && wall_element.wall_length_m.is_none() {
-                    // 30% of ground floor perimeter
-                    let ground_floor = house_config.house.floors.first()
-                        .expect("No floors configured");
-                    get_floor_wall_length(ground_floor) * 0.3
-                } else if wall_element.wall_type == "foundation_wall" {
+                } else if matches!(wall_element.wall_type, types::WallElementType::FoundationWall) {
                     // Foundation uses perimeter of its floor (same as floor walls - stacked)
                     if let Some(floor_idx) = wall_element.floor_index {
                         house_config.house.floors
@@ -478,7 +473,7 @@ fn main() {
                     } else {
                         panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
                     }
-                } else if wall_element.wall_type == "double" && wall_element.floor_index.is_some() {
+                } else if matches!(wall_element.wall_type, types::WallElementType::Double) && wall_element.floor_index.is_some() {
                     // Double wall (roof or perimeter) uses floor perimeter when floor_index is specified
                     if let Some(floor_idx) = wall_element.floor_index {
                         house_config.house.floors
@@ -510,7 +505,7 @@ fn main() {
                 let mut total_cost = wall_volume_m3 * cost_per_m3;
 
                 // Add foundation wall extras if this is a foundation wall
-                if wall_element.tag == "foundation_wall" {
+                if matches!(wall_element.wall_type, types::WallElementType::FoundationWall) {
                     total_cost += fixed_costs_config.get_foundation_wall_cost();
                 }
 
@@ -857,7 +852,7 @@ fn main() {
             }
             ProjectElement::Wall(wall_element) => {
         let wall_brick = bricks.iter()
-            .find(|b| b.tag == wall_element.brick_type)
+            .find(|b| b.tag == wall_element.brick_type.as_str())
             .expect(&format!("Brick type '{}' not found", wall_element.brick_type));
 
         let selected_wall = walls_config.walls.iter()
@@ -866,7 +861,7 @@ fn main() {
 
         let wall_length = if let Some(length) = wall_element.wall_length_m {
             length
-        } else if wall_element.wall_type == "floor_walls" {
+        } else if matches!(wall_element.wall_type, types::WallElementType::FloorWalls) {
             if let Some(floor_idx) = wall_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
@@ -875,10 +870,7 @@ fn main() {
             } else {
                 panic!("Wall '{}': floor_walls type requires floor_index", wall_element.tag);
             }
-        } else if wall_element.wall_type == "garden_wall" && wall_element.wall_length_m.is_none() {
-            let ground_floor = house_config.house.floors.first().expect("No floors configured");
-            get_floor_wall_length(ground_floor) * 0.3
-        } else if wall_element.wall_type == "foundation_wall" {
+        } else if matches!(wall_element.wall_type, types::WallElementType::FoundationWall) {
             if let Some(floor_idx) = wall_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
@@ -887,7 +879,7 @@ fn main() {
             } else {
                 panic!("Wall '{}': foundation_wall type requires floor_index", wall_element.tag);
             }
-        } else if wall_element.wall_type == "double" && wall_element.floor_index.is_some() {
+        } else if matches!(wall_element.wall_type, types::WallElementType::Double) && wall_element.floor_index.is_some() {
             if let Some(floor_idx) = wall_element.floor_index {
                 house_config.house.floors
                     .get(floor_idx)
@@ -915,7 +907,7 @@ fn main() {
 
         // Add foundation wall extras if this is a foundation wall
         let mut foundation_extras_cost = 0.0;
-        if wall_element.tag == "foundation_wall" {
+        if matches!(wall_element.wall_type, types::WallElementType::FoundationWall) {
             foundation_extras_cost = fixed_costs_config.get_foundation_wall_cost();
             total_cost += foundation_extras_cost;
         }
