@@ -1,7 +1,5 @@
 use crate::types;
 
-pub const DEFAULT_STEEL_TYPE: &str = "rebar_rolled";
-
 #[derive(Debug, Clone)]
 pub struct CalculatedElement {
     pub tag: String,

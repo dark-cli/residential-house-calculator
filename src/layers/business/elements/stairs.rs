@@ -1,6 +1,6 @@
 use crate::calculations::StairsCalculations;
 use crate::layers::business::common::{
-    CalculatedElement, DEFAULT_STEEL_TYPE, format_number_with_spaces,
+    CalculatedElement, format_number_with_spaces,
 };
 use crate::types::{
     ConcreteMixesConfig, LaborRates, MaterialsProductConfig, StairsElement, StairsesConfig,
@@ -104,9 +104,7 @@ pub fn print_stairs_details(
         * (stairs_template.number_of_steps / 100.0);
     let total_steel = main_steel_weight + transverse_steel_weight;
 
-    let steel_material = materials_config.steel().iter()
-        .find(|m| m.tag == DEFAULT_STEEL_TYPE)
-        .unwrap();
+    let steel_material = materials_config.steel_or_default(stairs_element.steel_tag.as_deref());
     let steel_material_rate = steel_material.price_iqd;
     let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
     let steel_cost = total_steel * (steel_material_rate + steel_labor_rate);

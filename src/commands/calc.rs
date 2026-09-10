@@ -34,7 +34,6 @@ pub fn run_calc(args: &CalcArgs) {
     let house_config = load_house_config(Path::new("data/project/house.toml"))
         .expect("Failed to load house.toml");
 
-    let bricks = bricks_config.bricks;
 
     let ordered_elements = collect_ordered_elements(&house_config);
     let ctx = ProcessContext {
@@ -43,7 +42,7 @@ pub fn run_calc(args: &CalcArgs) {
         beams_config: &beams_config,
         stairs_config: &stairs_config,
         walls_config: &walls_config,
-        bricks: &bricks,
+        bricks: &bricks_config.bricks,
         concrete_mixes_config: &concrete_mixes_config,
         materials_config: &materials_config,
         labor_rates_config: &labor_rates_config,

@@ -338,7 +338,17 @@ pub struct MortarType {
 // Mortars configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MortarsConfig {
+    pub default_mortar: String,
     pub mortars: Vec<MortarType>,
+}
+
+impl MortarsConfig {
+    /// Look up a mortar mix by `mix_type` tag, or return the default if `tag` is None.
+    pub fn mortar_or_default(&self, tag: Option<&str>) -> &MortarType {
+        let target = tag.unwrap_or(&self.default_mortar);
+        self.mortars.iter().find(|m| m.mix_type == target)
+            .unwrap_or_else(|| panic!("Mortar mix_type '{}' not found in mortars.toml", target))
+    }
 }
 
 // Concrete mix configuration
@@ -417,14 +427,17 @@ pub struct ConcreteMaterial {
 // Materials configuration file structure (flat top-level arrays)
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MaterialsProductConfig {
+    pub default_cement: String,
+    pub default_sand: String,
+    pub default_steel: String,
     #[serde(default)]
-    cement: Vec<Cement>,                        // Cement types
+    cement: Vec<Cement>,
     #[serde(default)]
-    sand: Vec<Sand>,                            // Sand types
+    sand: Vec<Sand>,
     #[serde(default)]
-    steel: Vec<Steel>,                          // Steel types
+    steel: Vec<Steel>,
     #[serde(default)]
-    concrete: Vec<ConcreteMaterial>,            // Concrete mixes
+    concrete: Vec<ConcreteMaterial>,
 }
 
 impl MaterialsProductConfig {
@@ -436,6 +449,27 @@ impl MaterialsProductConfig {
     }
     pub fn steel(&self) -> &[Steel] {
         &self.steel
+    }
+
+    /// Look up a cement variant by tag, or return the default if `tag` is None.
+    pub fn cement_or_default(&self, tag: Option<&str>) -> &Cement {
+        let target = tag.unwrap_or(&self.default_cement);
+        self.cement.iter().find(|c| c.tag == target)
+            .unwrap_or_else(|| panic!("Cement tag '{}' not found in materials.toml", target))
+    }
+
+    /// Look up a sand variant by tag, or return the default if `tag` is None.
+    pub fn sand_or_default(&self, tag: Option<&str>) -> &Sand {
+        let target = tag.unwrap_or(&self.default_sand);
+        self.sand.iter().find(|s| s.tag == target)
+            .unwrap_or_else(|| panic!("Sand tag '{}' not found in materials.toml", target))
+    }
+
+    /// Look up a steel variant by tag, or return the default if `tag` is None.
+    pub fn steel_or_default(&self, tag: Option<&str>) -> &Steel {
+        let target = tag.unwrap_or(&self.default_steel);
+        self.steel.iter().find(|s| s.tag == target)
+            .unwrap_or_else(|| panic!("Steel tag '{}' not found in materials.toml", target))
     }
 }
 
@@ -564,14 +598,17 @@ pub struct FloorConfig {
 // Slab element reference in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SlabElement {
-    pub tag: String,                     // Slab tag/identifier
-    pub template_ref: String,            // Reference to slab template
+    pub tag: String,
+    pub template_ref: String,
     #[serde(default)]
-    pub floor_index: Option<usize>,      // Floor index for area default (optional)
+    pub floor_index: Option<usize>,
     #[serde(default)]
-    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,
     #[serde(default)]
-    pub phase: Option<String>,           // Construction phase/group (optional)
+    pub phase: Option<String>,
+    /// Optional override; falls back to materials.toml default_steel if None.
+    #[serde(default)]
+    pub steel_tag: Option<String>,
 }
 
 // Beam element reference in house
@@ -592,29 +629,39 @@ pub struct BeamElement {
 // Stairs element reference in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StairsElement {
-    pub tag: String,                     // Stairs tag/identifier
-    pub template_ref: String,            // Reference to stairs template
+    pub tag: String,
+    pub template_ref: String,
     #[serde(default)]
-    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,
     #[serde(default)]
-    pub phase: Option<String>,           // Construction phase/group (optional)
+    pub phase: Option<String>,
+    /// Optional override; falls back to materials.toml default_steel if None.
+    #[serde(default)]
+    pub steel_tag: Option<String>,
 }
 
 // Wall element in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WallElement {
-    pub tag: String,                     // Wall tag/identifier
-    pub wall_type: WallElementType,      // Wall type ("floor_walls", "foundation_wall", "fence", "roof", "double")
-    pub brick_type: BrickVariant,        // Brick type tag (required)
+    pub tag: String,
+    pub wall_type: WallElementType,
+    pub brick_type: BrickVariant,
     #[serde(default)]
-    pub wall_length_m: Option<f64>,      // Wall length (optional, may default to floor walls)
-    pub masonry_height_m: f64,           // Wall masonry height in meters
+    pub wall_length_m: Option<f64>,
+    pub masonry_height_m: f64,
     #[serde(default)]
-    pub floor_index: Option<usize>,      // Floor index for defaults (optional)
+    pub floor_index: Option<usize>,
     #[serde(default)]
-    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,
     #[serde(default)]
-    pub phase: Option<String>,           // Construction phase/group (optional)
+    pub phase: Option<String>,
+    /// Optional overrides; each falls back to the file default if None.
+    #[serde(default)]
+    pub cement_tag: Option<String>,
+    #[serde(default)]
+    pub sand_tag: Option<String>,
+    #[serde(default)]
+    pub mortar_tag: Option<String>,
 }
 
 // House elements organization

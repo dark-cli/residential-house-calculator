@@ -50,12 +50,6 @@ pub fn process_all_elements(
     ctx: &ProcessContext,
     ordered_elements: &[(usize, ProjectElement)],
 ) -> Vec<CalculatedElement> {
-    let default_mortar = ctx.mortars_config.mortars.first()
-        .expect("No mortar types found in configuration");
-    let cement = ctx.materials_config.cement().first()
-        .expect("No cement types found in materials");
-    let sand = ctx.materials_config.sand().first()
-        .expect("No sand types found in materials");
     let selected_wall = ctx.walls_config.walls.iter()
         .find(|w| w.wall_type == ctx.selected_wall_type)
         .expect("Wall type not found in configuration");
@@ -90,10 +84,9 @@ pub fn process_all_elements(
                 wall_element,
                 ctx.bricks,
                 selected_wall,
-                default_mortar,
-                cement,
-                sand,
                 ctx.house_config,
+                ctx.mortars_config,
+                ctx.materials_config,
                 ctx.fixed_costs_config,
             ),
         };
@@ -133,22 +126,16 @@ pub fn print_all_details(
                 ctx.materials_config,
                 ctx.labor_rates_config,
             ),
-            ProjectElement::Wall(wall_element) => {
-                let default_mortar = ctx.mortars_config.mortars.first().unwrap();
-                let cement = ctx.materials_config.cement().first().unwrap();
-                let sand = ctx.materials_config.sand().first().unwrap();
-                wall::print_wall_details(
-                    wall_element,
-                    ctx.bricks,
-                    ctx.walls_config,
-                    ctx.selected_wall_type,
-                    default_mortar,
-                    cement,
-                    sand,
-                    ctx.house_config,
-                    ctx.fixed_costs_config,
-                );
-            }
+            ProjectElement::Wall(wall_element) => wall::print_wall_details(
+                wall_element,
+                ctx.bricks,
+                ctx.walls_config,
+                ctx.selected_wall_type,
+                ctx.house_config,
+                ctx.mortars_config,
+                ctx.materials_config,
+                ctx.fixed_costs_config,
+            ),
         }
     }
 }

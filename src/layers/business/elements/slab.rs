@@ -1,6 +1,6 @@
 use crate::calculations::SlabCalculations;
 use crate::layers::business::common::{
-    CalculatedElement, DEFAULT_STEEL_TYPE, format_number_with_spaces, get_floor_wall_length,
+    CalculatedElement, format_number_with_spaces, get_floor_wall_length,
 };
 use crate::types::{
     ConcreteMixesConfig, HouseConfig, LaborRates, MaterialsProductConfig, SlabElement, SlabsConfig,
@@ -38,8 +38,7 @@ pub fn process_slab(
     let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
 
     let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
-    let steel_material = materials_config.steel().first()
-        .expect("No steel types found in materials");
+    let steel_material = materials_config.steel_or_default(slab_element.steel_tag.as_deref());
     let steel_material_cost = steel_material.price_iqd;
     let steel_labor_cost = labor_rates_config.get_steel_labor_cost();
     let steel_cost = steel_weight * (steel_material_cost + steel_labor_cost);
@@ -99,9 +98,7 @@ pub fn print_slab_details(
     let concrete_cost = concrete_volume * concrete_mix.price_iqd_per_m3;
 
     let steel_weight = SlabCalculations::total_steel_weight_tonnes(slab_template, slab_area);
-    let steel_material = materials_config.steel().iter()
-        .find(|m| m.tag == DEFAULT_STEEL_TYPE)
-        .unwrap();
+    let steel_material = materials_config.steel_or_default(slab_element.steel_tag.as_deref());
     let steel_material_rate = steel_material.price_iqd;
     let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
     let steel_cost = steel_weight * (steel_material_rate + steel_labor_rate);
