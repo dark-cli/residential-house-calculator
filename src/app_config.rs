@@ -18,6 +18,15 @@ pub enum Command {
     /// Run the full construction cost calculation (default)
     Calc(CalcArgs),
 
+    /// Show pricing, materials, labor rates, or fixed costs
+    Show {
+        #[command(subcommand)]
+        target: ShowTarget,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ShowTarget {
     /// Show a summary of all material prices
     Prices {
         /// Filter by category: bricks, concrete, steel, cement, sand, mortar
