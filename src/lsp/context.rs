@@ -13,6 +13,9 @@ use crate::lsp::schema::Section;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CompletionContext {
+    /// Cursor is between the brackets of a section header, mid-typing
+    /// `[[house.elements.<cursor>]]`. Suggest known section paths.
+    SectionHeader,
     /// Cursor is on an empty / prefix-typed line inside a known section.
     /// Suggest field names for that section.
     KeyPosition { section: Section },
@@ -57,12 +60,19 @@ fn field_on_line(line: &str) -> Option<&str> {
 /// Decide what to suggest at the cursor. `col` is the byte column within
 /// the line — 0-based.
 pub fn completion_context(text: &str, line: usize, col: usize) -> CompletionContext {
+    let lines: Vec<&str> = text.lines().collect();
+    let current = lines.get(line).copied().unwrap_or("");
+
+    // Header first: `[[house.elements.<cursor>]]` doesn't depend on being
+    // inside another section.
+    if cursor_in_header_brackets(current, col) {
+        return CompletionContext::SectionHeader;
+    }
+
     let section = match current_section(text, line) {
         Some(s) => s,
         None => return CompletionContext::Unknown,
     };
-    let lines: Vec<&str> = text.lines().collect();
-    let current = lines.get(line).copied().unwrap_or("");
 
     // Where is the '=' relative to the cursor?
     match current.find('=') {
@@ -78,6 +88,27 @@ pub fn completion_context(text: &str, line: usize, col: usize) -> CompletionCont
                 CompletionContext::Unknown
             }
         }
+    }
+}
+
+/// True if the line starts with `[` (single or double) and the cursor is
+/// still to the left of any closing `]`. Handles the mid-typing case like
+/// `[[house.elements.<cursor>]]` where the closing brackets already exist.
+fn cursor_in_header_brackets(line: &str, col: usize) -> bool {
+    let trimmed = line.trim_start();
+    if !trimmed.starts_with('[') {
+        return false;
+    }
+    let cursor = col.min(line.len());
+    let before = &line[..cursor];
+    // The line's first `[` is somewhere in `before`; the cursor is still
+    // inside the brackets iff no `]` has appeared yet.
+    let first_open = before.find('[');
+    let last_close = before.rfind(']');
+    match (first_open, last_close) {
+        (Some(_), None) => true,
+        (Some(o), Some(c)) => c < o,
+        _ => false,
     }
 }
 
@@ -158,5 +189,33 @@ brick_type = \"grade_a\"
     fn unknown_section_yields_unknown_context() {
         let ctx = completion_context("nothing = here", 0, 0);
         assert_eq!(ctx, CompletionContext::Unknown);
+    }
+
+    #[test]
+    fn cursor_between_double_brackets_is_section_header() {
+        // Column 17 lands after "[[house.elements." and before "]]"
+        let ctx = completion_context("[[house.elements.]]", 0, 17);
+        assert_eq!(ctx, CompletionContext::SectionHeader);
+    }
+
+    #[test]
+    fn cursor_between_single_brackets_is_section_header() {
+        let ctx = completion_context("[house.]", 0, 7);
+        assert_eq!(ctx, CompletionContext::SectionHeader);
+    }
+
+    #[test]
+    fn cursor_after_closing_bracket_is_not_section_header() {
+        // Line is `[[house.floors]]` with cursor past the ']]'.
+        let ctx = completion_context("[[house.floors]]", 0, 16);
+        // Not inside brackets; but also nothing else on the line — Unknown.
+        assert_ne!(ctx, CompletionContext::SectionHeader);
+    }
+
+    #[test]
+    fn empty_double_bracket_at_cursor_is_header() {
+        // User just typed `[[` — cursor at column 2, no closing yet.
+        let ctx = completion_context("[[", 0, 2);
+        assert_eq!(ctx, CompletionContext::SectionHeader);
     }
 }

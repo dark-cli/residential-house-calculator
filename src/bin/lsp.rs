@@ -24,7 +24,7 @@ use house_calculator::layers::input::*;
 use house_calculator::lsp::context::{completion_context, CompletionContext};
 use house_calculator::lsp::diagnose::{diagnose, Severity as DiagSeverity};
 use house_calculator::lsp::hover::hover_at;
-use house_calculator::lsp::schema::{FieldKind, TagKind};
+use house_calculator::lsp::schema::{FieldKind, Section, TagKind};
 
 struct Backend {
     client: Client,
@@ -193,6 +193,14 @@ impl Backend {
     /// Produce completions for a resolved context.
     async fn build_completions(&self, ctx: CompletionContext) -> Vec<CompletionItem> {
         match ctx {
+            CompletionContext::SectionHeader => Section::all()
+                .iter()
+                .map(|s| item(
+                    s.header_path().to_string(),
+                    s.description().to_string(),
+                    CompletionItemKind::MODULE,
+                ))
+                .collect(),
             CompletionContext::KeyPosition { section } => section
                 .fields()
                 .iter()
@@ -252,7 +260,9 @@ impl LanguageServer for Backend {
                     TextDocumentSyncKind::FULL,
                 )),
                 completion_provider: Some(CompletionOptions {
-                    trigger_characters: Some(vec!["\"".into(), "=".into(), " ".into()]),
+                    trigger_characters: Some(vec![
+                        "\"".into(), "=".into(), " ".into(), "[".into(), ".".into(),
+                    ]),
                     ..Default::default()
                 }),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),

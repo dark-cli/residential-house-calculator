@@ -35,14 +35,7 @@ impl Section {
     pub fn from_header(header: &str) -> Option<Self> {
         let s = header.trim();
         let inner = s.trim_start_matches('[').trim_end_matches(']').trim();
-        match inner {
-            "house.floors" => Some(Section::HouseFloor),
-            "house.elements.slabs" => Some(Section::SlabElement),
-            "house.elements.beams" => Some(Section::BeamElement),
-            "house.elements.stairs" => Some(Section::StairsElement),
-            "house.elements.walls" => Some(Section::WallElement),
-            _ => None,
-        }
+        Self::all().iter().copied().find(|sec| sec.header_path() == inner)
     }
 
     /// Return the schema entries that apply to this section.
@@ -54,6 +47,40 @@ impl Section {
             Section::StairsElement => STAIRS_ELEMENT_FIELDS,
             Section::WallElement => WALL_ELEMENT_FIELDS,
         }
+    }
+
+    /// Dotted TOML path this section is known by. Used for header completion.
+    pub fn header_path(&self) -> &'static str {
+        match self {
+            Section::HouseFloor => "house.floors",
+            Section::SlabElement => "house.elements.slabs",
+            Section::BeamElement => "house.elements.beams",
+            Section::StairsElement => "house.elements.stairs",
+            Section::WallElement => "house.elements.walls",
+        }
+    }
+
+    /// One-line description used as the completion detail.
+    pub fn description(&self) -> &'static str {
+        match self {
+            Section::HouseFloor => "One floor of the house (repeatable)",
+            Section::SlabElement => "One concrete slab instance (repeatable)",
+            Section::BeamElement => "One beam instance (repeatable)",
+            Section::StairsElement => "One stairs instance (repeatable)",
+            Section::WallElement => "One wall instance (repeatable)",
+        }
+    }
+
+    /// All sections known to the schema. Order is stable for predictable
+    /// completion lists.
+    pub fn all() -> &'static [Section] {
+        &[
+            Section::HouseFloor,
+            Section::SlabElement,
+            Section::BeamElement,
+            Section::StairsElement,
+            Section::WallElement,
+        ]
     }
 }
 

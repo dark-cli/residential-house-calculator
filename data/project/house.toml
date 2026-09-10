@@ -3,6 +3,7 @@
 # جميع الأبعاد بالمتر - All dimensions in meters (m)
 # جميع المساحات بالمتر المربع - All areas in square meters (m²)
 
+
 [house]
 # المساحة الإجمالية للقطعة - Total ground area/plot size
 total_ground_area_m2 = 200.0
