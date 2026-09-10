@@ -1,5 +1,13 @@
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use crate::types::WallVariant;
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
+pub enum OutputFormat {
+    /// Pretty terminal tables with box-drawing characters
+    Terminal,
+    /// Markdown tables (for piping into documents)
+    Markdown,
+}
 
 #[derive(Parser, Debug)]
 #[command(name = "house_calculator")]
@@ -65,6 +73,10 @@ pub struct CalcArgs {
     /// Filter by construction phase
     #[arg(long)]
     pub phase: Option<String>,
+
+    /// Output format for tables
+    #[arg(long, value_enum, default_value_t = OutputFormat::Terminal)]
+    pub format: OutputFormat,
 }
 
 fn parse_wall_variant(s: &str) -> Result<WallVariant, String> {
