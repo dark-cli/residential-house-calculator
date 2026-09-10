@@ -3,8 +3,46 @@ use crate::layers::business::common::{
     CalculatedElement, format_number_with_spaces, get_floor_wall_length,
 };
 use crate::types::{
-    ConcreteMixesConfig, HouseConfig, LaborRates, MaterialsProductConfig, SlabElement, SlabsConfig,
+    ConcreteMixesConfig, HouseConfig, LaborRates, MaterialsProductConfig, SlabConfig, SlabElement,
+    SlabsConfig,
 };
+
+/// A slab's area comes from the floor it sits on.
+/// Panics with a clear message if `floor_index` is missing or out of bounds.
+fn resolve_slab_area(slab_element: &SlabElement, house_config: &HouseConfig) -> f64 {
+    let floor_idx = slab_element.floor_index.unwrap_or_else(|| {
+        panic!("Slab '{}': floor_index is required", slab_element.tag)
+    });
+    house_config.house.floors
+        .get(floor_idx)
+        .map(|f| f.area_m2)
+        .unwrap_or_else(|| panic!(
+            "Slab '{}': floor_index {} is out of bounds (only {} floors defined)",
+            slab_element.tag, floor_idx, house_config.house.floors.len()
+        ))
+}
+
+/// Formwork area depends on whether it's a raft foundation (perimeter × thickness)
+/// or a regular slab (area + small edge allowance).
+fn formwork_area(
+    slab_element: &SlabElement,
+    slab_template: &SlabConfig,
+    slab_area: f64,
+    house_config: &HouseConfig,
+) -> f64 {
+    if slab_template.is_raft() {
+        let floor_idx = slab_element.floor_index.unwrap_or_else(|| {
+            panic!("Raft slab '{}': floor_index is required", slab_element.tag)
+        });
+        let floor = house_config.house.floors.get(floor_idx).unwrap_or_else(|| panic!(
+            "Slab '{}': floor_index {} is out of bounds", slab_element.tag, floor_idx
+        ));
+        let perimeter = get_floor_wall_length(floor);
+        perimeter * (slab_template.thickness_cm / 100.0)
+    } else {
+        slab_area + (slab_template.thickness_cm / 100.0) * 3.0
+    }
+}
 
 pub fn process_slab(
     slab_element: &SlabElement,
@@ -18,17 +56,7 @@ pub fn process_slab(
         .find(|s| s.tag == slab_element.template_ref)
         .expect(&format!("Slab template '{}' not found", slab_element.template_ref));
 
-    let slab_area = if let Some(floor_idx) = slab_element.floor_index {
-        house_config.house.floors
-            .get(floor_idx)
-            .map(|f| f.area_m2)
-            .unwrap_or_else(|| {
-                eprintln!("⚠ Floor index {} not found for slab '{}', using 100m²", floor_idx, slab_element.tag);
-                100.0
-            })
-    } else {
-        100.0
-    };
+    let slab_area = resolve_slab_area(slab_element, house_config);
 
     let concrete_volume = slab_area * (slab_template.thickness_cm / 100.0);
     let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
@@ -43,19 +71,7 @@ pub fn process_slab(
     let steel_labor_cost = labor_rates_config.get_steel_labor_cost();
     let steel_cost = steel_weight * (steel_material_cost + steel_labor_cost);
 
-    let formwork_area = if slab_template.is_raft() {
-        if let Some(floor_idx) = slab_element.floor_index {
-            let perimeter = house_config.house.floors
-                .get(floor_idx)
-                .map(|f| get_floor_wall_length(f))
-                .unwrap_or(100.0);
-            perimeter * (slab_template.thickness_cm / 100.0)
-        } else {
-            0.0
-        }
-    } else {
-        slab_area + (slab_template.thickness_cm / 100.0) * 3.0
-    };
+    let formwork_area = formwork_area(slab_element, slab_template, slab_area, house_config);
     let formwork_cost = formwork_area * labor_rates_config.get_formwork_labor_cost();
 
     let total_cost = concrete_cost + steel_cost + formwork_cost;
@@ -82,14 +98,7 @@ pub fn print_slab_details(
         .find(|s| s.tag == slab_element.template_ref)
         .unwrap();
 
-    let slab_area = if let Some(floor_idx) = slab_element.floor_index {
-        house_config.house.floors
-            .get(floor_idx)
-            .map(|f| f.area_m2)
-            .unwrap_or(100.0)
-    } else {
-        100.0
-    };
+    let slab_area = resolve_slab_area(slab_element, house_config);
 
     let concrete_volume = slab_area * (slab_template.thickness_cm / 100.0);
     let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
@@ -103,19 +112,7 @@ pub fn print_slab_details(
     let steel_labor_rate = labor_rates_config.get_steel_labor_cost();
     let steel_cost = steel_weight * (steel_material_rate + steel_labor_rate);
 
-    let formwork_area = if slab_template.is_raft() {
-        if let Some(floor_idx) = slab_element.floor_index {
-            let perimeter = house_config.house.floors
-                .get(floor_idx)
-                .map(|f| get_floor_wall_length(f))
-                .unwrap_or(100.0);
-            perimeter * (slab_template.thickness_cm / 100.0)
-        } else {
-            0.0
-        }
-    } else {
-        slab_area + (slab_template.thickness_cm / 100.0) * 3.0
-    };
+    let formwork_area = formwork_area(slab_element, slab_template, slab_area, house_config);
     let formwork_cost = formwork_area * labor_rates_config.get_formwork_labor_cost();
 
     let total_cost = concrete_cost + steel_cost + formwork_cost;
