@@ -22,6 +22,8 @@ use tower_lsp::{Client, LanguageServer, LspService, Server};
 use house_calculator::commands::validate::validate_configs;
 use house_calculator::layers::input::*;
 use house_calculator::lsp::context::{completion_context, CompletionContext};
+use house_calculator::lsp::diagnose::{diagnose, Severity as DiagSeverity};
+use house_calculator::lsp::hover::hover_at;
 use house_calculator::lsp::schema::{FieldKind, TagKind};
 
 struct Backend {
@@ -101,8 +103,10 @@ impl Backend {
     }
 
     async fn publish_diagnostics(&self, uri: Url) {
-        let errors = self.validate_workspace().await;
-        let diagnostics: Vec<Diagnostic> = errors
+        // Cross-file validation from disk (typos in template_ref, out-of-bounds
+        // floor_index, etc.). All errors land at the top of the file for now.
+        let cross_file = self.validate_workspace().await;
+        let mut diagnostics: Vec<Diagnostic> = cross_file
             .into_iter()
             .map(|msg| Diagnostic {
                 range: Range {
@@ -115,6 +119,27 @@ impl Backend {
                 ..Default::default()
             })
             .collect();
+
+        // Per-buffer schema checks (unknown keys, invalid enum values) —
+        // these come with real line/column info so the squiggle points
+        // exactly where the problem is.
+        if let Some(text) = self.docs.read().await.get(&uri).cloned() {
+            for d in diagnose(&text) {
+                diagnostics.push(Diagnostic {
+                    range: Range {
+                        start: Position { line: d.line as u32, character: d.col_range.start as u32 },
+                        end: Position { line: d.line as u32, character: d.col_range.end as u32 },
+                    },
+                    severity: Some(match d.severity {
+                        DiagSeverity::Warning => DiagnosticSeverity::WARNING,
+                        DiagSeverity::Error => DiagnosticSeverity::ERROR,
+                    }),
+                    source: Some("house_calculator".into()),
+                    message: d.message,
+                    ..Default::default()
+                });
+            }
+        }
 
         self.client.publish_diagnostics(uri, diagnostics, None).await;
     }
@@ -230,6 +255,7 @@ impl LanguageServer for Backend {
                     trigger_characters: Some(vec!["\"".into(), "=".into(), " ".into()]),
                     ..Default::default()
                 }),
+                hover_provider: Some(HoverProviderCapability::Simple(true)),
                 ..Default::default()
             },
             server_info: Some(ServerInfo {
@@ -280,6 +306,25 @@ impl LanguageServer for Backend {
         let ctx = completion_context(&text, pos.line as usize, pos.character as usize);
         let items = self.build_completions(ctx).await;
         Ok(Some(CompletionResponse::Array(items)))
+    }
+
+    async fn hover(&self, params: HoverParams) -> LspResult<Option<Hover>> {
+        let uri = params.text_document_position_params.text_document.uri;
+        let pos = params.text_document_position_params.position;
+        let text = self.docs.read().await.get(&uri).cloned().unwrap_or_default();
+        let Some(info) = hover_at(&text, pos.line as usize, pos.character as usize) else {
+            return Ok(None);
+        };
+        Ok(Some(Hover {
+            contents: HoverContents::Markup(MarkupContent {
+                kind: MarkupKind::Markdown,
+                value: info.markdown,
+            }),
+            range: Some(Range {
+                start: Position { line: info.line as u32, character: info.col_range.start as u32 },
+                end: Position { line: info.line as u32, character: info.col_range.end as u32 },
+            }),
+        }))
     }
 }
 

@@ -4,3 +4,5 @@
 
 pub mod schema;
 pub mod context;
+pub mod diagnose;
+pub mod hover;
