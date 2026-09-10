@@ -8,6 +8,9 @@ pub struct CalculatedElement {
     pub unit: String,
     pub total_cost_iqd: f64,
     pub phase: Option<String>,
+    /// Structured trace of the calculation. The business layer writes here
+    /// during processing; the output layer decides what to render.
+    pub details: DetailLog,
 }
 
 #[derive(Debug, Clone)]
@@ -28,6 +31,68 @@ impl ProjectElement {
             ProjectElement::Stairs(e) => e.order.unwrap_or(usize::MAX),
             ProjectElement::Wall(e) => e.order.unwrap_or(usize::MAX),
         }
+    }
+}
+
+/// A tagged entry in a calculation trace.
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub enum LogEntry {
+    /// A heading. `level` mirrors markdown depth (1 = `#`, 2 = `##`, ...).
+    Header { title: String, level: u8 },
+    /// A line of text, optionally scoped to a section for later filtering.
+    Line { section: Option<String>, text: String },
+    /// A blank spacer line.
+    Blank,
+}
+
+/// A structured log of what happened during a calculation. Business code
+/// writes to this; the output layer reads and formats it.
+#[derive(Debug, Clone, Default)]
+pub struct DetailLog {
+    pub entries: Vec<LogEntry>,
+    current_section: Option<String>,
+}
+
+#[allow(dead_code)]
+impl DetailLog {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Push a top-level heading and reset the "current section" pointer.
+    pub fn header(&mut self, title: impl Into<String>, level: u8) {
+        self.entries.push(LogEntry::Header { title: title.into(), level });
+        self.current_section = None;
+    }
+
+    /// Start a new section. Subsequent `line` calls tag lines with this section
+    /// until another `section` (or `header`) is called.
+    pub fn section(&mut self, title: impl Into<String>) {
+        let title = title.into();
+        self.entries.push(LogEntry::Header { title: title.clone(), level: 3 });
+        self.current_section = Some(title);
+    }
+
+    /// Push a line, tagged with the current section (if any).
+    pub fn line(&mut self, text: impl Into<String>) {
+        self.entries.push(LogEntry::Line {
+            section: self.current_section.clone(),
+            text: text.into(),
+        });
+    }
+
+    /// Push a line under an explicit section, without changing the current one.
+    pub fn line_in(&mut self, section: impl Into<String>, text: impl Into<String>) {
+        self.entries.push(LogEntry::Line {
+            section: Some(section.into()),
+            text: text.into(),
+        });
+    }
+
+    /// Push a blank spacer line.
+    pub fn blank(&mut self) {
+        self.entries.push(LogEntry::Blank);
     }
 }
 

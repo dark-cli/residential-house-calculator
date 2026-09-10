@@ -3,6 +3,9 @@ use prettytable::{format, row, Table};
 use crate::app_config::{CalcArgs, OutputFormat};
 use crate::layers::business::CalculatedElement;
 
+pub mod details;
+pub use details::render_all_details;
+
 pub struct OutputFormatter;
 
 impl OutputFormatter {

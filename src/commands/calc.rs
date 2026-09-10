@@ -1,9 +1,9 @@
 use std::path::Path;
 
 use crate::app_config::CalcArgs;
-use crate::layers::business::{collect_elements, print_all_details, process_all_elements, ProcessContext};
+use crate::layers::business::{collect_elements, process_all_elements, ProcessContext};
 use crate::layers::input::*;
-use crate::layers::output::OutputFormatter;
+use crate::layers::output::{render_all_details, OutputFormatter};
 
 pub fn run_calc(args: &CalcArgs) {
     println!("House Calculator - Tender Document Generator\n");
@@ -70,7 +70,7 @@ pub fn run_calc(args: &CalcArgs) {
 
     if !args.no_logs {
         OutputFormatter::print_detailed_calcs_header();
-        print_all_details(&ctx, &elements);
+        render_all_details(&calculated_elements, args);
     }
 
     OutputFormatter::print_project_summary(&calculated_elements, args, grand_total);

@@ -72,6 +72,7 @@ pub fn process_all_elements(
                 stairs_element,
                 ctx.stairs_config,
                 ctx.concrete_mixes_config,
+                ctx.materials_config,
                 ctx.labor_rates_config,
             ),
             ProjectElement::Wall(wall_element) => wall::process_wall(
@@ -88,49 +89,4 @@ pub fn process_all_elements(
     }
 
     calculated_elements
-}
-
-/// Print detailed calculation info for each element in the given order.
-/// Callers control the display order.
-pub fn print_all_details(
-    ctx: &ProcessContext,
-    elements: &[ProjectElement],
-) {
-    for element in elements {
-        match element {
-            ProjectElement::Slab(slab_element) => slab::print_slab_details(
-                slab_element,
-                ctx.slabs_config,
-                ctx.house_config,
-                ctx.concrete_mixes_config,
-                ctx.materials_config,
-                ctx.labor_rates_config,
-            ),
-            ProjectElement::Beam(beam_element) => beam::print_beam_details(
-                beam_element,
-                ctx.beams_config,
-                ctx.house_config,
-                ctx.concrete_mixes_config,
-                ctx.materials_config,
-                ctx.labor_rates_config,
-            ),
-            ProjectElement::Stairs(stairs_element) => stairs::print_stairs_details(
-                stairs_element,
-                ctx.stairs_config,
-                ctx.concrete_mixes_config,
-                ctx.materials_config,
-                ctx.labor_rates_config,
-            ),
-            ProjectElement::Wall(wall_element) => wall::print_wall_details(
-                wall_element,
-                ctx.bricks,
-                ctx.walls_config,
-                ctx.selected_wall_type,
-                ctx.house_config,
-                ctx.mortars_config,
-                ctx.materials_config,
-                ctx.fixed_costs_config,
-            ),
-        }
-    }
 }
