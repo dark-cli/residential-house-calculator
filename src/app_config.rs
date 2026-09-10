@@ -31,6 +31,10 @@ pub enum Command {
         #[command(subcommand)]
         target: ShowTarget,
     },
+
+    /// Cross-check every config file for typos, bad references,
+    /// missing required fields, etc. Exits non-zero on any problem.
+    Validate,
 }
 
 #[derive(Subcommand, Debug)]
