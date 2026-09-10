@@ -11,19 +11,19 @@ use crate::types::{
 /// from the floor it sits on. Panics if neither `area_m2` nor a valid
 /// `floor_index` is provided.
 fn resolve_slab_area(slab_element: &SlabElement, house_config: &HouseConfig) -> f64 {
-    if let Some(area) = slab_element.area_m2 {
-        return area;
+    match (slab_element.area_m2, slab_element.floor_index) {
+        (Some(area), _) => area,
+        (None, Some(idx)) => match house_config.house.floors.get(idx) {
+            Some(floor) => floor.area_m2,
+            None => panic!(
+                "Slab '{}': floor_index {} is out of bounds (only {} floors defined)",
+                slab_element.tag, idx, house_config.house.floors.len()
+            ),
+        },
+        (None, None) => panic!(
+            "Slab '{}': needs either `area_m2` or `floor_index`", slab_element.tag
+        ),
     }
-    let floor_idx = slab_element.floor_index.unwrap_or_else(|| panic!(
-        "Slab '{}': needs either `area_m2` or `floor_index`", slab_element.tag
-    ));
-    house_config.house.floors
-        .get(floor_idx)
-        .map(|f| f.area_m2)
-        .unwrap_or_else(|| panic!(
-            "Slab '{}': floor_index {} is out of bounds (only {} floors defined)",
-            slab_element.tag, floor_idx, house_config.house.floors.len()
-        ))
 }
 
 /// Formwork area depends on whether it's a raft foundation (perimeter × thickness)
@@ -34,18 +34,22 @@ fn formwork_area(
     slab_area: f64,
     house_config: &HouseConfig,
 ) -> f64 {
-    if slab_template.is_raft() {
-        let floor_idx = slab_element.floor_index.unwrap_or_else(|| {
-            panic!("Raft slab '{}': floor_index is required", slab_element.tag)
-        });
-        let floor = house_config.house.floors.get(floor_idx).unwrap_or_else(|| panic!(
-            "Slab '{}': floor_index {} is out of bounds", slab_element.tag, floor_idx
-        ));
-        let perimeter = get_floor_wall_length(floor);
-        perimeter * (slab_template.thickness_cm / 100.0)
-    } else {
-        slab_area + (slab_template.thickness_cm / 100.0) * 3.0
+    if !slab_template.is_raft() {
+        return slab_area + (slab_template.thickness_cm / 100.0) * 3.0;
     }
+
+    let perimeter = match slab_element.floor_index {
+        None => panic!(
+            "Raft slab '{}': floor_index is required for perimeter", slab_element.tag
+        ),
+        Some(idx) => match house_config.house.floors.get(idx) {
+            Some(floor) => get_floor_wall_length(floor),
+            None => panic!(
+                "Slab '{}': floor_index {} is out of bounds", slab_element.tag, idx
+            ),
+        },
+    };
+    perimeter * (slab_template.thickness_cm / 100.0)
 }
 
 pub fn process_slab(
