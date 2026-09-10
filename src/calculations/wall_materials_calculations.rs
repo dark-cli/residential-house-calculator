@@ -1,4 +1,4 @@
-// حسابات مواد الجدار - Wall Materials Calculations
+// Wall Materials Calculations
 // Complete calculations for wall construction: bricks + mortar costs and quantities
 
 use crate::types::{BrickType, WallType, MortarType, Cement, Sand};
@@ -8,7 +8,7 @@ pub struct WallMaterialsCalculations;
 
 #[allow(dead_code)]
 impl WallMaterialsCalculations {
-    /// حساب حجم الطابوق الواحد - Calculate volume of one brick
+    /// Calculate volume of one brick
     ///
     /// # Arguments
     /// * `brick` - Brick with dimensions in cm
@@ -24,7 +24,7 @@ impl WallMaterialsCalculations {
         length_m * width_m * height_m
     }
 
-    /// حساب حجم المونة المطلوبة - Calculate mortar volume needed for wall
+    /// Calculate mortar volume needed for wall
     /// Mortar volume based on vertical joint spacing ratio
     /// Mortar percentage = mortar_thickness / (brick_height + mortar_thickness)
     /// This ratio is constant regardless of wall thickness (single or double layer)
@@ -51,7 +51,7 @@ impl WallMaterialsCalculations {
         mortar_percentage
     }
 
-    /// حساب التكلفة الكاملة لـ 1 م³ من الجدار - Calculate complete cost for 1 m³ of wall
+    /// Calculate complete cost for 1 m³ of wall
     /// Includes: bricks + mortar + brick labor
     ///
     /// # Arguments
@@ -77,7 +77,7 @@ impl WallMaterialsCalculations {
         brick_cost + mortar_cost
     }
 
-    /// حساب تكلفة المواد فقط - Calculate material cost only (no labor)
+    /// Calculate material cost only (no labor)
     ///
     /// # Arguments
     /// * `brick` - Brick type with pricing
@@ -102,7 +102,7 @@ impl WallMaterialsCalculations {
         brick_material_cost + mortar_cost
     }
 
-    /// حساب تكلفة العمالة فقط - Calculate labor cost only
+    /// Calculate labor cost only
     ///
     /// # Arguments
     /// * `brick` - Brick type with worker pricing
@@ -113,7 +113,7 @@ impl WallMaterialsCalculations {
         brick.workers_price_iqd_per_m3
     }
 
-    /// حساب الكميات المطلوبة - Calculate required quantities for wall
+    /// Calculate required quantities for wall
     ///
     /// # Arguments
     /// * `brick` - Brick specifications
@@ -143,7 +143,7 @@ impl WallMaterialsCalculations {
         (total_bricks, cement_bags, sand_volume, total_mortar_volume)
     }
 
-    /// حساب تكلفة الجدار الكاملة - Calculate complete wall cost for any volume
+    /// Calculate complete wall cost for any volume
     ///
     /// # Arguments
     /// * `brick` - Brick type

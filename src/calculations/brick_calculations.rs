@@ -1,4 +1,4 @@
-// حسابات الطابوق - Brick Calculations
+// Brick Calculations
 // Calculations specific to bricks: quantity per m³, pricing, labor costs
 
 use crate::types::{BrickType, WallType};
@@ -7,8 +7,8 @@ pub struct BrickCalculations;
 
 #[allow(dead_code)]
 impl BrickCalculations {
-    /// حساب عدد الطابوق في 1 م³ من الجدار - Calculate bricks per m³ of wall
-    /// Using the method from the engineering textbook (التخمين)
+    /// Calculate bricks per m³ of wall
+    /// Using the method from the engineering textbook ()
     ///
     /// Formula: Bricks per m³ = 1 / (brick_length_m × (brick_height_m + mortar_m) × wall_thickness_m)
     ///
@@ -18,7 +18,7 @@ impl BrickCalculations {
     ///
     /// # Returns
     /// Number of bricks needed per 1 m³ of wall
-    /// حساب سمك الجدار من أبعاد الطابوق - Calculate wall thickness from brick dimensions
+    /// Calculate wall thickness from brick dimensions
     /// Single layer: 1 × brick_width_cm
     /// Double layer: 2 × brick_width_cm (no gap between layers)
     fn calculate_wall_thickness_cm(brick: &BrickType, wall: &WallType) -> f64 {
@@ -33,15 +33,15 @@ impl BrickCalculations {
         wall: &WallType,
     ) -> f64 {
         // Convert brick dimensions from cm to meters
-        let brick_length_m = brick.length_cm / 100.0;        // الطول - Length
-        let brick_height_m = brick.height_cm / 100.0;        // الارتفاع - Height (always vertical)
+        let brick_length_m = brick.length_cm / 100.0;        // Length
+        let brick_height_m = brick.height_cm / 100.0;        // Height (always vertical)
 
         // Convert mortar thickness from cm to meters
-        let mortar_thickness_m = wall.mortar_thickness_cm / 100.0;  // المونة - Mortar
+        let mortar_thickness_m = wall.mortar_thickness_cm / 100.0;  // Mortar
 
         // Calculate wall thickness from brick width
         let wall_thickness_cm = Self::calculate_wall_thickness_cm(brick, wall);
-        let wall_thickness_m = wall_thickness_cm / 100.0;    // السمك - Wall Thickness
+        let wall_thickness_m = wall_thickness_cm / 100.0;    // Wall Thickness
 
         // Apply mortar to height dimension only (mortar on upper face and sides)
         let effective_height_m = brick_height_m + mortar_thickness_m;
@@ -50,7 +50,7 @@ impl BrickCalculations {
         1.0 / (brick_length_m * effective_height_m * wall_thickness_m)
     }
 
-    /// حساب سعر الطابوق الفعلي - Calculate effective brick price with damage percentage
+    /// Calculate effective brick price with damage percentage
     /// Formula: Effective Price per brick = (Unit Price ÷ Bricks per Unit) × (1 + Damage% ÷ 100)
     ///
     /// # Arguments
@@ -64,7 +64,7 @@ impl BrickCalculations {
         price_per_brick_iqd * damage_multiplier
     }
 
-    /// حساب تكلفة الطابوق الكاملة لـ 1 م³ من الجدار - Calculate total brick cost for 1 m³ of wall
+    /// Calculate total brick cost for 1 m³ of wall
     /// Includes: brick material cost + worker labor cost
     ///
     /// # Arguments
@@ -85,7 +85,7 @@ impl BrickCalculations {
         material_cost_iqd + labor_cost_iqd
     }
 
-    /// حساب تكلفة الطابوق فقط (بدون أجور) - Calculate brick material cost only (no labor)
+    /// Calculate brick material cost only (no labor)
     ///
     /// # Arguments
     /// * `brick` - Brick type with pricing
@@ -102,7 +102,7 @@ impl BrickCalculations {
         bricks_needed_qty * brick_cost_per_brick_iqd
     }
 
-    /// حساب تكلفة أجور العمال فقط - Calculate labor cost only
+    /// Calculate labor cost only
     ///
     /// # Arguments
     /// * `brick` - Brick type (for workers_price_iqd_per_m3)

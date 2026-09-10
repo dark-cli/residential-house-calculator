@@ -1,4 +1,4 @@
-// حسابات الكمرات - Beam Calculations
+// Beam Calculations
 // Calculate reinforcement steel requirements for concrete beams
 
 use crate::types::BeamConfig;
@@ -7,7 +7,7 @@ pub struct BeamCalculations;
 
 #[allow(dead_code)]
 impl BeamCalculations {
-    /// حساب وزن التسليح الرئيسي للمتر الواحد - Calculate main reinforcement weight per meter
+    /// Calculate main reinforcement weight per meter
     /// Formula: Number of bars × Bar weight per meter
     ///
     /// # Arguments
@@ -21,7 +21,7 @@ impl BeamCalculations {
         (weight_per_meter_kg * number_of_bars) / 1000.0 // Convert kg to tonnes
     }
 
-    /// حساب وزن التسليح الإضافي - Calculate shrinkage reinforcement weight per meter
+    /// Calculate shrinkage reinforcement weight per meter
     /// Formula: Number of bars × Bar weight per meter
     ///
     /// # Arguments
@@ -35,7 +35,7 @@ impl BeamCalculations {
         (weight_per_meter_kg * number_of_bars) / 1000.0 // Convert kg to tonnes
     }
 
-    /// حساب وزن القضبان العلوية والسفلية - Calculate top and bottom reinforcement weight
+    /// Calculate top and bottom reinforcement weight
     /// For strip foundations with separate top and bottom bars
     ///
     /// # Arguments
@@ -58,7 +58,7 @@ impl BeamCalculations {
         (top_weight, bottom_weight, total)
     }
 
-    /// حساب عدد الاساور في المتر - Calculate number of stirrups per meter
+    /// Calculate number of stirrups per meter
     /// Formula: 1000 mm (1 meter) / Spacing (mm)
     ///
     /// # Arguments
@@ -70,7 +70,7 @@ impl BeamCalculations {
         1000.0 / spacing_mm
     }
 
-    /// حساب محيط الكمرة - Calculate beam perimeter for stirrups
+    /// Calculate beam perimeter for stirrups
     /// Formula: 2 × (Width + Height) × 1.15
     /// The 1.15 multiplier accounts for bending diameter at corners and hook length at ends
     /// Note: This assumes stirrups go around the full section with anchorage hooks
@@ -87,7 +87,7 @@ impl BeamCalculations {
         adjusted_perimeter_mm / 1000.0 // Convert mm to meters
     }
 
-    /// حساب وزن الاسورة الواحدة - Calculate weight of single stirrup
+    /// Calculate weight of single stirrup
     /// Formula: Perimeter × Weight per meter of stirrup bar
     ///
     /// # Arguments
@@ -101,7 +101,7 @@ impl BeamCalculations {
         (weight_per_meter_kg * perimeter_m) / 1000.0 // Convert kg to tonnes
     }
 
-    /// حساب إجمالي وزن الاساور للمتر - Calculate total stirrup weight per meter
+    /// Calculate total stirrup weight per meter
     /// Formula: Stirrups per meter × Weight per stirrup
     ///
     /// # Arguments
@@ -121,7 +121,7 @@ impl BeamCalculations {
         stirrups * weight_per_stirrup
     }
 
-    /// حساب إجمالي وزن التسليح للمتر الواحد من الكمرة - Calculate total steel weight per meter for beam
+    /// Calculate total steel weight per meter for beam
     /// Combines main reinforcement + stirrup reinforcement
     ///
     /// # Arguments

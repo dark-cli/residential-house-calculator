@@ -1,4 +1,4 @@
-// منسق النتائج - Results Formatter
+// Results Formatter
 // Formats and displays calculation results as tables and detailed steps
 
 use prettytable::{Table, Row, Cell, format};
@@ -22,7 +22,7 @@ pub struct ResultsFormatter;
 
 #[allow(dead_code)]
 impl ResultsFormatter {
-    /// طباعة جدول تكلفة الجدار - Print wall cost summary table
+    /// Print wall cost summary table
     pub fn print_wall_cost_summary(
         config: &AppConfig,
         brick_name: &str,
@@ -75,7 +75,7 @@ impl ResultsFormatter {
         table.printstd();
     }
 
-    /// طباعة خطوات الحسابات - Print calculation steps in detail
+    /// Print calculation steps in detail
     pub fn print_calculation_steps(config: &AppConfig, step: usize, description: &str, value: f64, unit: &str) {
         if !config.should_print_steps() {
             return;
@@ -84,7 +84,7 @@ impl ResultsFormatter {
         println!("[Step {}] {}: {:.4} {}", step, description, value, unit);
     }
 
-    /// طباعة رسالة تصحيح - Print debug message
+    /// Print debug message
     pub fn print_debug(config: &AppConfig, message: &str) {
         if !config.should_debug() {
             return;
@@ -93,7 +93,7 @@ impl ResultsFormatter {
         println!("[DEBUG] {}", message);
     }
 
-    /// طباعة جدول أنواع الطابوق والأسعار - Print brick types and prices table
+    /// Print brick types and prices table
     pub fn print_brick_types_table(config: &AppConfig, bricks_data: Vec<(String, f64, f64, f64)>) {
         if !config.should_show_table() {
             return;

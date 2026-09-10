@@ -1,4 +1,4 @@
-// حسابات كراسي الحديد - Slab Chair Calculations
+// Slab Chair Calculations
 // Calculate concrete chairs (bottom support) and spacer chairs (layer separators)
 
 use crate::types::{SlabConfig, SpacerChairsConfig};
@@ -7,7 +7,7 @@ pub struct SlabChairsCalculations;
 
 #[allow(dead_code)]
 impl SlabChairsCalculations {
-    /// حساب عدد كراسي الخرسانة - Calculate number of concrete chairs needed
+    /// Calculate number of concrete chairs needed
     /// Formula: Number = Slab Area / (Spacing_X × Spacing_Y)
     ///
     /// # Arguments
@@ -21,7 +21,7 @@ impl SlabChairsCalculations {
         slab_area_m2 / (spacing_x_m * spacing_y_m)
     }
 
-    /// حساب وزن كراسي الخرسانة - Calculate total weight of concrete chairs
+    /// Calculate total weight of concrete chairs
     /// Formula: Quantity × Weight per chair
     ///
     /// # Arguments
@@ -34,7 +34,7 @@ impl SlabChairsCalculations {
         quantity * weight_per_chair_kg
     }
 
-    /// حساب عدد فاصل الطبقات - Calculate number of spacer chairs needed
+    /// Calculate number of spacer chairs needed
     /// Formula: Number = Slab Area / (Spacing_X × Spacing_Y)
     /// (Usually same as concrete chairs)
     ///
@@ -49,7 +49,7 @@ impl SlabChairsCalculations {
         slab_area_m2 / (spacing_x_m * spacing_y_m)
     }
 
-    /// حساب وزن فاصل الطبقات - Calculate total weight of spacer chairs
+    /// Calculate total weight of spacer chairs
     /// Formula: Quantity × Weight per chair
     ///
     /// # Arguments
@@ -86,7 +86,7 @@ impl SlabChairsCalculations {
         weight_per_meter * rod_length_m
     }
 
-    /// حساب إجمالي وزن نظام الدعم - Calculate total support system weight
+    /// Calculate total support system weight
     /// (concrete chairs + spacer chairs)
     ///
     /// # Arguments
@@ -99,7 +99,7 @@ impl SlabChairsCalculations {
         concrete_weight_kg + spacer_weight_kg
     }
 
-    /// حساب وزن نظام الدعم لكل متر مربع - Calculate support system weight per m²
+    /// Calculate support system weight per m²
     ///
     /// # Arguments
     /// * `total_weight_kg` - Total system weight
@@ -111,7 +111,7 @@ impl SlabChairsCalculations {
         total_weight_kg / slab_area_m2
     }
 
-    /// حساب كاملة لنظام الدعم - Complete chair calculations for a slab
+    /// Complete chair calculations for a slab
     /// Returns: (concrete_quantity, concrete_weight_kg, spacer_quantity, spacer_weight_kg, total_weight_kg, weight_per_m2)
     pub fn calculate_complete_chair_system(
         slab: &SlabConfig,

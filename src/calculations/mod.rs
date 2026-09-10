@@ -1,4 +1,4 @@
-// حسابات - Calculations module
+// Calculations module
 // Each calculation type has its own submodule
 
 pub mod brick_calculations;

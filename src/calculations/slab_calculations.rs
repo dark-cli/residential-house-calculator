@@ -1,4 +1,4 @@
-// حسابات الأرضيات الخرسانية - Slab Calculations
+// Slab Calculations
 // Calculate reinforcement steel requirements for concrete floor slabs
 
 use crate::types::SlabConfig;
@@ -7,7 +7,7 @@ pub struct SlabCalculations;
 
 #[allow(dead_code)]
 impl SlabCalculations {
-    /// حساب عدد الحديد في متر واحد - Calculate number of bars per meter
+    /// Calculate number of bars per meter
     /// Formula: Number of bars = 100 / spacing_cm (or 1000mm / spacing_mm)
     ///
     /// # Arguments
@@ -19,7 +19,7 @@ impl SlabCalculations {
         100.0 / spacing_cm
     }
 
-    /// حساب وزن الحديد لكل متر - Calculate bar weight per meter
+    /// Calculate bar weight per meter
     /// Formula: Weight (kg/m) = D² / 162, where D is diameter in mm
     ///
     /// # Arguments
@@ -32,7 +32,7 @@ impl SlabCalculations {
         weight_kg_per_m / 1000.0  // Convert kg to tonnes
     }
 
-    /// حساب الوزن الكلي للحديد في اتجاه واحد - Calculate total weight for one direction
+    /// Calculate total weight for one direction
     /// Formula: Weight = bars_per_meter × bar_length × bar_weight_per_meter × slab_area
     /// Since bar_length = 1m, we multiply: bars_per_meter × bar_weight_per_meter × slab_area
     ///
@@ -54,7 +54,7 @@ impl SlabCalculations {
         bars * weight_per_meter * slab_area_m2
     }
 
-    /// حساب إجمالي وزن الحديد للرقعة - Calculate total steel weight for slab
+    /// Calculate total steel weight for slab
     /// Sums all layers and both directions (short and long)
     ///
     /// # Arguments
@@ -88,7 +88,7 @@ impl SlabCalculations {
         total_weight
     }
 
-    /// حساب تفاصيل الحديد لكل اتجاه ولكل طبقة - Calculate detailed breakdown for each layer and direction
+    /// Calculate detailed breakdown for each layer and direction
     /// Returns a vector of (layer_index, direction, diameter_mm, spacing_cm, bars_per_meter, weight_tonnes)
     pub fn steel_breakdown(
         slab: &SlabConfig,

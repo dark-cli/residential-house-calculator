@@ -1,4 +1,4 @@
-// حسابات الدرج - Stairs Calculations
+// Stairs Calculations
 // Calculate concrete volume and reinforcement steel for stairs
 
 use crate::types::StairsConfig;
@@ -7,7 +7,7 @@ pub struct StairsCalculations;
 
 #[allow(dead_code)]
 impl StairsCalculations {
-    /// حساب طول الرحلة - Calculate flight length (horizontal projection)
+    /// Calculate flight length (horizontal projection)
     /// Formula: Number of treads × Tread depth
     ///
     /// # Arguments
@@ -20,7 +20,7 @@ impl StairsCalculations {
         (number_of_steps * tread_depth_cm) / 100.0
     }
 
-    /// حساب الارتفاع الكلي - Calculate total rise (vertical height)
+    /// Calculate total rise (vertical height)
     /// Formula: Number of risers × Riser height
     ///
     /// # Arguments
@@ -33,7 +33,7 @@ impl StairsCalculations {
         (number_of_steps * riser_height_cm) / 100.0
     }
 
-    /// حساب طول الرقعة المائلة - Calculate inclined slab length
+    /// Calculate inclined slab length
     /// Formula: √(flight_length² + total_rise²)
     /// This is the hypotenuse (actual length along slope)
     ///
@@ -47,7 +47,7 @@ impl StairsCalculations {
         (flight_length_m.powi(2) + total_rise_m.powi(2)).sqrt()
     }
 
-    /// حساب حجم الخرسانة - Calculate concrete volume
+    /// Calculate concrete volume
     /// Formula: Slab volume + Fill volume under steps
     /// Slab: Inclined length × Flight width × Slab thickness
     /// Fill: 1/2 × Tread × Riser × Number of steps × Flight width
@@ -83,7 +83,7 @@ impl StairsCalculations {
         slab_volume + fill_volume
     }
 
-    /// حساب عدد قضبان التسليح الرئيسي - Calculate number of main reinforcement bars
+    /// Calculate number of main reinforcement bars
     /// Formula: Flight width / Bar spacing + 1
     /// Bars are placed perpendicular to slope direction
     ///
@@ -98,7 +98,7 @@ impl StairsCalculations {
         (flight_width_m / spacing_m) + 1.0
     }
 
-    /// حساب وزن التسليح الرئيسي - Calculate main reinforcement weight
+    /// Calculate main reinforcement weight
     /// Formula: Number of bars × Bar length × Weight per meter
     /// Bar length = inclined slab length (along slope)
     ///
@@ -118,7 +118,7 @@ impl StairsCalculations {
         (number_of_bars * weight_per_meter_kg * inclined_length_m) / 1000.0
     }
 
-    /// حساب عدد القضبان المستعرضة - Calculate transverse reinforcement count
+    /// Calculate transverse reinforcement count
     /// Formula: (Inclined length / Spacing) + 1
     /// These bars run perpendicular to main bars
     ///
@@ -133,7 +133,7 @@ impl StairsCalculations {
         (inclined_length_m / spacing_m) + 1.0
     }
 
-    /// حساب وزن التسليح المستعرض - Calculate transverse reinforcement weight
+    /// Calculate transverse reinforcement weight
     /// Formula: Number of bars × Bar length × Weight per meter
     /// Bar length = flight width
     ///
@@ -153,7 +153,7 @@ impl StairsCalculations {
         (number_of_bars * weight_per_meter_kg * flight_width_m) / 1000.0
     }
 
-    /// حساب إجمالي وزن التسليح - Calculate total reinforcement weight
+    /// Calculate total reinforcement weight
     /// Combines main + transverse reinforcement
     ///
     /// # Returns

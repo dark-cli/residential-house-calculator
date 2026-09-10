@@ -180,16 +180,16 @@ impl MortarMixType {
     }
 }
 
-// الطابوق - Brick types configuration (Physical properties only)
+// Brick types configuration (Physical properties only)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickType {
-    pub tag: String,                        // وسم الطابوق - Brick tag/identifier
-    pub name: String,                       // الاسم - Name (in Arabic)
-    pub description: String,                // الوصف - Description
-    pub height_cm: f64,                     // الارتفاع - Height in centimeters (cm)
-    pub length_cm: f64,                     // الطول - Length in centimeters (cm)
-    pub width_cm: f64,                      // العرض - Width in centimeters (cm)
-    pub damage_percentage: f64,             // نسبة الفقد - Damage/waste percentage (material property)
+    pub tag: String,                        // Brick tag/identifier
+    pub name: String,                       // Name (in Arabic)
+    pub description: String,                // Description
+    pub height_cm: f64,                     // Height in centimeters (cm)
+    pub length_cm: f64,                     // Length in centimeters (cm)
+    pub width_cm: f64,                      // Width in centimeters (cm)
+    pub damage_percentage: f64,             // Damage/waste percentage (material property)
     // Pricing fields filled from prices.toml
     #[serde(skip)]
     pub price_iqd: f64,                     // Will be filled from prices.toml
@@ -205,12 +205,12 @@ pub struct BricksConfig {
     pub bricks: Vec<BrickType>,
 }
 
-// الأسعار - Brick pricing configuration
+// Brick pricing configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickPrice {
-    pub unit_price_iqd: f64,                // السعر بالدينار - Price in Iraqi Dinars (IQD)
-    pub bricks_per_unit: f64,               // عدد الطابوق - Number of bricks at this price
-    pub worker_cost_iqd_per_m3: f64,        // أجرة العمال - Workers cost per m³ (IQD/m³)
+    pub unit_price_iqd: f64,                // Price in Iraqi Dinars (IQD)
+    pub bricks_per_unit: f64,               // Number of bricks at this price
+    pub worker_cost_iqd_per_m3: f64,        // Workers cost per m³ (IQD/m³)
 }
 
 // Brick pricing configuration file structure
@@ -238,7 +238,7 @@ pub struct SteelPrice {
     pub vendor: String,
 }
 
-// الثوابت العامة - Global constants configuration
+// Global constants configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConstantsConfig {
     #[serde(default)]
@@ -323,7 +323,7 @@ pub struct FixedCostsConstants {
     pub stairs_formwork_iqd: Option<f64>,
 }
 
-// نوع الجدار - Wall type variant
+// Wall type variant
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WallVariant {
     #[serde(rename = "single")]
@@ -341,15 +341,15 @@ impl fmt::Display for WallVariant {
     }
 }
 
-// الجدران - Wall types configuration
+// Wall types configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WallType {
-    pub name: String,                  // الاسم - Name (in Arabic)
-    pub description: String,           // الوصف - Description
-    pub wall_type: WallVariant,        // نوع الجدار - Wall type (single/double)
+    pub name: String,                  // Name (in Arabic)
+    pub description: String,           // Description
+    pub wall_type: WallVariant,        // Wall type (single/double)
     #[serde(default)]
-    pub thickness_cm: Option<f64>,     // السمك - Thickness in centimeters (calculated from brick if not set)
-    pub mortar_thickness_cm: f64,      // سمك المونة - Mortar thickness in centimeters
+    pub thickness_cm: Option<f64>,     // Thickness in centimeters (calculated from brick if not set)
+    pub mortar_thickness_cm: f64,      // Mortar thickness in centimeters
 }
 
 // Walls configuration file structure
@@ -358,18 +358,18 @@ pub struct WallsConfig {
     pub walls: Vec<WallType>,
 }
 
-// المونة - Mortar mix types configuration
+// Mortar mix types configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MortarType {
-    pub name: String,                           // الاسم - Name (in Arabic)
-    pub description: String,                    // الوصف - Description
-    pub mix_type: String,                       // نوع الخلط - Mix type (default, etc.)
-    pub cement_ratio_parts: f64,                // نسبة الاسمنت - Cement ratio (parts)
-    pub sand_ratio_parts: f64,                  // نسبة الرمل - Sand ratio (parts)
-    pub water_ratio_parts: f64,                 // نسبة الماء - Water ratio (parts)
-    pub cement_volume_per_m3: f64,              // حجم الاسمنت - Cement volume per m³ (m³)
-    pub sand_volume_per_m3: f64,                // حجم الرمل - Sand volume per m³ (m³)
-    pub water_volume_per_m3: f64,               // حجم الماء - Water volume per m³ (m³)
+    pub name: String,                           // Name (in Arabic)
+    pub description: String,                    // Description
+    pub mix_type: String,                       // Mix type (default, etc.)
+    pub cement_ratio_parts: f64,                // Cement ratio (parts)
+    pub sand_ratio_parts: f64,                  // Sand ratio (parts)
+    pub water_ratio_parts: f64,                 // Water ratio (parts)
+    pub cement_volume_per_m3: f64,              // Cement volume per m³ (m³)
+    pub sand_volume_per_m3: f64,                // Sand volume per m³ (m³)
+    pub water_volume_per_m3: f64,               // Water volume per m³ (m³)
 }
 
 // Mortars configuration file structure
@@ -378,18 +378,18 @@ pub struct MortarsConfig {
     pub mortars: Vec<MortarType>,
 }
 
-// خلطة الخرسانة - Concrete mix configuration
+// Concrete mix configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConcreteMix {
-    pub name: String,                           // الاسم - Name (in Arabic)
-    pub code: String,                           // الرمز - Mix code (C20, C30, etc.)
-    pub description: String,                    // الوصف - Description
-    pub cement_ratio_parts: f64,                // نسبة الاسمنت - Cement ratio
-    pub sand_ratio_parts: f64,                  // نسبة الرمل - Sand ratio
-    pub aggregate_ratio_parts: f64,             // نسبة الركام - Aggregate ratio
-    pub price_iqd_per_m3: f64,                  // السعر - Price per m³ in IQD
+    pub name: String,                           // Name (in Arabic)
+    pub code: String,                           // Mix code (C20, C30, etc.)
+    pub description: String,                    // Description
+    pub cement_ratio_parts: f64,                // Cement ratio
+    pub sand_ratio_parts: f64,                  // Sand ratio
+    pub aggregate_ratio_parts: f64,             // Aggregate ratio
+    pub price_iqd_per_m3: f64,                  // Price per m³ in IQD
     #[serde(default)]
-    pub usage: String,                          // الاستخدام - Typical usage
+    pub usage: String,                          // Typical usage
 }
 
 // Concrete mixes configuration file structure
@@ -398,70 +398,70 @@ pub struct ConcreteMixesConfig {
     pub concrete_mixes: Vec<ConcreteMix>,
 }
 
-// الاسمنت - Cement
+// Cement
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Cement {
-    pub tag: String,                            // الوسم - Tag for reference
-    pub name: String,                           // الاسم - Name (in Arabic)
-    pub description: String,                    // الوصف - Description
-    pub price_iqd: f64,                         // السعر بالدينار - Price in IQD
-    pub unit: String,                           // الوحدة - Unit
+    pub tag: String,                            // Tag for reference
+    pub name: String,                           // Name (in Arabic)
+    pub description: String,                    // Description
+    pub price_iqd: f64,                         // Price in IQD
+    pub unit: String,                           // Unit
     #[serde(default)]
-    pub weight_per_bag_kg: Option<f64>,         // وزن الكيس - Weight per bag in kg
+    pub weight_per_bag_kg: Option<f64>,         // Weight per bag in kg
     #[serde(default)]
-    pub density_kg_per_m3: Option<f64>,         // الكثافة - Density in kg/m³
+    pub density_kg_per_m3: Option<f64>,         // Density in kg/m³
 }
 
-// الرمل - Sand
+// Sand
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Sand {
-    pub tag: String,                            // الوسم - Tag for reference
-    pub name: String,                           // الاسم - Name (in Arabic)
-    pub description: String,                    // الوصف - Description
-    pub price_iqd: f64,                         // السعر بالدينار - Price in IQD
-    pub unit: String,                           // الوحدة - Unit
+    pub tag: String,                            // Tag for reference
+    pub name: String,                           // Name (in Arabic)
+    pub description: String,                    // Description
+    pub price_iqd: f64,                         // Price in IQD
+    pub unit: String,                           // Unit
     #[serde(default)]
-    pub density_kg_per_m3: Option<f64>,         // الكثافة - Density in kg/m³
+    pub density_kg_per_m3: Option<f64>,         // Density in kg/m³
 }
 
-// الحديد - Steel/Rebar
+// Steel/Rebar
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Steel {
-    pub tag: String,                            // الوسم - Tag for reference
-    pub name: String,                           // الاسم - Name (in Arabic)
-    pub description: String,                    // الوصف - Description
+    pub tag: String,                            // Tag for reference
+    pub name: String,                           // Name (in Arabic)
+    pub description: String,                    // Description
     #[serde(default)]
-    pub vendor: String,                         // المورد - Vendor/Supplier
-    pub price_iqd: f64,                         // السعر بالدينار - Price in IQD
-    pub unit: String,                           // الوحدة - Unit
+    pub vendor: String,                         // Vendor/Supplier
+    pub price_iqd: f64,                         // Price in IQD
+    pub unit: String,                           // Unit
 }
 
-// الخرسانة - Concrete Mix
+// Concrete Mix
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConcreteMaterial {
-    pub tag: String,                            // الوسم - Tag for reference
-    pub name: String,                           // الاسم - Name (in Arabic)
-    pub code: String,                           // الرمز - Mix code (C20, C30, etc.)
-    pub description: String,                    // الوصف - Description
-    pub cement_ratio_parts: f64,                // نسبة الاسمنت - Cement ratio
-    pub sand_ratio_parts: f64,                  // نسبة الرمل - Sand ratio
-    pub aggregate_ratio_parts: f64,             // نسبة الركام - Aggregate ratio
-    pub price_iqd_per_m3: f64,                  // السعر - Price per m³ in IQD
+    pub tag: String,                            // Tag for reference
+    pub name: String,                           // Name (in Arabic)
+    pub code: String,                           // Mix code (C20, C30, etc.)
+    pub description: String,                    // Description
+    pub cement_ratio_parts: f64,                // Cement ratio
+    pub sand_ratio_parts: f64,                  // Sand ratio
+    pub aggregate_ratio_parts: f64,             // Aggregate ratio
+    pub price_iqd_per_m3: f64,                  // Price per m³ in IQD
     #[serde(default)]
-    pub usage: String,                          // الاستخدام - Typical usage
+    pub usage: String,                          // Typical usage
 }
 
 // Materials configuration file structure (flat top-level arrays)
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MaterialsProductConfig {
     #[serde(default)]
-    cement: Vec<Cement>,                        // الاسمنت - Cement types
+    cement: Vec<Cement>,                        // Cement types
     #[serde(default)]
-    sand: Vec<Sand>,                            // الرمل - Sand types
+    sand: Vec<Sand>,                            // Sand types
     #[serde(default)]
-    steel: Vec<Steel>,                          // الحديد - Steel types
+    steel: Vec<Steel>,                          // Steel types
     #[serde(default)]
-    concrete: Vec<ConcreteMaterial>,            // الخرسانة - Concrete mixes
+    concrete: Vec<ConcreteMaterial>,            // Concrete mixes
 }
 
 impl MaterialsProductConfig {
@@ -476,7 +476,7 @@ impl MaterialsProductConfig {
     }
 }
 
-// أسعار العمالة - Labor rate for individual labor type
+// Labor rate for individual labor type
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LaborRate {
     #[serde(default)]
@@ -489,7 +489,7 @@ pub struct LaborRate {
     pub description: String,                      // Description
 }
 
-// أسعار العمالة - Labor rates configuration (hierarchical structure)
+// Labor rates configuration (hierarchical structure)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LaborRates {
     #[serde(default)]
@@ -545,14 +545,14 @@ impl LaborRates {
     }
 }
 
-// التكاليف الثابتة - Fixed cost item
+// Fixed cost item
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FixedCostItem {
-    pub description: String,                    // الوصف - Description
-    pub cost_iqd: f64,                          // التكلفة - Cost in IQD
+    pub description: String,                    // Description
+    pub cost_iqd: f64,                          // Cost in IQD
 }
 
-// التكاليف الثابتة - Fixed costs configuration (hierarchical structure)
+// Fixed costs configuration (hierarchical structure)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FixedCosts {
     #[serde(default)]
@@ -573,111 +573,111 @@ impl FixedCosts {
     }
 }
 
-// السقف - Roof/ceiling wall configuration
+// Roof/ceiling wall configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RoofWall {
-    pub wall_length_m: Option<f64>,      // طول جدار السقف - Roof wall length in meters
-    pub wall_height_m: Option<f64>,      // ارتفاع جدار السقف - Roof wall height in meters
+    pub wall_length_m: Option<f64>,      // Roof wall length in meters
+    pub wall_height_m: Option<f64>,      // Roof wall height in meters
 }
 
-// الطابق - Floor configuration
+// Floor configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FloorConfig {
-    pub tag: String,                     // وسم الطابق - Floor tag/identifier
-    pub name: String,                    // اسم الطابق - Floor name (in Arabic)
-    pub area_m2: f64,                    // مساحة الطابق - Floor area in square meters
-    pub masonry_height_m: f64,           // ارتفاع الجدار - Actual masonry/brick wall height in meters
-    pub brick_type: String,              // نوع الطابوق - Brick type tag (required)
+    pub tag: String,                     // Floor tag/identifier
+    pub name: String,                    // Floor name (in Arabic)
+    pub area_m2: f64,                    // Floor area in square meters
+    pub masonry_height_m: f64,           // Actual masonry/brick wall height in meters
+    pub brick_type: String,              // Brick type tag (required)
     #[serde(default)]
-    pub perimeter_m: Option<f64>,        // المحيط الخارجي - Outer perimeter for foundation/walls
+    pub perimeter_m: Option<f64>,        // Outer perimeter for foundation/walls
                                          // If not set, calculated as 6√(2A) for 2:1 aspect ratio (estimation mode)
                                          // Set to exact value when using final plans
     #[serde(default)]
-    pub has_roof: bool,                  // هل يوجد سقف - Has roof/floor above
+    pub has_roof: bool,                  // Has roof/floor above
     #[serde(default)]
-    pub roof_wall: Option<RoofWall>,     // معلومات السقف - Roof wall info (optional)
+    pub roof_wall: Option<RoofWall>,     // Roof wall info (optional)
 }
 
-// عنصر الرقعة - Slab element reference in house
+// Slab element reference in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SlabElement {
-    pub tag: String,                     // وسم الرقعة - Slab tag/identifier
-    pub template_ref: String,            // مرجع القالب - Reference to slab template
+    pub tag: String,                     // Slab tag/identifier
+    pub template_ref: String,            // Reference to slab template
     #[serde(default)]
-    pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for area default (optional)
+    pub floor_index: Option<usize>,      // Floor index for area default (optional)
     #[serde(default)]
-    pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
     #[serde(default)]
-    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
+    pub phase: Option<String>,           // Construction phase/group (optional)
 }
 
-// عنصر الكمرة - Beam element reference in house
+// Beam element reference in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BeamElement {
-    pub tag: String,                     // وسم الكمرة - Beam tag/identifier
-    pub template_ref: String,            // مرجع القالب - Reference to beam template
+    pub tag: String,                     // Beam tag/identifier
+    pub template_ref: String,            // Reference to beam template
     #[serde(default)]
-    pub length_m: Option<f64>,           // الطول - Length in meters (optional, defaults to floor wall length)
+    pub length_m: Option<f64>,           // Length in meters (optional, defaults to floor wall length)
     #[serde(default)]
-    pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for length default (optional)
+    pub floor_index: Option<usize>,      // Floor index for length default (optional)
     #[serde(default)]
-    pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
     #[serde(default)]
-    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
+    pub phase: Option<String>,           // Construction phase/group (optional)
 }
 
-// عنصر الدرج - Stairs element reference in house
+// Stairs element reference in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StairsElement {
-    pub tag: String,                     // وسم الدرج - Stairs tag/identifier
-    pub template_ref: String,            // مرجع القالب - Reference to stairs template
+    pub tag: String,                     // Stairs tag/identifier
+    pub template_ref: String,            // Reference to stairs template
     #[serde(default)]
-    pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
     #[serde(default)]
-    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
+    pub phase: Option<String>,           // Construction phase/group (optional)
 }
 
-// عنصر الجدار - Wall element in house
+// Wall element in house
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WallElement {
-    pub tag: String,                     // وسم الجدار - Wall tag/identifier
-    pub wall_type: WallElementType,      // نوع الجدار - Wall type ("floor_walls", "foundation_wall", "fence", "roof", "double")
-    pub brick_type: BrickVariant,        // نوع الطابوق - Brick type tag (required)
+    pub tag: String,                     // Wall tag/identifier
+    pub wall_type: WallElementType,      // Wall type ("floor_walls", "foundation_wall", "fence", "roof", "double")
+    pub brick_type: BrickVariant,        // Brick type tag (required)
     #[serde(default)]
-    pub wall_length_m: Option<f64>,      // طول الجدار - Wall length (optional, may default to floor walls)
-    pub masonry_height_m: f64,           // ارتفاع الجدار - Wall masonry height in meters
+    pub wall_length_m: Option<f64>,      // Wall length (optional, may default to floor walls)
+    pub masonry_height_m: f64,           // Wall masonry height in meters
     #[serde(default)]
-    pub floor_index: Option<usize>,      // فهرس الطابق - Floor index for defaults (optional)
+    pub floor_index: Option<usize>,      // Floor index for defaults (optional)
     #[serde(default)]
-    pub order: Option<usize>,            // ترتيب الحساب - Calculation order (for sequencing from bottom to top)
+    pub order: Option<usize>,            // Calculation order (for sequencing from bottom to top)
     #[serde(default)]
-    pub phase: Option<String>,           // المرحلة - Construction phase/group (optional)
+    pub phase: Option<String>,           // Construction phase/group (optional)
 }
 
-// عناصر المنزل - House elements organization
+// House elements organization
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct HouseElements {
     #[serde(default)]
-    pub slabs: Vec<SlabElement>,         // الرقعات - Slabs
+    pub slabs: Vec<SlabElement>,         // Slabs
     #[serde(default)]
-    pub beams: Vec<BeamElement>,         // الكمرات - Beams
+    pub beams: Vec<BeamElement>,         // Beams
     #[serde(default)]
-    pub stairs: Vec<StairsElement>,      // الدرجات - Stairs
+    pub stairs: Vec<StairsElement>,      // Stairs
     #[serde(default)]
-    pub walls: Vec<WallElement>,         // الجدران - Walls
+    pub walls: Vec<WallElement>,         // Walls
 }
 
-// بيانات المنزل - House configuration
+// House configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HouseProject {
-    pub total_ground_area_m2: f64,       // المساحة الإجمالية - Total ground area
+    pub total_ground_area_m2: f64,       // Total ground area
     #[serde(default)]
-    pub number_of_floors: usize,          // عدد الطوابق - Number of main floors
+    pub number_of_floors: usize,          // Number of main floors
     #[serde(default)]
-    pub description: String,              // الوصف - Project description
-    pub floors: Vec<FloorConfig>,         // الطوابق - Floors
+    pub description: String,              // Project description
+    pub floors: Vec<FloorConfig>,         // Floors
     #[serde(default)]
-    pub elements: HouseElements,          // العناصر - House elements (slabs, beams, stairs, walls)
+    pub elements: HouseElements,          // House elements (slabs, beams, stairs, walls)
 }
 
 // House configuration file structure
@@ -686,91 +686,91 @@ pub struct HouseConfig {
     pub house: HouseProject,
 }
 
-// طبقة التسليح - Reinforcement layer configuration
+// Reinforcement layer configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RebarLayer {
-    pub bar_diameter_mm: f64,                  // قطر التسليح - Bar diameter in mm
-    pub short_direction_spacing_cm: f64,       // المسافة الاتجاه القصير - Short direction spacing (cm)
-    pub long_direction_spacing_cm: f64,        // المسافة الاتجاه الطويل - Long direction spacing (cm)
+    pub bar_diameter_mm: f64,                  // Bar diameter in mm
+    pub short_direction_spacing_cm: f64,       // Short direction spacing (cm)
+    pub long_direction_spacing_cm: f64,        // Long direction spacing (cm)
 }
 
-// كراسي الحديد - Concrete chairs configuration (bottom layer support)
+// Concrete chairs configuration (bottom layer support)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConcreteChairsConfig {
     #[serde(default)]
-    pub spacing_x_m: Option<f64>,              // المسافة الاتجاه الأفقي - Spacing in X direction (meters)
+    pub spacing_x_m: Option<f64>,              // Spacing in X direction (meters)
     #[serde(default)]
-    pub spacing_y_m: Option<f64>,              // المسافة الاتجاه العمودي - Spacing in Y direction (meters)
+    pub spacing_y_m: Option<f64>,              // Spacing in Y direction (meters)
     #[serde(default = "default_concrete_chair_height_mm")]
-    pub height_mm: f64,                        // الارتفاع - Chair height in millimeters (typical: 100mm)
+    pub height_mm: f64,                        // Chair height in millimeters (typical: 100mm)
     #[serde(default = "default_concrete_chair_weight_kg")]
-    pub weight_per_chair_kg: f64,              // الوزن - Weight per chair in kg (typical: 3kg)
+    pub weight_per_chair_kg: f64,              // Weight per chair in kg (typical: 3kg)
 }
 
 fn default_concrete_chair_height_mm() -> f64 { 100.0 }
 fn default_concrete_chair_weight_kg() -> f64 { 3.0 }
 
-// فاصل الطبقات - Spacer chairs configuration (layer separator)
+// Spacer chairs configuration (layer separator)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SpacerChairsConfig {
     #[serde(default)]
-    pub spacing_x_m: Option<f64>,              // المسافة الاتجاه الأفقي - Spacing in X direction (meters)
+    pub spacing_x_m: Option<f64>,              // Spacing in X direction (meters)
     #[serde(default)]
-    pub spacing_y_m: Option<f64>,              // المسافة الاتجاه العمودي - Spacing in Y direction (meters)
+    pub spacing_y_m: Option<f64>,              // Spacing in Y direction (meters)
     #[serde(default = "default_spacer_rod_diameter_mm")]
-    pub rod_diameter_mm: f64,                  // قطر القضيب - Rod diameter in mm (typical: 8mm)
+    pub rod_diameter_mm: f64,                  // Rod diameter in mm (typical: 8mm)
     #[serde(default = "default_spacer_bend_height_mm")]
-    pub bend_height_mm: f64,                   // ارتفاع الطي - Bend height in mm (typical: 100mm for 20-30cm slabs)
+    pub bend_height_mm: f64,                   // Bend height in mm (typical: 100mm for 20-30cm slabs)
     #[serde(default = "default_spacer_rod_length_m")]
-    pub rod_length_m: f64,                     // طول القضيب المستخدم - Length of bent rod per chair (typical: 0.6m)
+    pub rod_length_m: f64,                     // Length of bent rod per chair (typical: 0.6m)
 }
 
 fn default_spacer_rod_diameter_mm() -> f64 { 8.0 }
 fn default_spacer_bend_height_mm() -> f64 { 100.0 }
 fn default_spacer_rod_length_m() -> f64 { 0.6 }
 
-// الرقعة الخرسانية - Concrete slab configuration
+// Concrete slab configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SlabConfig {
-    pub name: String,                          // اسم الرقعة - Slab name (in Arabic)
-    pub tag: String,                           // وسم الرقعة - Slab identifier/tag
+    pub name: String,                          // Slab name (in Arabic)
+    pub tag: String,                           // Slab identifier/tag
     #[serde(default)]
-    pub parent: Option<String>,                // القالب الأب - Parent template for inheritance
-    pub thickness_cm: f64,                     // السمك - Thickness in centimeters
+    pub parent: Option<String>,                // Parent template for inheritance
+    pub thickness_cm: f64,                     // Thickness in centimeters
 
     // Detailed configuration (optional)
     #[serde(default)]
-    pub layers: Vec<RebarLayer>,               // طبقات التسليح - Reinforcement layers
+    pub layers: Vec<RebarLayer>,               // Reinforcement layers
 
     // Simplified configuration (optional) - applies same config to all layers and directions
     #[serde(default)]
-    pub bar_diameter_mm: Option<f64>,          // قطر التسليح - Bar diameter for all layers (simplified)
+    pub bar_diameter_mm: Option<f64>,          // Bar diameter for all layers (simplified)
     #[serde(default)]
-    pub spacing_cm: Option<f64>,               // المسافة - Spacing for all directions (simplified)
+    pub spacing_cm: Option<f64>,               // Spacing for all directions (simplified)
     #[serde(default)]
-    pub number_of_layers: Option<usize>,       // عدد الطبقات - Number of layers (for simplified config, defaults to 2)
+    pub number_of_layers: Option<usize>,       // Number of layers (for simplified config, defaults to 2)
 
     // Chair configurations (optional)
     #[serde(default)]
-    pub concrete_chairs: Option<ConcreteChairsConfig>,  // كراسي الخرسانة - Bottom layer support chairs
+    pub concrete_chairs: Option<ConcreteChairsConfig>,  // Bottom layer support chairs
     #[serde(default)]
-    pub spacer_chairs: Option<SpacerChairsConfig>,      // فاصل الطبقات - Layer separator chairs
+    pub spacer_chairs: Option<SpacerChairsConfig>,      // Layer separator chairs
 
     // Concrete mix (optional)
     #[serde(default = "default_concrete_mix_type")]
-    pub concrete_mix_type: ConcreteMixType,    // نوع الخلطة - Concrete mix type/code (default: C30)
+    pub concrete_mix_type: ConcreteMixType,    // Concrete mix type/code (default: C30)
 
     // Slab type/use case (for flexibility)
     #[serde(default)]
-    pub slab_type: Option<SlabType>,           // نوع الرقعة - "regular", "raft", etc.
+    pub slab_type: Option<SlabType>,           // "regular", "raft", etc.
 
     // Slab area (optional, defaults to linked floor area)
     #[serde(default)]
-    pub area_m2: Option<f64>,                  // مساحة الرقعة - Slab area in square meters (optional, defaults to floor area)
+    pub area_m2: Option<f64>,                  // Slab area in square meters (optional, defaults to floor area)
 
     // Floor index (optional, for linking slab to specific floor)
     #[serde(default)]
-    pub floor_index: Option<usize>,            // فهرس الطابق - Floor index (0=ground, 1=first, etc.) for default area
+    pub floor_index: Option<usize>,            // Floor index (0=ground, 1=first, etc.) for default area
 }
 
 fn default_concrete_mix_type() -> ConcreteMixType { ConcreteMixType::C30 }
@@ -781,75 +781,75 @@ pub struct SlabsConfig {
     pub slabs: Vec<SlabConfig>,
 }
 
-// التسليح الرئيسي - Main reinforcement for beams
+// Main reinforcement for beams
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MainReinforcement {
-    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
-    pub number_of_bars: f64,               // عدد القضبان - Number of bars
+    pub bar_diameter_mm: f64,              // Bar diameter in mm
+    pub number_of_bars: f64,               // Number of bars
 }
 
-// تسليح الاساور - Stirrup reinforcement for beams
+// Stirrup reinforcement for beams
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StirrupReinforcement {
-    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
-    pub spacing_mm: f64,                   // المسافة - Spacing along beam in mm
+    pub bar_diameter_mm: f64,              // Bar diameter in mm
+    pub spacing_mm: f64,                   // Spacing along beam in mm
 }
 
-// التسليح الإضافي - Shrinkage reinforcement (additional bars)
+// Shrinkage reinforcement (additional bars)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ShrinkageReinforcement {
-    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
-    pub number_of_bars: f64,               // عدد القضبان - Number of bars
+    pub bar_diameter_mm: f64,              // Bar diameter in mm
+    pub number_of_bars: f64,               // Number of bars
 }
 
-// الكمرة - Beam configuration
+// Beam configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BeamConfig {
-    pub name: String,                      // اسم الكمرة - Beam name (in Arabic)
-    pub code: String,                      // رمز الكمرة - Beam code (e.g., B300-500)
+    pub name: String,                      // Beam name (in Arabic)
+    pub code: String,                      // Beam code (e.g., B300-500)
     #[serde(default)]
-    pub parent: Option<String>,            // القالب الأب - Parent template for inheritance
+    pub parent: Option<String>,            // Parent template for inheritance
     #[serde(default)]
-    pub description: String,               // الوصف - Description
-    pub width_mm: f64,                     // العرض - Width in mm
-    pub height_mm: f64,                    // الارتفاع - Height in mm
-    pub main_reinforcement: MainReinforcement,  // التسليح الرئيسي - Main bars
-    pub stirrup_reinforcement: StirrupReinforcement, // الاساور - Stirrups
+    pub description: String,               // Description
+    pub width_mm: f64,                     // Width in mm
+    pub height_mm: f64,                    // Height in mm
+    pub main_reinforcement: MainReinforcement,  // Main bars
+    pub stirrup_reinforcement: StirrupReinforcement, // Stirrups
 
     // Beam type/use case (for flexibility)
     #[serde(default)]
-    pub beam_use: Option<String>,          // نوع الاستخدام - "regular", "wall", "strip_foundation", etc.
+    pub beam_use: Option<String>,          // "regular", "wall", "strip_foundation", etc.
 
     // Wall beam specific (optional)
     #[serde(default)]
-    pub total_depth_mm: Option<f64>,       // الارتفاع الكلي - Total depth including rise above slab
+    pub total_depth_mm: Option<f64>,       // Total depth including rise above slab
     #[serde(default)]
-    pub wall_thickness_cm: Option<f64>,    // سمك الجدار - Wall thickness (for calculating exposed formwork)
+    pub wall_thickness_cm: Option<f64>,    // Wall thickness (for calculating exposed formwork)
     #[serde(default)]
-    pub wall_length_m: Option<f64>,        // طول الجدار - Length of wall the beam supports
+    pub wall_length_m: Option<f64>,        // Length of wall the beam supports
 
     // Additional reinforcement (shrinkage bars, etc.)
     #[serde(default)]
-    pub shrinkage_reinforcement: Option<ShrinkageReinforcement>, // التسليح الإضافي - Additional reinforcement
+    pub shrinkage_reinforcement: Option<ShrinkageReinforcement>, // Additional reinforcement
 
     // Strip foundation specific
     #[serde(default)]
-    pub top_bars_count: Option<f64>,       // عدد القضبان العلوية - Number of top bars
+    pub top_bars_count: Option<f64>,       // Number of top bars
     #[serde(default)]
-    pub top_bar_diameter_mm: Option<f64>,  // قطر القضبان العلوية - Top bar diameter in mm
+    pub top_bar_diameter_mm: Option<f64>,  // Top bar diameter in mm
     #[serde(default)]
-    pub bottom_bars_count: Option<f64>,    // عدد القضبان السفلية - Number of bottom bars
+    pub bottom_bars_count: Option<f64>,    // Number of bottom bars
     #[serde(default)]
-    pub bottom_bar_diameter_mm: Option<f64>, // قطر القضبان السفلية - Bottom bar diameter in mm
+    pub bottom_bar_diameter_mm: Option<f64>, // Bottom bar diameter in mm
     #[serde(default)]
-    pub foundation_length_m: Option<f64>,  // طول الأساس - Foundation length in meters (defaults to wall_length_m)
+    pub foundation_length_m: Option<f64>,  // Foundation length in meters (defaults to wall_length_m)
 
     // Concrete mix (optional)
     #[serde(default = "default_beam_concrete_mix_type")]
-    pub concrete_mix_type: ConcreteMixType,// نوع الخلطة - Concrete mix type/code (default: C30)
+    pub concrete_mix_type: ConcreteMixType,// Concrete mix type/code (default: C30)
 
     // Steel material type (REQUIRED)
-    pub steel_type: SteelVariant,          // نوع الحديد - Steel material type from materials.toml (required)
+    pub steel_type: SteelVariant,          // Steel material type from materials.toml (required)
 }
 
 impl BeamConfig {
@@ -873,39 +873,39 @@ pub struct BeamsConfig {
     pub beams: Vec<BeamConfig>,
 }
 
-// التسليح الرئيسي للدرج - Main reinforcement for stairs
+// Main reinforcement for stairs
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StairsMainReinforcement {
-    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
-    pub spacing_cm: f64,                   // المسافة - Spacing in cm (along slope)
+    pub bar_diameter_mm: f64,              // Bar diameter in mm
+    pub spacing_cm: f64,                   // Spacing in cm (along slope)
 }
 
-// التسليح المستعرض للدرج - Transverse reinforcement for stairs
+// Transverse reinforcement for stairs
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StairsTransverseReinforcement {
-    pub bar_diameter_mm: f64,              // قطر القضيب - Bar diameter in mm
-    pub spacing_cm: f64,                   // المسافة - Spacing in cm (perpendicular)
+    pub bar_diameter_mm: f64,              // Bar diameter in mm
+    pub spacing_cm: f64,                   // Spacing in cm (perpendicular)
 }
 
-// الدرج - Stairs configuration
+// Stairs configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StairsConfig {
-    pub name: String,                      // اسم الدرج - Stairs name (in Arabic)
-    pub code: String,                      // رمز الدرج - Stairs code
+    pub name: String,                      // Stairs name (in Arabic)
+    pub code: String,                      // Stairs code
     #[serde(default)]
-    pub parent: Option<String>,            // القالب الأب - Parent template for inheritance
+    pub parent: Option<String>,            // Parent template for inheritance
     #[serde(default)]
-    pub description: String,               // الوصف - Description
-    pub tread_depth_cm: f64,               // عمق الدرجة - Tread depth in cm
-    pub riser_height_cm: f64,              // ارتفاع الدرجة - Riser height in cm
-    pub number_of_steps: f64,              // عدد الدرجات - Number of steps
-    pub flight_width_cm: f64,              // عرض الرحلة - Flight width in cm
-    pub slab_thickness_cm: f64,            // سمك الرقعة - Slab thickness in cm
-    pub concrete_mix_type: ConcreteMixType,// نوع الخلطة - Concrete mix type
-    pub main_reinforcement: StairsMainReinforcement,      // التسليح الرئيسي - Main bars
-    pub transverse_reinforcement: StairsTransverseReinforcement, // التسليح المستعرض - Transverse bars
+    pub description: String,               // Description
+    pub tread_depth_cm: f64,               // Tread depth in cm
+    pub riser_height_cm: f64,              // Riser height in cm
+    pub number_of_steps: f64,              // Number of steps
+    pub flight_width_cm: f64,              // Flight width in cm
+    pub slab_thickness_cm: f64,            // Slab thickness in cm
+    pub concrete_mix_type: ConcreteMixType,// Concrete mix type
+    pub main_reinforcement: StairsMainReinforcement,      // Main bars
+    pub transverse_reinforcement: StairsTransverseReinforcement, // Transverse bars
     #[serde(default)]
-    pub formwork_cost_iqd: f64,            // تكلفة القوالب - Fixed formwork cost in IQD
+    pub formwork_cost_iqd: f64,            // Fixed formwork cost in IQD
 }
 
 // Stairs configuration file structure

@@ -1,4 +1,4 @@
-// حسابات المونة - Mortar Calculations
+// Mortar Calculations
 // Calculations for mortar: cost per m³, material quantities, pricing
 
 use crate::types::{MortarType, Cement, Sand};
@@ -7,7 +7,7 @@ pub struct MortarCalculations;
 
 #[allow(dead_code)]
 impl MortarCalculations {
-    /// حساب عدد أكياس الاسمنت المطلوبة - Calculate cement bags needed for mortar
+    /// Calculate cement bags needed for mortar
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix with cement volume per m³
@@ -37,7 +37,7 @@ impl MortarCalculations {
         (cement_weight_kg / weight_per_bag_kg).ceil()
     }
 
-    /// حساب تكلفة الاسمنت - Calculate cement cost for mortar
+    /// Calculate cement cost for mortar
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix with cement volume per m³
@@ -55,7 +55,7 @@ impl MortarCalculations {
         bags_needed * cement.price_iqd
     }
 
-    /// حساب تكلفة الرمل - Calculate sand cost for mortar
+    /// Calculate sand cost for mortar
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix with sand volume per m³
@@ -76,7 +76,7 @@ impl MortarCalculations {
         sand_volume_m3 * sand.price_iqd
     }
 
-    /// حساب التكلفة الكاملة لمواد المونة - Calculate total material cost for mortar
+    /// Calculate total material cost for mortar
     /// Includes: cement + sand only (water is typically not costed or very cheap)
     ///
     /// # Arguments
@@ -99,7 +99,7 @@ impl MortarCalculations {
         cement_cost + sand_cost
     }
 
-    /// حساب تكلفة المونة لـ 1 م³ - Calculate cost per unit volume (1 m³)
+    /// Calculate cost per unit volume (1 m³)
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix specifications
@@ -116,7 +116,7 @@ impl MortarCalculations {
         Self::material_cost_iqd(mortar, cement, sand, 1.0)
     }
 
-    /// حساب تكلفة الاسمنت فقط لـ 1 م³ - Calculate cement cost per unit volume (1 m³)
+    /// Calculate cement cost per unit volume (1 m³)
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix specifications
@@ -131,7 +131,7 @@ impl MortarCalculations {
         Self::cement_cost_iqd(mortar, cement, 1.0)
     }
 
-    /// حساب تكلفة الرمل فقط لـ 1 م³ - Calculate sand cost per unit volume (1 m³)
+    /// Calculate sand cost per unit volume (1 m³)
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix specifications
@@ -146,7 +146,7 @@ impl MortarCalculations {
         Self::sand_cost_iqd(mortar, sand, 1.0)
     }
 
-    /// حساب الكميات المطلوبة - Calculate material quantities for mortar
+    /// Calculate material quantities for mortar
     ///
     /// # Arguments
     /// * `mortar` - Mortar mix specifications
