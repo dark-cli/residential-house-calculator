@@ -1,24 +1,47 @@
-// Application Configuration
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use crate::types::WallVariant;
 
 #[derive(Parser, Debug)]
-#[command(name = "House Calculator")]
-#[command(about = "Construction tender document calculator - حاسبة مستندات المناقصة للبناء", long_about = None)]
-pub struct AppConfig {
-    /// Display results in tables
-    #[arg(short = 't', long, default_value_t = true)]
-    pub show_table: bool,
+#[command(name = "house_calculator")]
+#[command(about = "Construction tender document calculator", long_about = None)]
+#[command(version)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Command>,
 
-    /// Show detailed calculation steps
-    #[arg(short = 'v', long)]
-    pub verbose: bool,
+    #[command(flatten)]
+    pub calc: CalcArgs,
+}
 
-    /// Print all calculation steps
-    #[arg(short = 'd', long)]
-    pub debug: bool,
+#[derive(Subcommand, Debug)]
+pub enum Command {
+    /// Run the full construction cost calculation (default)
+    Calc(CalcArgs),
 
-    /// Wall type (single for 12cm, double for 25cm)
+    /// Show a summary of all material prices
+    Prices {
+        /// Filter by category: bricks, concrete, steel, cement, sand, mortar
+        #[arg(long)]
+        category: Option<String>,
+    },
+
+    /// Show a summary of all materials (physical properties + prices)
+    Materials {
+        /// Filter by category: bricks, concrete, steel, cement, sand, mortar
+        #[arg(long)]
+        category: Option<String>,
+    },
+
+    /// Show labor rates
+    Labor,
+
+    /// Show fixed costs
+    FixedCosts,
+}
+
+#[derive(clap::Args, Debug, Clone)]
+pub struct CalcArgs {
+    /// Wall type: single (12cm) or double (25cm)
     #[arg(long, value_parser = parse_wall_variant, default_value = "double")]
     pub wall_type: WallVariant,
 
@@ -43,21 +66,8 @@ fn parse_wall_variant(s: &str) -> Result<WallVariant, String> {
     }
 }
 
-#[allow(dead_code)]
-impl AppConfig {
-    pub fn new() -> Self {
+impl Cli {
+    pub fn parse_args() -> Self {
         Self::parse()
-    }
-
-    pub fn should_show_table(&self) -> bool {
-        self.show_table
-    }
-
-    pub fn should_print_steps(&self) -> bool {
-        self.verbose || self.debug
-    }
-
-    pub fn should_debug(&self) -> bool {
-        self.debug
     }
 }

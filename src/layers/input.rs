@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::Path;
-use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates, BeamsConfig, StairsesConfig, FixedCosts, BrickPricesConfig, ConstantsConfig};
+use crate::types::{BricksConfig, WallsConfig, MortarsConfig, MaterialsProductConfig, HouseConfig, SlabsConfig, ConcreteMixesConfig, LaborRates, BeamsConfig, StairsesConfig, FixedCosts, ConstantsConfig};
 
 // Load bricks configuration
 pub fn load_bricks_config(path: &Path) -> Result<BricksConfig, Box<dyn std::error::Error>> {
@@ -76,13 +76,6 @@ pub fn load_stairs_config(path: &Path) -> Result<StairsesConfig, Box<dyn std::er
 pub fn load_fixed_costs_config(path: &Path) -> Result<FixedCosts, Box<dyn std::error::Error>> {
     let content = fs::read_to_string(path)?;
     let config: FixedCosts = toml::from_str(&content)?;
-    Ok(config)
-}
-
-// Load brick prices configuration
-pub fn load_brick_prices_config(path: &Path) -> Result<BrickPricesConfig, Box<dyn std::error::Error>> {
-    let content = fs::read_to_string(path)?;
-    let config: BrickPricesConfig = toml::from_str(&content)?;
     Ok(config)
 }
 

@@ -1,44 +1,51 @@
-# ملف تكوين أنواع الطابوق - البيانات الفيزيائية فقط
-# Brick Types Configuration File - Physical Properties Only
-# جميع الأبعاد بالسنتيمتر - All dimensions in centimeters (cm)
+# Brick Types Configuration File
+# Physical properties, pricing, and worker cost per brick type.
+# Dimensions in centimeters (cm). All prices in Iraqi Dinars (IQD).
 
 [[bricks]]
 tag = "grade_a"
-name = "الطابوق الجمهوري نوع A - Grade A"
-description = "طابوق جمهوري قياسي من الدرجة الأولى"
-# الأبعاد بالسنتيمتر - Dimensions in centimeters (cm)
+name = "Grade A"
+description = "Standard first-grade republican brick"
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
-# نسبة الفقد - Damage/waste percentage (material property)
 damage_percentage = 5.0
+price_iqd = 3250000
+bricks_per_unit = 17600
+workers_price_iqd_per_m3 = 50000
 
 [[bricks]]
 tag = "grade_b"
-name = "الطابوق الجمهوري نوع B - Grade B"
-description = "طابوق جمهوري قياسي من الدرجة الثانية"
+name = "Grade B"
+description = "Standard second-grade republican brick"
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
-# نسبة الفقد - Damage/waste percentage (material property)
 damage_percentage = 7.0
+price_iqd = 3000000
+bricks_per_unit = 17600
+workers_price_iqd_per_m3 = 50000
 
 [[bricks]]
 tag = "grade_c"
-name = "الطابوق الجمهوري نوع C - Grade C"
-description = "طابوق جمهوري قياسي من الدرجة الثالثة"
+name = "Grade C"
+description = "Standard third-grade republican brick"
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
-# نسبة الفقد - Damage/waste percentage (material property)
 damage_percentage = 10.0
+price_iqd = 2500000
+bricks_per_unit = 17600
+workers_price_iqd_per_m3 = 50000
 
 [[bricks]]
 tag = "red_brick"
-name = "الطابوق الأحمر - Red Brick"
-description = "طابوق أحمر عالي الجودة - Premium quality red brick"
+name = "Red Brick"
+description = "Premium quality red brick"
 height_cm = 7.5
 length_cm = 24.0
 width_cm = 11.5
-# نسبة الفقد - Damage/waste percentage (material property)
 damage_percentage = 1.5
+price_iqd = 5000000
+bricks_per_unit = 17600
+workers_price_iqd_per_m3 = 60000

@@ -1,4 +1,4 @@
-use crate::app_config::AppConfig;
+use crate::app_config::CalcArgs;
 use crate::layers::business::CalculatedElement;
 
 pub struct OutputFormatter;
@@ -35,10 +35,10 @@ impl OutputFormatter {
         println!("\n# DETAILED CALCULATIONS (Construction Order)\n");
     }
 
-    /// Display project summary by phase, applying section/phase filters from AppConfig
+    /// Display project summary by phase, applying section/phase filters
     pub fn print_project_summary(
         calculated_elements: &[CalculatedElement],
-        config: &AppConfig,
+        config: &CalcArgs,
         grand_total: f64,
     ) {
         println!("# PROJECT SUMMARY\n");

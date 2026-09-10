@@ -180,62 +180,25 @@ impl MortarMixType {
     }
 }
 
-// Brick types configuration (Physical properties only)
+// Brick types configuration (physical properties + pricing)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BrickType {
-    pub tag: String,                        // Brick tag/identifier
-    pub name: String,                       // Name (in Arabic)
-    pub description: String,                // Description
-    pub height_cm: f64,                     // Height in centimeters (cm)
-    pub length_cm: f64,                     // Length in centimeters (cm)
-    pub width_cm: f64,                      // Width in centimeters (cm)
-    pub damage_percentage: f64,             // Damage/waste percentage (material property)
-    // Pricing fields filled from prices.toml
-    #[serde(skip)]
-    pub price_iqd: f64,                     // Will be filled from prices.toml
-    #[serde(skip)]
-    pub bricks_per_unit: f64,               // Will be filled from prices.toml
-    #[serde(skip)]
-    pub workers_price_iqd_per_m3: f64,      // Will be filled from prices.toml
+    pub tag: String,
+    pub name: String,
+    pub description: String,
+    pub height_cm: f64,
+    pub length_cm: f64,
+    pub width_cm: f64,
+    pub damage_percentage: f64,
+    pub price_iqd: f64,
+    pub bricks_per_unit: f64,
+    pub workers_price_iqd_per_m3: f64,
 }
 
-// Bricks configuration file structure (Physical properties only)
+// Bricks configuration file structure
 #[derive(Debug, Serialize, Deserialize)]
 pub struct BricksConfig {
     pub bricks: Vec<BrickType>,
-}
-
-// Brick pricing configuration
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BrickPrice {
-    pub unit_price_iqd: f64,                // Price in Iraqi Dinars (IQD)
-    pub bricks_per_unit: f64,               // Number of bricks at this price
-    pub worker_cost_iqd_per_m3: f64,        // Workers cost per m³ (IQD/m³)
-}
-
-// Brick pricing configuration file structure
-#[derive(Debug, Serialize, Deserialize)]
-pub struct BrickPricesConfig {
-    #[serde(default)]
-    pub brick: Option<std::collections::HashMap<String, BrickPrice>>,
-    #[serde(default)]
-    pub concrete: Option<std::collections::HashMap<String, ConcreteMixPrice>>,
-    #[serde(default)]
-    pub steel: Option<std::collections::HashMap<String, SteelPrice>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ConcreteMixPrice {
-    pub price_iqd_per_m3: f64,
-    #[serde(default)]
-    pub usage: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SteelPrice {
-    pub price_iqd_per_ton: f64,
-    #[serde(default)]
-    pub vendor: String,
 }
 
 // Global constants configuration
