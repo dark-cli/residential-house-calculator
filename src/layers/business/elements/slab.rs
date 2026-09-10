@@ -7,12 +7,16 @@ use crate::types::{
     SlabsConfig,
 };
 
-/// A slab's area comes from the floor it sits on.
-/// Panics with a clear message if `floor_index` is missing or out of bounds.
+/// A slab's area is either specified manually on the element or inherited
+/// from the floor it sits on. Panics if neither `area_m2` nor a valid
+/// `floor_index` is provided.
 fn resolve_slab_area(slab_element: &SlabElement, house_config: &HouseConfig) -> f64 {
-    let floor_idx = slab_element.floor_index.unwrap_or_else(|| {
-        panic!("Slab '{}': floor_index is required", slab_element.tag)
-    });
+    if let Some(area) = slab_element.area_m2 {
+        return area;
+    }
+    let floor_idx = slab_element.floor_index.unwrap_or_else(|| panic!(
+        "Slab '{}': needs either `area_m2` or `floor_index`", slab_element.tag
+    ));
     house_config.house.floors
         .get(floor_idx)
         .map(|f| f.area_m2)

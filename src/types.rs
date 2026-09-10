@@ -600,6 +600,10 @@ pub struct FloorConfig {
 pub struct SlabElement {
     pub tag: String,
     pub template_ref: String,
+    /// Manual area override; when set, takes precedence over the
+    /// area derived from `floor_index`.
+    #[serde(default)]
+    pub area_m2: Option<f64>,
     #[serde(default)]
     pub floor_index: Option<usize>,
     #[serde(default)]
