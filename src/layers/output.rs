@@ -1,9 +1,8 @@
-use crate::CalculatedElement;
+use crate::app_config::AppConfig;
+use crate::layers::business::CalculatedElement;
 
-#[allow(dead_code)]
 pub struct OutputFormatter;
 
-#[allow(dead_code)]
 impl OutputFormatter {
     /// Display project information summary
     pub fn print_project_info(
@@ -36,80 +35,59 @@ impl OutputFormatter {
         println!("\n# DETAILED CALCULATIONS (Construction Order)\n");
     }
 
-    /// Display section header for element
-    pub fn print_element_header(tag: &str, _element_type: &str, name: &str) {
-        println!("\n# {} - {}\n", tag, name);
-    }
-
-    /// Display slab calculation details
-    pub fn print_slab_details(
-        area_m2: f64,
-        thickness_cm: f64,
-        bar_diameter_mm: Option<f64>,
-        spacing_cm: Option<f64>,
-        layers: Option<usize>,
-        steel_weight: f64,
+    /// Display project summary by phase, applying section/phase filters from AppConfig
+    pub fn print_project_summary(
+        calculated_elements: &[CalculatedElement],
+        config: &AppConfig,
+        grand_total: f64,
     ) {
-        println!("  Materials: Concrete (C30)");
-        println!("  Area: {:.2}m², Thickness: {}cm", area_m2, thickness_cm as i32);
-        if let (Some(dia), Some(spacing)) = (bar_diameter_mm, spacing_cm) {
-            let num_layers = layers.unwrap_or(2);
-            println!("  Reinforcement: {}mm bars @ {}cm spacing ({} layers)",
-                dia as i32, spacing as i32, num_layers);
-        }
-        println!("  Steel Reinforcement Weight: {:.4} tonnes\n", steel_weight);
-    }
-
-    /// Display cost breakdown
-    pub fn print_cost_breakdown(
-        concrete_m3: f64,
-        concrete_price: f64,
-        concrete_cost: f64,
-        steel_weight: f64,
-        steel_material_rate: f64,
-        steel_labor_rate: f64,
-        steel_cost: f64,
-        formwork_area: f64,
-        formwork_rate: f64,
-        formwork_cost: f64,
-        total_cost: f64,
-    ) {
-        println!("### COST BREAKDOWN\n");
-        println!("     Concrete: {:.3}m³ × {:.0} IQD/m³ = {} IQD",
-            concrete_m3, concrete_price, Self::format_number_with_spaces(concrete_cost));
-        println!("     Steel:    {:.4}t × ({:.0} material + {:.0} labor) = {} IQD",
-            steel_weight, steel_material_rate, steel_labor_rate,
-            Self::format_number_with_spaces(steel_cost));
-        println!("     Formwork: {:.2}m² × {:.0} IQD/m² = {} IQD",
-            formwork_area, formwork_rate, Self::format_number_with_spaces(formwork_cost));
-        println!("     TOTAL: {} IQD", Self::format_number_with_spaces(total_cost));
-        println!("\n---\n");
-    }
-
-    /// Display project summary by phase
-    pub fn print_project_summary(summary_by_phase: &[(String, Vec<CalculatedElement>, f64)], grand_total: f64) {
         println!("# PROJECT SUMMARY\n");
 
-        for (phase, elements, subtotal) in summary_by_phase {
+        let mut phases: Vec<(String, Vec<&CalculatedElement>)> = Vec::new();
+
+        for element in calculated_elements {
+            if let Some(ref section) = config.section {
+                if element.tag != *section {
+                    continue;
+                }
+            }
+
+            if let Some(ref phase) = config.phase {
+                if element.phase.as_ref().map(|p| p.as_str()) != Some(phase.as_str()) {
+                    continue;
+                }
+            }
+
+            let phase_key = element.phase.clone().unwrap_or_else(|| "Other".to_string());
+            if let Some(pos) = phases.iter().position(|(p, _)| p == &phase_key) {
+                phases[pos].1.push(element);
+            } else {
+                phases.push((phase_key, vec![element]));
+            }
+        }
+
+        for (phase, elements) in phases {
             println!("**{}**\n", phase);
             println!("| Element | Type | Qty | Unit | Cost (IQD) |");
             println!("|---------|------|-----|------|------------|");
 
-            for elem in elements {
-                println!("| {} | {} | {} | {} | {} |",
-                    elem.tag,
-                    elem.element_type,
-                    elem.quantity as i32,
-                    elem.unit,
-                    Self::format_number_with_spaces(elem.total_cost_iqd)
+            let mut phase_total = 0.0;
+            for element in elements {
+                println!("| {} | {} | {:.0} | {} | {} |",
+                    element.tag,
+                    element.element_type,
+                    element.quantity,
+                    element.unit,
+                    Self::format_number_with_spaces(element.total_cost_iqd)
                 );
+                phase_total += element.total_cost_iqd;
             }
-
-            println!("| | **Subtotal** | | | **{} IQD** |\n",
-                Self::format_number_with_spaces(*subtotal));
+            println!("| | **Subtotal** | | | **{} IQD** |", Self::format_number_with_spaces(phase_total));
+            println!();
         }
 
         println!("**GRAND TOTAL: {} IQD**", Self::format_number_with_spaces(grand_total));
+        println!();
     }
 
     /// Format number with spaces for readability (1000000 → 1 000 000)
