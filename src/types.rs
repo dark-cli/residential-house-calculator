@@ -999,3 +999,138 @@ impl SlabConfig {
     }
 
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cement(tag: &str) -> Cement {
+        Cement {
+            tag: tag.into(),
+            name: "".into(),
+            description: "".into(),
+            price_iqd: 5_000.0,
+            unit: "bag".into(),
+            weight_per_bag_kg: None,
+            density_kg_per_m3: None,
+        }
+    }
+    fn sand(tag: &str) -> Sand {
+        Sand {
+            tag: tag.into(),
+            name: "".into(),
+            description: "".into(),
+            price_iqd: 25_000.0,
+            unit: "m³".into(),
+            density_kg_per_m3: None,
+        }
+    }
+    fn steel(tag: &str) -> Steel {
+        Steel {
+            tag: tag.into(),
+            name: "".into(),
+            description: "".into(),
+            vendor: "".into(),
+            price_iqd: 1_000_000.0,
+            unit: "ton".into(),
+        }
+    }
+    fn mortar(mix_type: &str) -> MortarType {
+        MortarType {
+            name: "".into(),
+            description: "".into(),
+            mix_type: mix_type.into(),
+            cement_ratio_parts: 1.0,
+            sand_ratio_parts: 3.0,
+            water_ratio_parts: 0.75,
+            cement_volume_per_m3: 0.333,
+            sand_volume_per_m3: 1.0,
+            water_volume_per_m3: 0.10,
+        }
+    }
+    fn materials() -> MaterialsProductConfig {
+        MaterialsProductConfig {
+            default_cement: "portland_50kg".into(),
+            default_sand: "fine_sand".into(),
+            default_steel: "rebar_rolled".into(),
+            cement: vec![cement("portland_50kg"), cement("premium_45kg")],
+            sand: vec![sand("fine_sand"), sand("coarse_sand")],
+            steel: vec![steel("rebar_rolled"), steel("rebar_imported")],
+            concrete: vec![],
+        }
+    }
+    fn mortars() -> MortarsConfig {
+        MortarsConfig {
+            default_mortar: "standard".into(),
+            mortars: vec![mortar("standard"), mortar("premium")],
+        }
+    }
+
+    // ── cement/sand/steel resolvers ─────────────────────────────────────────
+
+    #[test]
+    fn cement_or_default_uses_default_when_none() {
+        assert_eq!(materials().cement_or_default(None).tag, "portland_50kg");
+    }
+
+    #[test]
+    fn cement_or_default_looks_up_by_tag_when_some() {
+        assert_eq!(materials().cement_or_default(Some("premium_45kg")).tag, "premium_45kg");
+    }
+
+    #[test]
+    #[should_panic(expected = "Cement tag 'unknown' not found")]
+    fn cement_or_default_panics_on_bad_tag() {
+        let _ = materials().cement_or_default(Some("unknown"));
+    }
+
+    #[test]
+    fn sand_or_default_uses_default_when_none() {
+        assert_eq!(materials().sand_or_default(None).tag, "fine_sand");
+    }
+
+    #[test]
+    fn sand_or_default_looks_up_by_tag_when_some() {
+        assert_eq!(materials().sand_or_default(Some("coarse_sand")).tag, "coarse_sand");
+    }
+
+    #[test]
+    #[should_panic(expected = "Sand tag 'no' not found")]
+    fn sand_or_default_panics_on_bad_tag() {
+        let _ = materials().sand_or_default(Some("no"));
+    }
+
+    #[test]
+    fn steel_or_default_uses_default_when_none() {
+        assert_eq!(materials().steel_or_default(None).tag, "rebar_rolled");
+    }
+
+    #[test]
+    fn steel_or_default_looks_up_by_tag_when_some() {
+        assert_eq!(materials().steel_or_default(Some("rebar_imported")).tag, "rebar_imported");
+    }
+
+    #[test]
+    #[should_panic(expected = "Steel tag 'x' not found")]
+    fn steel_or_default_panics_on_bad_tag() {
+        let _ = materials().steel_or_default(Some("x"));
+    }
+
+    // ── mortar resolver ─────────────────────────────────────────────────────
+
+    #[test]
+    fn mortar_or_default_uses_default_when_none() {
+        assert_eq!(mortars().mortar_or_default(None).mix_type, "standard");
+    }
+
+    #[test]
+    fn mortar_or_default_looks_up_by_tag_when_some() {
+        assert_eq!(mortars().mortar_or_default(Some("premium")).mix_type, "premium");
+    }
+
+    #[test]
+    #[should_panic(expected = "Mortar mix_type 'no' not found")]
+    fn mortar_or_default_panics_on_bad_tag() {
+        let _ = mortars().mortar_or_default(Some("no"));
+    }
+}

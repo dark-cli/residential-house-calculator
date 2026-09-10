@@ -205,3 +205,69 @@ impl StairsCalculations {
         (concrete_vol, main_bars, main_weight, trans_bars, trans_weight, total_steel)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(actual: f64, expected: f64, tolerance: f64) {
+        assert!(
+            (actual - expected).abs() < tolerance,
+            "expected {}, got {} (tolerance {})", expected, actual, tolerance
+        );
+    }
+
+    #[test]
+    fn flight_length_from_steps_and_tread() {
+        // 20 steps × 30cm / 100 = 6.0m
+        assert_close(StairsCalculations::flight_length_m(20.0, 30.0), 6.0, 1e-9);
+    }
+
+    #[test]
+    fn total_rise_from_steps_and_riser() {
+        // 20 steps × 17cm / 100 = 3.4m
+        assert_close(StairsCalculations::total_rise_m(20.0, 17.0), 3.4, 1e-9);
+    }
+
+    #[test]
+    fn inclined_slab_length_is_pythagorean() {
+        // 6.0m flight, 3.4m rise → √(36 + 11.56) = √47.56 ≈ 6.8964
+        let l = StairsCalculations::inclined_slab_length_m(6.0, 3.4);
+        assert_close(l, (36.0f64 + 11.56).sqrt(), 1e-9);
+    }
+
+    #[test]
+    fn concrete_volume_sums_slab_and_triangular_fill() {
+        // 6.89m inclined, 1m wide, 15cm thick, 30cm tread, 17cm riser, 20 steps
+        // slab: 6.89 × 1 × 0.15 = 1.0335
+        // fill: 0.5 × 0.30 × 0.17 × 20 × 1 = 0.510
+        // total: ≈ 1.5435
+        let v = StairsCalculations::concrete_volume_m3(6.8964, 1.0, 15.0, 30.0, 17.0, 20.0);
+        let expected = 6.8964 * 1.0 * 0.15 + 0.5 * 0.30 * 0.17 * 20.0 * 1.0;
+        assert_close(v, expected, 1e-9);
+    }
+
+    #[test]
+    fn number_of_main_bars_from_width_and_spacing() {
+        // 1m wide, 10cm spacing → (1 / 0.10) + 1 = 11
+        assert_close(StairsCalculations::number_of_main_bars(1.0, 10.0), 11.0, 1e-9);
+    }
+
+    #[test]
+    fn main_reinforcement_weight_uses_d_squared_over_162() {
+        // 11 bars, 10mm diameter, 6.9m: 11 × (100/162) × 6.9 / 1000
+        let w = StairsCalculations::main_reinforcement_weight_tonnes(11.0, 10.0, 6.9);
+        assert_close(w, 11.0 * (100.0 / 162.0) * 6.9 / 1000.0, 1e-9);
+    }
+
+    #[test]
+    fn transverse_bars_from_length_and_spacing() {
+        // 6.9m inclined, 20cm spacing → (6.9 / 0.20) + 1 = 35.5
+        assert_close(StairsCalculations::number_of_transverse_bars(6.9, 20.0), 35.5, 1e-9);
+    }
+
+    #[test]
+    fn total_steel_weight_is_sum_of_main_and_transverse() {
+        assert_close(StairsCalculations::total_steel_weight_tonnes(1.0, 2.0), 3.0, 1e-9);
+    }
+}

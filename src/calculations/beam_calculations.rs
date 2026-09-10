@@ -168,3 +168,64 @@ impl BeamCalculations {
         (main_weight, stirrup_weight, stirrups_count, total_weight)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(actual: f64, expected: f64, tolerance: f64) {
+        assert!(
+            (actual - expected).abs() < tolerance,
+            "expected {}, got {} (tolerance {})", expected, actual, tolerance
+        );
+    }
+
+    #[test]
+    fn main_reinforcement_weight_uses_d_squared_over_162() {
+        // 12mm bar, 6 bars: (144/162) × 6 = 5.333 kg/m = 0.005333 t/m
+        let w = BeamCalculations::main_reinforcement_weight_tonnes(12.0, 6.0);
+        assert_close(w, 0.005333, 1e-5);
+    }
+
+    #[test]
+    fn shrinkage_reinforcement_matches_main_formula() {
+        let main = BeamCalculations::main_reinforcement_weight_tonnes(10.0, 2.0);
+        let shrink = BeamCalculations::shrinkage_reinforcement_weight_tonnes(10.0, 2.0);
+        assert_eq!(main, shrink);
+    }
+
+    #[test]
+    fn foundation_main_reinforcement_sums_top_and_bottom() {
+        let (top, bottom, total) = BeamCalculations::foundation_main_reinforcement_tonnes(3.0, 16.0, 3.0, 16.0);
+        assert_close(top, 3.0 * 256.0 / 162.0 / 1000.0, 1e-9);
+        assert_close(bottom, top, 1e-9);
+        assert_close(total, top + bottom, 1e-9);
+    }
+
+    #[test]
+    fn stirrups_per_meter_at_150mm_spacing() {
+        assert_close(BeamCalculations::stirrups_per_meter(150.0), 6.6666667, 1e-5);
+    }
+
+    #[test]
+    fn stirrup_perimeter_applies_1_15x_adjustment() {
+        // Beam 250mm × 500mm: base perimeter 1.5m, adjusted 1.725m
+        assert_close(BeamCalculations::stirrup_perimeter_m(250.0, 500.0), 1.725, 1e-9);
+    }
+
+    #[test]
+    fn single_stirrup_weight() {
+        // 10mm bar over 1.725m: (100/162) × 1.725 / 1000
+        let w = BeamCalculations::single_stirrup_weight_tonnes(10.0, 1.725);
+        assert_close(w, (100.0 / 162.0) * 1.725 / 1000.0, 1e-9);
+    }
+
+    #[test]
+    fn total_stirrup_weight_combines_count_and_single_weight() {
+        // 10mm @ 150mm around 250×500 beam
+        let per_m = BeamCalculations::total_stirrup_weight_tonnes(10.0, 150.0, 1.725);
+        let expected = BeamCalculations::stirrups_per_meter(150.0)
+            * BeamCalculations::single_stirrup_weight_tonnes(10.0, 1.725);
+        assert_close(per_m, expected, 1e-9);
+    }
+}

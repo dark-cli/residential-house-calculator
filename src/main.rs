@@ -1,11 +1,5 @@
-mod app_config;
-mod calculations;
-mod commands;
-mod layers;
-mod types;
-
-use app_config::{Cli, Command, ShowTarget};
-use commands::{run_calc, run_fixed_costs, run_labor, run_materials, run_prices};
+use house_calculator::app_config::{Cli, Command, ShowTarget};
+use house_calculator::commands::{run_calc, run_fixed_costs, run_labor, run_materials, run_prices};
 
 fn main() {
     let cli = Cli::parse_args();

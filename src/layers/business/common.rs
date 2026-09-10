@@ -135,3 +135,108 @@ pub fn format_number_with_spaces(num: f64) -> String {
 
     result
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ── format_number_with_spaces ──────────────────────────────────────────
+    #[test]
+    fn format_number_with_spaces_groups_thousands() {
+        assert_eq!(format_number_with_spaces(1_234_567.0), "1 234 567");
+    }
+
+    #[test]
+    fn format_number_with_spaces_leaves_small_numbers_alone() {
+        assert_eq!(format_number_with_spaces(42.0), "42");
+    }
+
+    #[test]
+    fn format_number_with_spaces_rounds_to_integer() {
+        // {:.0} uses banker's rounding — 1000.5 → 1000, 1000.6 → 1001
+        assert_eq!(format_number_with_spaces(1000.6), "1 001");
+    }
+
+    // ── DetailLog helpers ──────────────────────────────────────────────────
+
+    #[test]
+    fn new_log_is_empty() {
+        let log = DetailLog::new();
+        assert!(log.entries.is_empty());
+    }
+
+    #[test]
+    fn header_pushes_header_entry_and_clears_current_section() {
+        let mut log = DetailLog::new();
+        log.section("Cost");                 // sets current_section = Cost
+        log.header("New element", 1);        // should clear current_section
+        log.line("under nothing");
+        // The line after the header must have no section
+        match &log.entries[log.entries.len() - 1] {
+            LogEntry::Line { section, .. } => assert_eq!(section, &None),
+            other => panic!("expected line, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn section_tags_subsequent_lines() {
+        let mut log = DetailLog::new();
+        log.section("Cost Breakdown");
+        log.line("Concrete: 100 IQD");
+        log.line("Steel: 200 IQD");
+        // Skip the section header entry, check the two lines carry the tag
+        let tagged: Vec<_> = log.entries.iter().filter_map(|e| match e {
+            LogEntry::Line { section: Some(s), text } => Some((s.clone(), text.clone())),
+            _ => None,
+        }).collect();
+        assert_eq!(tagged.len(), 2);
+        assert_eq!(tagged[0].0, "Cost Breakdown");
+        assert_eq!(tagged[1].0, "Cost Breakdown");
+    }
+
+    #[test]
+    fn line_in_uses_explicit_section_without_changing_current() {
+        let mut log = DetailLog::new();
+        log.section("A");
+        log.line_in("B", "belongs to B");
+        log.line("belongs to A");
+        // The two lines have different sections
+        let tags: Vec<_> = log.entries.iter().filter_map(|e| match e {
+            LogEntry::Line { section, .. } => section.clone(),
+            _ => None,
+        }).collect();
+        assert_eq!(tags, vec!["B".to_string(), "A".to_string()]);
+    }
+
+    #[test]
+    fn blank_pushes_blank_entry() {
+        let mut log = DetailLog::new();
+        log.blank();
+        assert!(matches!(log.entries[0], LogEntry::Blank));
+    }
+
+    #[test]
+    fn header_and_section_produce_correct_level() {
+        let mut log = DetailLog::new();
+        log.header("Top", 1);
+        log.section("Sub");
+        let levels: Vec<u8> = log.entries.iter().filter_map(|e| match e {
+            LogEntry::Header { level, .. } => Some(*level),
+            _ => None,
+        }).collect();
+        assert_eq!(levels, vec![1, 3]);
+    }
+
+    #[test]
+    fn line_without_section_has_none() {
+        let mut log = DetailLog::new();
+        log.line("orphan");
+        match &log.entries[0] {
+            LogEntry::Line { section, text } => {
+                assert_eq!(section, &None);
+                assert_eq!(text, "orphan");
+            }
+            other => panic!("expected line, got {:?}", other),
+        }
+    }
+}

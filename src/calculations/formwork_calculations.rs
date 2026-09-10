@@ -53,3 +53,26 @@ impl FormworkCalculations {
         Self::formwork_labor_cost_iqd(adjusted_area, labor_cost_iqd_per_m2)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn formwork_area_adds_edge_allowance() {
+        // 160 m² slab, 20cm thick, 3.0m height: 160 + 0.20 × 3.0 = 160.6
+        assert_eq!(FormworkCalculations::formwork_area_m2(160.0, 20.0, 3.0), 160.6);
+    }
+
+    #[test]
+    fn labor_cost_multiplies_area_by_rate() {
+        assert_eq!(FormworkCalculations::formwork_labor_cost_iqd(100.0, 15_000.0), 1_500_000.0);
+    }
+
+    #[test]
+    fn labor_cost_with_wall_deduction_subtracts_before_costing() {
+        // (100 - 20) × 15 000 = 1 200 000
+        let cost = FormworkCalculations::formwork_labor_cost_with_wall_deduction(100.0, 20.0, 15_000.0);
+        assert_eq!(cost, 1_200_000.0);
+    }
+}

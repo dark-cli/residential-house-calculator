@@ -134,3 +134,103 @@ impl SlabCalculations {
         breakdown
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::types::{ConcreteMixType, RebarLayer, SlabConfig};
+
+    fn assert_close(actual: f64, expected: f64, tolerance: f64) {
+        assert!(
+            (actual - expected).abs() < tolerance,
+            "expected {}, got {} (tolerance {})", expected, actual, tolerance
+        );
+    }
+
+    fn slab_template(bar_diameter_mm: f64, spacing_cm: f64, num_layers: usize) -> SlabConfig {
+        SlabConfig {
+            name: "test".into(),
+            tag: "test".into(),
+            parent: None,
+            thickness_cm: 20.0,
+            layers: Vec::new(),
+            bar_diameter_mm: Some(bar_diameter_mm),
+            spacing_cm: Some(spacing_cm),
+            number_of_layers: Some(num_layers),
+            concrete_chairs: None,
+            spacer_chairs: None,
+            concrete_mix_type: ConcreteMixType::C30,
+            slab_type: None,
+            area_m2: None,
+            floor_index: None,
+        }
+    }
+
+    #[test]
+    fn bars_per_meter_at_20cm_spacing() {
+        assert_close(SlabCalculations::bars_per_meter(20.0), 5.0, 1e-9);
+    }
+
+    #[test]
+    fn bar_weight_uses_d_squared_over_162_in_tonnes() {
+        // 12mm bar: (144/162) kg/m = 0.888888 kg/m = 0.000889 t/m
+        assert_close(SlabCalculations::bar_weight_per_meter_tonnes(12.0), 144.0 / 162.0 / 1000.0, 1e-9);
+    }
+
+    #[test]
+    fn steel_weight_for_direction_scales_with_area() {
+        // 12mm @ 20cm on 100 m²: 5 bars/m × 0.000889 t/m × 100 = 0.4444 t
+        let w = SlabCalculations::steel_weight_for_direction_tonnes(20.0, 12.0, 100.0);
+        assert_close(w, 5.0 * (144.0 / 162.0 / 1000.0) * 100.0, 1e-9);
+    }
+
+    #[test]
+    fn total_steel_weight_covers_both_directions_and_all_layers() {
+        // Simplified: 12mm @ 20cm, 2 layers, 160 m² area
+        // Per layer: short + long = 2 × steel_weight_for_direction
+        // Total: 2 layers × 2 directions × steel_weight_for_direction
+        let slab = slab_template(12.0, 20.0, 2);
+        let area = 160.0;
+        let one_dir = SlabCalculations::steel_weight_for_direction_tonnes(20.0, 12.0, area);
+        let total = SlabCalculations::total_steel_weight_tonnes(&slab, area);
+        assert_close(total, 4.0 * one_dir, 1e-9);
+    }
+
+    #[test]
+    fn total_steel_weight_defaults_to_two_layers_when_unspecified() {
+        // number_of_layers = None → get_layers defaults to 2
+        let mut slab = slab_template(12.0, 20.0, 2);
+        slab.number_of_layers = None;
+        let area = 100.0;
+        let expected = 2.0 * 2.0 * SlabCalculations::steel_weight_for_direction_tonnes(20.0, 12.0, area);
+        assert_close(SlabCalculations::total_steel_weight_tonnes(&slab, area), expected, 1e-9);
+    }
+
+    #[test]
+    fn total_steel_weight_uses_explicit_layers_when_present() {
+        let slab = SlabConfig {
+            name: "test".into(),
+            tag: "test".into(),
+            parent: None,
+            thickness_cm: 20.0,
+            layers: vec![RebarLayer {
+                bar_diameter_mm: 10.0,
+                short_direction_spacing_cm: 15.0,
+                long_direction_spacing_cm: 25.0,
+            }],
+            bar_diameter_mm: None,
+            spacing_cm: None,
+            number_of_layers: None,
+            concrete_chairs: None,
+            spacer_chairs: None,
+            concrete_mix_type: ConcreteMixType::C30,
+            slab_type: None,
+            area_m2: None,
+            floor_index: None,
+        };
+        let area = 100.0;
+        let short = SlabCalculations::steel_weight_for_direction_tonnes(15.0, 10.0, area);
+        let long = SlabCalculations::steel_weight_for_direction_tonnes(25.0, 10.0, area);
+        assert_close(SlabCalculations::total_steel_weight_tonnes(&slab, area), short + long, 1e-9);
+    }
+}

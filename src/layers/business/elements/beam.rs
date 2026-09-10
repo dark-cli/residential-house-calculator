@@ -38,8 +38,8 @@ pub fn process_beam(
     let mut log = DetailLog::new();
 
     // Concrete volume (same for both beam kinds)
-    let concrete_volume_m3 = (beam_template.width_mm as f64 / 1000.0)
-        * (beam_template.height_mm as f64 / 1000.0)
+    let concrete_volume_m3 = (beam_template.width_mm / 1000.0)
+        * (beam_template.height_mm / 1000.0)
         * beam_length;
     let concrete_mix = concrete_mixes_config.concrete_mixes.iter()
         .find(|m| m.code == beam_template.concrete_mix_type.as_str())
@@ -62,8 +62,8 @@ pub fn process_beam(
         );
 
         let stirrups_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm);
-        let base_perimeter = 2.0 * (beam_template.width_mm as f64 + beam_template.height_mm as f64) / 1000.0;
-        let stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64);
+        let base_perimeter = 2.0 * (beam_template.width_mm + beam_template.height_mm) / 1000.0;
+        let stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm, beam_template.height_mm);
         let single_stirrup_weight = BeamCalculations::single_stirrup_weight_tonnes(
             beam_template.stirrup_reinforcement.bar_diameter_mm, stirrup_perim,
         );
@@ -127,8 +127,8 @@ pub fn process_beam(
 
         let (top_w, bottom_w, main_per_m) = BeamCalculations::foundation_main_reinforcement_tonnes(top_count, top_dia, bottom_count, bottom_dia);
 
-        let base_stirrup_perim = 2.0 * (beam_template.width_mm as f64 + beam_template.height_mm as f64) / 1000.0;
-        let adjusted_stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm as f64, beam_template.height_mm as f64);
+        let base_stirrup_perim = 2.0 * (beam_template.width_mm + beam_template.height_mm) / 1000.0;
+        let adjusted_stirrup_perim = BeamCalculations::stirrup_perimeter_m(beam_template.width_mm, beam_template.height_mm);
         let stirrups_per_m = BeamCalculations::stirrups_per_meter(beam_template.stirrup_reinforcement.spacing_mm);
         let stirrup_wpm = stirrups_per_m
             * BeamCalculations::single_stirrup_weight_tonnes(
@@ -160,10 +160,10 @@ pub fn process_beam(
     let steel_cost = total_steel_tonnes * (steel_material_rate + steel_labor_rate);
 
     let formwork_area_m2 = if beam_template.is_strip_foundation() {
-        2.0 * (beam_template.height_mm as f64 / 1000.0) * beam_length
+        2.0 * (beam_template.height_mm / 1000.0) * beam_length
     } else {
-        (2.0 * (beam_template.height_mm as f64 / 1000.0)
-            + (beam_template.width_mm as f64 / 1000.0)) * beam_length
+        (2.0 * (beam_template.height_mm / 1000.0)
+            + (beam_template.width_mm / 1000.0)) * beam_length
     };
     let formwork_cost = formwork_area_m2 * formwork_labor_rate;
 

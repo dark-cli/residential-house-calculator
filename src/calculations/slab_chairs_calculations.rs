@@ -154,3 +154,52 @@ impl SlabChairsCalculations {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(actual: f64, expected: f64, tolerance: f64) {
+        assert!(
+            (actual - expected).abs() < tolerance,
+            "expected {}, got {} (tolerance {})", expected, actual, tolerance
+        );
+    }
+
+    #[test]
+    fn chair_quantity_from_area_and_grid_spacing() {
+        // 100 m² area, 1m × 1m grid → 100 chairs
+        assert_eq!(SlabChairsCalculations::concrete_chairs_quantity(100.0, 1.0, 1.0), 100.0);
+        // 100 m² area, 0.5m × 0.5m grid → 400 chairs
+        assert_eq!(SlabChairsCalculations::concrete_chairs_quantity(100.0, 0.5, 0.5), 400.0);
+    }
+
+    #[test]
+    fn chair_weight_multiplies_quantity_and_unit_weight() {
+        assert_eq!(SlabChairsCalculations::concrete_chairs_weight_kg(100.0, 3.0), 300.0);
+    }
+
+    #[test]
+    fn spacer_weight_from_rod_uses_diameter_table() {
+        // 12mm rod × 1.0m long → 0.888 kg/m × 1.0 = 0.888
+        let w = SlabChairsCalculations::spacer_weight_from_rod_properties(12.0, 1.0);
+        assert_close(w, 0.888, 1e-6);
+    }
+
+    #[test]
+    fn spacer_weight_defaults_to_8mm_for_unknown_diameter() {
+        // Unknown 14mm → falls back to 8mm rate 0.395
+        let w = SlabChairsCalculations::spacer_weight_from_rod_properties(14.0, 2.0);
+        assert_close(w, 0.395 * 2.0, 1e-9);
+    }
+
+    #[test]
+    fn total_support_weight_sums_concrete_and_spacer() {
+        assert_eq!(SlabChairsCalculations::total_support_system_weight_kg(30.0, 20.0), 50.0);
+    }
+
+    #[test]
+    fn support_weight_per_m2_divides_by_area() {
+        assert_eq!(SlabChairsCalculations::support_weight_per_m2(100.0, 20.0), 5.0);
+    }
+}
