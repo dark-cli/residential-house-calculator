@@ -17,38 +17,32 @@ pub struct ProcessContext<'a> {
     pub selected_wall_type: WallVariant,
 }
 
-/// Collect all house elements sorted by construction order
-pub fn collect_ordered_elements(house_config: &HouseConfig) -> Vec<(usize, ProjectElement)> {
-    let mut ordered_elements: Vec<(usize, ProjectElement)> = Vec::new();
+/// Collect all house elements. Order-independent — callers that care about
+/// construction order should sort with `ProjectElement::order()`.
+pub fn collect_elements(house_config: &HouseConfig) -> Vec<ProjectElement> {
+    let mut elements = Vec::new();
 
     for slab_element in &house_config.house.elements.slabs {
-        let order = slab_element.order.unwrap_or(999);
-        ordered_elements.push((order, ProjectElement::Slab(slab_element.clone())));
+        elements.push(ProjectElement::Slab(slab_element.clone()));
     }
-
     for beam_element in &house_config.house.elements.beams {
-        let order = beam_element.order.unwrap_or(999);
-        ordered_elements.push((order, ProjectElement::Beam(beam_element.clone())));
+        elements.push(ProjectElement::Beam(beam_element.clone()));
     }
-
     for stairs_element in &house_config.house.elements.stairs {
-        let order = stairs_element.order.unwrap_or(999);
-        ordered_elements.push((order, ProjectElement::Stairs(stairs_element.clone())));
+        elements.push(ProjectElement::Stairs(stairs_element.clone()));
     }
-
     for wall_element in &house_config.house.elements.walls {
-        let order = wall_element.order.unwrap_or(999);
-        ordered_elements.push((order, ProjectElement::Wall(wall_element.clone())));
+        elements.push(ProjectElement::Wall(wall_element.clone()));
     }
 
-    ordered_elements.sort_by_key(|(order, _)| *order);
-    ordered_elements
+    elements
 }
 
-/// Process all elements in construction order and return their calculated costs
+/// Compute the cost of each element. Iteration order does not affect the
+/// results — each element is calculated independently.
 pub fn process_all_elements(
     ctx: &ProcessContext,
-    ordered_elements: &[(usize, ProjectElement)],
+    elements: &[ProjectElement],
 ) -> Vec<CalculatedElement> {
     let selected_wall = ctx.walls_config.walls.iter()
         .find(|w| w.wall_type == ctx.selected_wall_type)
@@ -56,7 +50,7 @@ pub fn process_all_elements(
 
     let mut calculated_elements = Vec::new();
 
-    for (_order, element) in ordered_elements {
+    for element in elements {
         let calc_element = match element {
             ProjectElement::Slab(slab_element) => slab::process_slab(
                 slab_element,
@@ -96,12 +90,13 @@ pub fn process_all_elements(
     calculated_elements
 }
 
-/// Print detailed calculation info for all elements in order
+/// Print detailed calculation info for each element in the given order.
+/// Callers control the display order.
 pub fn print_all_details(
     ctx: &ProcessContext,
-    ordered_elements: &[(usize, ProjectElement)],
+    elements: &[ProjectElement],
 ) {
-    for (_order, element) in ordered_elements {
+    for element in elements {
         match element {
             ProjectElement::Slab(slab_element) => slab::print_slab_details(
                 slab_element,

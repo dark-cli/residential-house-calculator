@@ -18,6 +18,19 @@ pub enum ProjectElement {
     Wall(types::WallElement),
 }
 
+impl ProjectElement {
+    /// Construction order of this element (used when sorting for display).
+    /// Elements without an explicit `order` sort to the end.
+    pub fn order(&self) -> usize {
+        match self {
+            ProjectElement::Slab(e) => e.order.unwrap_or(usize::MAX),
+            ProjectElement::Beam(e) => e.order.unwrap_or(usize::MAX),
+            ProjectElement::Stairs(e) => e.order.unwrap_or(usize::MAX),
+            ProjectElement::Wall(e) => e.order.unwrap_or(usize::MAX),
+        }
+    }
+}
+
 pub fn calculate_perimeter_from_area(area_m2: f64) -> f64 {
     // For 2:1 aspect ratio rectangle: P = 6√(A/2)
     6.0 * (area_m2 / 2.0).sqrt()

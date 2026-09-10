@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::app_config::CalcArgs;
-use crate::layers::business::{collect_ordered_elements, print_all_details, process_all_elements, ProcessContext};
+use crate::layers::business::{collect_elements, print_all_details, process_all_elements, ProcessContext};
 use crate::layers::input::*;
 use crate::layers::output::OutputFormatter;
 
@@ -35,7 +35,11 @@ pub fn run_calc(args: &CalcArgs) {
         .expect("Failed to load house.toml");
 
 
-    let ordered_elements = collect_ordered_elements(&house_config);
+    let mut elements = collect_elements(&house_config);
+    // Sort by construction order — a display-time concern, not needed for
+    // the calculations themselves (each element is independent).
+    elements.sort_by_key(|e| e.order());
+
     let ctx = ProcessContext {
         house_config: &house_config,
         slabs_config: &slabs_config,
@@ -51,7 +55,7 @@ pub fn run_calc(args: &CalcArgs) {
         selected_wall_type: args.wall_type,
     };
 
-    let calculated_elements = process_all_elements(&ctx, &ordered_elements);
+    let calculated_elements = process_all_elements(&ctx, &elements);
     let grand_total: f64 = calculated_elements.iter().map(|e| e.total_cost_iqd).sum();
 
     let total_built_area: f64 = house_config.house.floors.iter().map(|f| f.area_m2).sum();
@@ -66,7 +70,7 @@ pub fn run_calc(args: &CalcArgs) {
 
     if !args.no_logs {
         OutputFormatter::print_detailed_calcs_header();
-        print_all_details(&ctx, &ordered_elements);
+        print_all_details(&ctx, &elements);
     }
 
     OutputFormatter::print_project_summary(&calculated_elements, args, grand_total);
