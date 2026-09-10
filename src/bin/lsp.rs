@@ -5,46 +5,58 @@
 //!
 //!   * Diagnostics — same checks as `house_calculator validate`, but
 //!     surfaced as red squiggles as you type instead of at run time.
-//!   * Completion  — inside `template_ref = "..."` on a slab/beam/stairs
-//!     element, suggest the known template tags.
+//!   * Completion — context-aware:
+//!       - on a key line, suggest field names for the current section
+//!       - on a value line, suggest allowed enum variants or catalog tags
 //!
 //! Talk to the server on stdio using the LSP protocol.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
+use tokio::sync::RwLock;
 use tower_lsp::jsonrpc::Result as LspResult;
 use tower_lsp::lsp_types::*;
 use tower_lsp::{Client, LanguageServer, LspService, Server};
 
 use house_calculator::commands::validate::validate_configs;
 use house_calculator::layers::input::*;
+use house_calculator::lsp::context::{completion_context, CompletionContext};
+use house_calculator::lsp::schema::{FieldKind, TagKind};
 
 struct Backend {
     client: Client,
     /// The workspace root. All config files are resolved relative to this.
-    workspace_root: tokio::sync::RwLock<Option<PathBuf>>,
+    workspace_root: RwLock<Option<PathBuf>>,
+    /// Live in-memory text of every open document, keyed by URI. Kept in
+    /// sync via `didOpen` / `didChange` so completion can inspect the
+    /// buffer's actual state (not just what's on disk).
+    docs: RwLock<HashMap<Url, String>>,
 }
 
 impl Backend {
     fn new(client: Client) -> Self {
         Self {
             client,
-            workspace_root: tokio::sync::RwLock::new(None),
+            workspace_root: RwLock::new(None),
+            docs: RwLock::new(HashMap::new()),
         }
+    }
+
+    async fn root(&self) -> Option<PathBuf> {
+        self.workspace_root.read().await.clone()
     }
 
     /// Load every config from `data/` under the workspace root and run
     /// `validate_configs`. Returns a list of human-readable error strings.
     async fn validate_workspace(&self) -> Vec<String> {
-        let root = match self.workspace_root.read().await.clone() {
+        let root = match self.root().await {
             Some(r) => r,
             None => return vec!["LSP: workspace root not set".into()],
         };
 
         let read = |p: &str| -> PathBuf { root.join(p) };
 
-        // Any file failing to load becomes a single diagnostic. We don't
-        // panic — the point of the LSP is to survive broken configs.
         let bricks = match load_bricks_config(&read("data/materials/bricks.toml")) {
             Ok(v) => v,
             Err(e) => return vec![format!("load bricks.toml: {}", e)],
@@ -88,9 +100,6 @@ impl Backend {
         )
     }
 
-    /// Push diagnostics for the currently-changed document. For now every
-    /// error is attached to the top of `house.toml`, which is where 90%
-    /// of user-facing errors live. Line-precise placement is a follow-up.
     async fn publish_diagnostics(&self, uri: Url) {
         let errors = self.validate_workspace().await;
         let diagnostics: Vec<Diagnostic> = errors
@@ -110,55 +119,99 @@ impl Backend {
         self.client.publish_diagnostics(uri, diagnostics, None).await;
     }
 
-    /// Read config files and produce completion items for known template
-    /// tags. The heuristic: return every known tag from every template
-    /// file; the user usually types enough to filter to the right kind.
-    async fn template_completions(&self) -> Vec<CompletionItem> {
-        let root = match self.workspace_root.read().await.clone() {
+    /// Build completion items for a `TagKind` by reading its catalog file.
+    async fn tag_completions(&self, kind: TagKind) -> Vec<CompletionItem> {
+        let root = match self.root().await {
             Some(r) => r,
             None => return Vec::new(),
         };
-        let mut items = Vec::new();
+        let path = root.join(kind.file());
+        match kind {
+            TagKind::SlabTemplate => load_slabs_config(&path)
+                .map(|c| c.slabs.into_iter()
+                    .map(|s| item(s.tag, format!("slab template — {}", s.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+            TagKind::BeamTemplate => load_beams_config(&path)
+                .map(|c| c.beams.into_iter()
+                    .map(|b| item(b.code, format!("beam template — {}", b.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+            TagKind::StairsTemplate => load_stairs_config(&path)
+                .map(|c| c.stairs.into_iter()
+                    .map(|s| item(s.code, format!("stairs template — {}", s.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+            TagKind::Cement => load_materials_config(&path)
+                .map(|c| c.cement().iter()
+                    .map(|x| item(x.tag.clone(), format!("cement — {}", x.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+            TagKind::Sand => load_materials_config(&path)
+                .map(|c| c.sand().iter()
+                    .map(|x| item(x.tag.clone(), format!("sand — {}", x.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+            TagKind::Steel => load_materials_config(&path)
+                .map(|c| c.steel().iter()
+                    .map(|x| item(x.tag.clone(), format!("steel — {}", x.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+            TagKind::Mortar => load_mortars_config(&path)
+                .map(|c| c.mortars.into_iter()
+                    .map(|m| item(m.mix_type.clone(), format!("mortar — {}", m.name), CompletionItemKind::VALUE))
+                    .collect())
+                .unwrap_or_default(),
+        }
+    }
 
-        if let Ok(slabs) = load_slabs_config(&root.join("data/components/slabs.toml")) {
-            for s in &slabs.slabs {
-                items.push(CompletionItem {
-                    label: s.tag.clone(),
-                    detail: Some(format!("slab template — {}", s.name)),
-                    kind: Some(CompletionItemKind::VALUE),
-                    ..Default::default()
-                });
+    /// Produce completions for a resolved context.
+    async fn build_completions(&self, ctx: CompletionContext) -> Vec<CompletionItem> {
+        match ctx {
+            CompletionContext::KeyPosition { section } => section
+                .fields()
+                .iter()
+                .map(|f| {
+                    let mut it = item(
+                        f.name.to_string(),
+                        format!("{}{}", if f.required { "required — " } else { "optional — " }, f.doc),
+                        CompletionItemKind::FIELD,
+                    );
+                    // Snippet: type "name = " so the user goes straight to the value.
+                    it.insert_text = Some(format!("{} = ", f.name));
+                    it
+                })
+                .collect(),
+            CompletionContext::ValuePosition { section, field } => {
+                let Some(spec) = section.fields().iter().find(|f| f.name == field) else {
+                    return Vec::new();
+                };
+                match spec.kind {
+                    FieldKind::Enum(f) => f()
+                        .iter()
+                        .map(|v| item(v.to_string(), spec.doc.into(), CompletionItemKind::ENUM_MEMBER))
+                        .collect(),
+                    FieldKind::TagRef(kind) => self.tag_completions(kind).await,
+                    _ => Vec::new(),
+                }
             }
+            CompletionContext::Unknown => Vec::new(),
         }
-        if let Ok(beams) = load_beams_config(&root.join("data/components/beams.toml")) {
-            for b in &beams.beams {
-                items.push(CompletionItem {
-                    label: b.code.clone(),
-                    detail: Some(format!("beam template — {}", b.name)),
-                    kind: Some(CompletionItemKind::VALUE),
-                    ..Default::default()
-                });
-            }
-        }
-        if let Ok(stairs) = load_stairs_config(&root.join("data/components/stairs.toml")) {
-            for s in &stairs.stairs {
-                items.push(CompletionItem {
-                    label: s.code.clone(),
-                    detail: Some(format!("stairs template — {}", s.name)),
-                    kind: Some(CompletionItemKind::VALUE),
-                    ..Default::default()
-                });
-            }
-        }
+    }
+}
 
-        items
+fn item(label: String, detail: String, kind: CompletionItemKind) -> CompletionItem {
+    CompletionItem {
+        label,
+        detail: Some(detail),
+        kind: Some(kind),
+        ..Default::default()
     }
 }
 
 #[tower_lsp::async_trait]
 impl LanguageServer for Backend {
     async fn initialize(&self, params: InitializeParams) -> LspResult<InitializeResult> {
-        // Prefer workspace_folders (LSP 3.6+), fall back to root_uri.
         let root = params
             .workspace_folders
             .and_then(|folders| folders.first().and_then(|f| f.uri.to_file_path().ok()))
@@ -174,7 +227,7 @@ impl LanguageServer for Backend {
                     TextDocumentSyncKind::FULL,
                 )),
                 completion_provider: Some(CompletionOptions {
-                    trigger_characters: Some(vec!["\"".into()]),
+                    trigger_characters: Some(vec!["\"".into(), "=".into(), " ".into()]),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -197,10 +250,18 @@ impl LanguageServer for Backend {
     }
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
+        self.docs.write().await.insert(
+            params.text_document.uri.clone(),
+            params.text_document.text.clone(),
+        );
         self.publish_diagnostics(params.text_document.uri).await;
     }
 
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
+        // TextDocumentSyncKind::FULL guarantees a single full-text change.
+        if let Some(change) = params.content_changes.into_iter().next() {
+            self.docs.write().await.insert(params.text_document.uri.clone(), change.text);
+        }
         self.publish_diagnostics(params.text_document.uri).await;
     }
 
@@ -208,11 +269,16 @@ impl LanguageServer for Backend {
         self.publish_diagnostics(params.text_document.uri).await;
     }
 
-    async fn completion(&self, _: CompletionParams) -> LspResult<Option<CompletionResponse>> {
-        // First cut: always offer known template tags. A future refinement
-        // is to inspect the cursor position and only offer them when the
-        // user is typing inside `template_ref = "..."`.
-        let items = self.template_completions().await;
+    async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        self.docs.write().await.remove(&params.text_document.uri);
+    }
+
+    async fn completion(&self, params: CompletionParams) -> LspResult<Option<CompletionResponse>> {
+        let uri = params.text_document_position.text_document.uri;
+        let pos = params.text_document_position.position;
+        let text = self.docs.read().await.get(&uri).cloned().unwrap_or_default();
+        let ctx = completion_context(&text, pos.line as usize, pos.character as usize);
+        let items = self.build_completions(ctx).await;
         Ok(Some(CompletionResponse::Array(items)))
     }
 }

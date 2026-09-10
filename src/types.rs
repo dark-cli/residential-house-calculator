@@ -14,6 +14,12 @@ pub enum SlabType {
     Raft,
 }
 
+impl SlabType {
+    pub fn variants() -> &'static [&'static str] {
+        &["regular", "raft"]
+    }
+}
+
 /// Beam usage type
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,6 +28,12 @@ pub enum BeamUse {
     Wall,
     #[serde(rename = "strip_foundation")]
     StripFoundation,
+}
+
+impl BeamUse {
+    pub fn variants() -> &'static [&'static str] {
+        &["wall", "strip_foundation"]
+    }
 }
 
 /// Brick grade/type identifier
@@ -40,6 +52,10 @@ pub enum BrickVariant {
 
 #[allow(dead_code)]
 impl BrickVariant {
+    pub fn variants() -> &'static [&'static str] {
+        &["grade_a", "grade_b", "grade_c", "red_brick"]
+    }
+
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
             "grade_a" => Ok(BrickVariant::GradeA),
@@ -80,6 +96,10 @@ pub enum ConcreteMixType {
 
 #[allow(dead_code)]
 impl ConcreteMixType {
+    pub fn variants() -> &'static [&'static str] {
+        &["C20", "C25", "C30"]
+    }
+
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
             "C20" => Ok(ConcreteMixType::C20),
@@ -116,6 +136,10 @@ pub enum SteelVariant {
 
 #[allow(dead_code)]
 impl SteelVariant {
+    pub fn variants() -> &'static [&'static str] {
+        &["rebar_rolled", "rebar_imported"]
+    }
+
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
             "rebar_rolled" => Ok(SteelVariant::RebarRolled),
@@ -152,6 +176,10 @@ pub enum WallElementType {
 
 #[allow(dead_code)]
 impl WallElementType {
+    pub fn variants() -> &'static [&'static str] {
+        &["foundation_wall", "floor_walls", "double"]
+    }
+
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
             "foundation_wall" => Ok(WallElementType::FoundationWall),
@@ -172,6 +200,10 @@ pub enum MortarMixType {
 
 #[allow(dead_code)]
 impl MortarMixType {
+    pub fn variants() -> &'static [&'static str] {
+        &["standard"]
+    }
+
     pub fn from_string(s: &str) -> Result<Self, String> {
         match s {
             "standard" => Ok(MortarMixType::Standard),
@@ -293,6 +325,12 @@ pub enum WallVariant {
     Single,
     #[serde(rename = "double")]
     Double,
+}
+
+impl WallVariant {
+    pub fn variants() -> &'static [&'static str] {
+        &["single", "double"]
+    }
 }
 
 impl fmt::Display for WallVariant {

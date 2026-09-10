@@ -8,4 +8,5 @@ pub mod app_config;
 pub mod calculations;
 pub mod commands;
 pub mod layers;
+pub mod lsp;
 pub mod types;
