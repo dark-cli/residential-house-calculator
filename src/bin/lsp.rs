@@ -22,8 +22,10 @@ use tower_lsp::{Client, LanguageServer, LspService, Server};
 use house_calculator::commands::validate::validate_configs;
 use house_calculator::layers::input::*;
 use house_calculator::lsp::context::{completion_context, CompletionContext};
-use house_calculator::lsp::diagnose::{diagnose, Severity as DiagSeverity};
+use house_calculator::lsp::diagnose::{diagnose_with_catalog, Catalog, Severity as DiagSeverity};
+use house_calculator::lsp::goto::goto_definition_at;
 use house_calculator::lsp::hover::hover_at;
+use house_calculator::lsp::locate::locate;
 use house_calculator::lsp::schema::{FieldKind, Section, TagKind};
 
 struct Backend {
@@ -102,29 +104,70 @@ impl Backend {
         )
     }
 
+    /// Build a Catalog by scanning the on-disk catalog files. Skips any
+    /// file that fails to load — a broken template file shouldn't kill
+    /// the LSP session.
+    async fn build_catalog(&self) -> Catalog {
+        let mut catalog = Catalog::new();
+        let Some(root) = self.root().await else { return catalog };
+
+        if let Ok(c) = load_slabs_config(&root.join(TagKind::SlabTemplate.file())) {
+            catalog.insert(TagKind::SlabTemplate, c.slabs.into_iter().map(|s| s.tag).collect());
+        }
+        if let Ok(c) = load_beams_config(&root.join(TagKind::BeamTemplate.file())) {
+            catalog.insert(TagKind::BeamTemplate, c.beams.into_iter().map(|b| b.code).collect());
+        }
+        if let Ok(c) = load_stairs_config(&root.join(TagKind::StairsTemplate.file())) {
+            catalog.insert(TagKind::StairsTemplate, c.stairs.into_iter().map(|s| s.code).collect());
+        }
+        if let Ok(c) = load_materials_config(&root.join(TagKind::Cement.file())) {
+            catalog.insert(TagKind::Cement, c.cement().iter().map(|x| x.tag.clone()).collect());
+            catalog.insert(TagKind::Sand,   c.sand().iter().map(|x| x.tag.clone()).collect());
+            catalog.insert(TagKind::Steel,  c.steel().iter().map(|x| x.tag.clone()).collect());
+        }
+        if let Ok(c) = load_mortars_config(&root.join(TagKind::Mortar.file())) {
+            catalog.insert(TagKind::Mortar, c.mortars.into_iter().map(|m| m.mix_type).collect());
+        }
+
+        catalog
+    }
+
     async fn publish_diagnostics(&self, uri: Url) {
+        let buffer_text = self.docs.read().await.get(&uri).cloned();
+
         // Cross-file validation from disk (typos in template_ref, out-of-bounds
-        // floor_index, etc.). All errors land at the top of the file for now.
+        // floor_index, etc.). If we have the buffer text, place each error on
+        // the line that best matches (via `locate`); otherwise the top of the
+        // file.
         let cross_file = self.validate_workspace().await;
         let mut diagnostics: Vec<Diagnostic> = cross_file
             .into_iter()
-            .map(|msg| Diagnostic {
-                range: Range {
-                    start: Position { line: 0, character: 0 },
-                    end: Position { line: 0, character: 0 },
-                },
-                severity: Some(DiagnosticSeverity::ERROR),
-                source: Some("house_calculator".into()),
-                message: msg,
-                ..Default::default()
+            .map(|msg| {
+                let (line, start, end) = match buffer_text.as_deref() {
+                    Some(text) => {
+                        let loc = locate(text, &msg);
+                        (loc.line as u32, loc.col_range.start as u32, loc.col_range.end as u32)
+                    }
+                    None => (0, 0, 0),
+                };
+                Diagnostic {
+                    range: Range {
+                        start: Position { line, character: start },
+                        end: Position { line, character: end },
+                    },
+                    severity: Some(DiagnosticSeverity::ERROR),
+                    source: Some("house_calculator".into()),
+                    message: msg,
+                    ..Default::default()
+                }
             })
             .collect();
 
-        // Per-buffer schema checks (unknown keys, invalid enum values) —
-        // these come with real line/column info so the squiggle points
-        // exactly where the problem is.
-        if let Some(text) = self.docs.read().await.get(&uri).cloned() {
-            for d in diagnose(&text) {
+        // Per-buffer schema checks (unknown keys, invalid enum values,
+        // unknown catalog tags) with precise line/col info.
+        if let Some(text) = buffer_text {
+            let catalog = self.build_catalog().await;
+            for d in diagnose_with_catalog(&text, &catalog) {
                 diagnostics.push(Diagnostic {
                     range: Range {
                         start: Position { line: d.line as u32, character: d.col_range.start as u32 },
@@ -266,6 +309,7 @@ impl LanguageServer for Backend {
                     ..Default::default()
                 }),
                 hover_provider: Some(HoverProviderCapability::Simple(true)),
+                definition_provider: Some(OneOf::Left(true)),
                 ..Default::default()
             },
             server_info: Some(ServerInfo {
@@ -335,6 +379,37 @@ impl LanguageServer for Backend {
                 end: Position { line: info.line as u32, character: info.col_range.end as u32 },
             }),
         }))
+    }
+
+    async fn goto_definition(
+        &self,
+        params: GotoDefinitionParams,
+    ) -> LspResult<Option<GotoDefinitionResponse>> {
+        let uri = params.text_document_position_params.text_document.uri;
+        let pos = params.text_document_position_params.position;
+        let text = self.docs.read().await.get(&uri).cloned().unwrap_or_default();
+        let Some(root) = self.root().await else { return Ok(None) };
+
+        let target = goto_definition_at(
+            &text,
+            pos.line as usize,
+            pos.character as usize,
+            &root,
+            |path| std::fs::read_to_string(path).ok(),
+        );
+
+        let Some(target) = target else { return Ok(None) };
+        let Ok(target_uri) = Url::from_file_path(&target.path) else {
+            return Ok(None);
+        };
+
+        Ok(Some(GotoDefinitionResponse::Scalar(Location {
+            uri: target_uri,
+            range: Range {
+                start: Position { line: target.line as u32, character: target.col_range.start as u32 },
+                end: Position { line: target.line as u32, character: target.col_range.end as u32 },
+            },
+        })))
     }
 }
 

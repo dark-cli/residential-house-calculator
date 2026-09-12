@@ -110,7 +110,7 @@ pub enum FieldKind {
 
 /// Which catalog a `TagRef` field points at. The LSP resolves this to the
 /// catalog file at completion time.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TagKind {
     SlabTemplate,
     BeamTemplate,
