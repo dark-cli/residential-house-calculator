@@ -13,7 +13,6 @@ number_of_floors = 2
 
 # وصف المشروع - Project description
 description = "مشروع سكني - Residential Project"
-
 # سجل الأرضيات - Floors
 [[house.floors]]
 # وسم الطابق - Floor tag/identifier
